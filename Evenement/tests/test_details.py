@@ -6,7 +6,7 @@
 
 from django.test import TestCase
 from django.utils import timezone
-from Evenement.definities import EVENEMENT_STATUS_GEACCEPTEERD
+from Evenement.definities import EVENEMENT_STATUS_GEACCEPTEERD, EVENEMENT_STATUS_GEANNULEERD
 from Evenement.models import Evenement
 from Functie.tests.helpers import maak_functie
 from Geo.models import Regio
@@ -159,6 +159,18 @@ class TestEvenementDetails(E2EHelpers, TestCase):
 
         # coverage
         self.assertTrue(str(self.evenement) != '')
+
+        # check gedrag geannuleerd evenement
+        self.datum = timezone.now().date() + datetime.timedelta(days=31)
+        self.evenement.status = EVENEMENT_STATUS_GEANNULEERD
+        self.evenement.save(update_fields=['status'])
+
+        with self.assert_max_queries(20):
+            resp = self.client.get(url)
+        self.assertEqual(resp.status_code, 200)     # 200 = OK
+        self.assert_html_ok(resp)
+        self.assert_template_used(resp, ('evenement/details.dtl', 'design/site_layout.dtl'))
+        self.assertTrue('is geannuleerd' in str(resp.content))
 
     def test_hwl(self):
         self.e2e_login_and_pass_otp(self.account_100000)
