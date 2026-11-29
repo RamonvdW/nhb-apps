@@ -35,7 +35,6 @@ class Command(BaseCommand):
 
         self.dryrun = True
         self.alleen_verenigingen = True
-        self.afmelddatum = ''
         self._exit_code = 0
 
         self._count_errors = 0
@@ -43,13 +42,12 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument('filename', nargs=1, help="pad naar het JSON bestand")
-        parser.add_argument('--alleen_verenigingen', action='store_true')
+        parser.add_argument('--alleen-verenigingen', action='store_true')
         parser.add_argument('--dryrun', action='store_true')
-        parser.add_argument('afmelddatum', nargs=1, help='YYYY-MM-DD te gebruiken voor verdwenen leden/verenigingen')
 
     def _init_modules(self):
-        self._import_verenigingen = ImportHistCrmVerenigingen(self.stdout, self.dryrun, self.afmelddatum)
-        self._import_lidmaatschappen = ImportHistCrmLidmaatschappen(self.stdout, self.dryrun, self.afmelddatum)
+        self._import_verenigingen = ImportHistCrmVerenigingen(self.stdout, self.dryrun)
+        self._import_lidmaatschappen = ImportHistCrmLidmaatschappen(self.stdout, self.dryrun)
 
     def _check_keys(self, keys, expected_keys, level):
         has_error = False
@@ -155,7 +153,6 @@ class Command(BaseCommand):
         self.dryrun = options['dryrun']
         self.alleen_verenigingen = options['alleen_verenigingen']
         fname = options['filename'][0]
-        self.afmelddatum = options['afmelddatum'][0]
 
         # Don't turn these signal into exceptions, just die.
         import signal
