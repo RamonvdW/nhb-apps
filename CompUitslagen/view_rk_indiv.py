@@ -221,6 +221,7 @@ class UitslagenRayonIndivView(TemplateView):
         klasse = -1
         limiet = 24
         curr_teller = None
+        nr = 0
         for deelnemer in deelnemers:
             # deelnemer kan zijn:
             #   is_lijst_rk == False --> RegioDeelnemer
@@ -242,6 +243,7 @@ class UitslagenRayonIndivView(TemplateView):
 
                 curr_teller = deelnemer
                 curr_teller.aantal_regels = 2
+                nr = 0
 
             klasse = deelnemer.indiv_klasse.volgorde
             try:
@@ -262,6 +264,10 @@ class UitslagenRayonIndivView(TemplateView):
                     # zet alvast op "afgemeld"
                     # deelnemer.deelname = DEELNAME_NEE       # wordt niet gebruikt?!
                     deelnemer.geen_deelname = True
+                    deelnemer.nr = ""
+                else:
+                    nr += 1
+                    deelnemer.nr = nr
 
             if deelkamp.heeft_deelnemerslijst:
                 if deelnemer.rank > limiet:
