@@ -24,7 +24,7 @@
             <table class="sv-kader-tabel">
                 <tr>
                     <th>Titel</th>
-                    <td>{{ evenement.titel }}</td>
+                    <td>{% if is_geannuleerd %}[GEANNULEERD] {% endif %}{{ evenement.titel }}</td>
                 </tr>
                 <tr>
                     <th>Vereniging</th>

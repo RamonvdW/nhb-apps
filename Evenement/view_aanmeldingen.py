@@ -13,7 +13,8 @@ from django.contrib.auth.mixins import UserPassesTestMixin
 from Betaal.format import format_bedrag_euro
 from Evenement.definities import (EVENEMENT_INSCHRIJVING_STATUS_TO_SHORT_STR,
                                   EVENEMENT_INSCHRIJVING_STATUS_DEFINITIEF, EVENEMENT_INSCHRIJVING_STATUS_AFGEMELD,
-                                  EVENEMENT_AFMELDING_STATUS_TO_SHORT_STR)
+                                  EVENEMENT_AFMELDING_STATUS_TO_SHORT_STR,
+                                  EVENEMENT_STATUS_GEACCEPTEERD, EVENEMENT_STATUS_GEANNULEERD)
 from Evenement.models import Evenement, EvenementInschrijving, EvenementAfgemeld
 from Evenement.view_inschrijven import splits_evenement_workshop_keuzes
 from Functie.definities import Rol
@@ -78,6 +79,7 @@ class EvenementAanmeldingenView(UserPassesTestMixin, TemplateView):
             raise Http404('Evenement niet gevonden')
 
         context['evenement'] = evenement
+        context['is_geannuleerd'] = evenement.status == EVENEMENT_STATUS_GEANNULEERD
 
         inschrijvingen = (EvenementInschrijving
                           .objects
@@ -145,8 +147,9 @@ class EvenementAanmeldingenView(UserPassesTestMixin, TemplateView):
         context['url_download_csv'] = reverse('Evenement:download-aanmeldingen-csv',
                                               kwargs={'evenement_pk': evenement.pk})
 
-        context['url_inschrijven_door_hwl'] = reverse('Evenement:inschrijven-door-hwl',
-                                                      kwargs={'evenement_pk': evenement.pk})
+        if evenement.status == EVENEMENT_STATUS_GEACCEPTEERD:
+            context['url_inschrijven_door_hwl'] = reverse('Evenement:inschrijven-door-hwl',
+                                                          kwargs={'evenement_pk': evenement.pk})
 
         context['kruimels'] = (
             (reverse('Vereniging:overzicht'), 'Beheer vereniging'),

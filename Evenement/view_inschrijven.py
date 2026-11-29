@@ -14,7 +14,8 @@ from django.views.generic import TemplateView, View
 from django.contrib.auth.mixins import UserPassesTestMixin
 from Account.models import get_account
 from Bestelling.operations import mandje_tel_inhoud, bestel_mutatieverzoek_inschrijven_evenement
-from Evenement.definities import EVENEMENT_BEGRENZING_STR, EVENEMENT_INSCHRIJVING_STATUS_DEFINITIEF
+from Evenement.definities import (EVENEMENT_BEGRENZING_STR, EVENEMENT_STATUS_GEACCEPTEERD,
+                                  EVENEMENT_INSCHRIJVING_STATUS_DEFINITIEF)
 from Evenement.models import Evenement, EvenementInschrijving
 from Functie.definities import Rol
 from Functie.rol import rol_get_huidige, rol_get_huidige_functie
@@ -126,6 +127,7 @@ class InschrijvenSporterView(UserPassesTestMixin, TemplateView):
             evenement_pk = str(kwargs['evenement_pk'])[:7]     # afkappen voor de veiligheid
             evenement = (Evenement
                          .objects
+                         .filter(status=EVENEMENT_STATUS_GEACCEPTEERD)
                          .select_related('organiserende_vereniging',
                                          'locatie')
                          .get(pk=evenement_pk))
@@ -213,6 +215,7 @@ class InschrijvenGroepjeView(UserPassesTestMixin, TemplateView):
             evenement_pk = str(kwargs['evenement_pk'])[:7]     # afkappen voor de veiligheid
             evenement = (Evenement
                          .objects
+                         .filter(status=EVENEMENT_STATUS_GEACCEPTEERD)
                          .select_related('organiserende_vereniging',
                                          'locatie')
                          .get(pk=evenement_pk))
@@ -323,6 +326,7 @@ class InschrijvenFamilieView(UserPassesTestMixin, TemplateView):
             evenement_pk = str(kwargs['evenement_pk'])[:7]     # afkappen voor de veiligheid
             evenement = (Evenement
                          .objects
+                         .filter(status=EVENEMENT_STATUS_GEACCEPTEERD)
                          .select_related('organiserende_vereniging',
                                          'locatie')
                          .get(pk=evenement_pk))
@@ -439,7 +443,7 @@ class ToevoegenAanMandjeView(UserPassesTestMixin, View):
             raise Http404('Slecht verzoek')
 
         try:
-            evenement = Evenement.objects.get(pk=evenement_pk)
+            evenement = Evenement.objects.get(pk=evenement_pk, status=EVENEMENT_STATUS_GEACCEPTEERD)
             sporter = (Sporter
                        .objects
                        .select_related('bij_vereniging')

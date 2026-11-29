@@ -10,7 +10,7 @@ from django.utils import timezone
 from Bestelling.definities import BESTELLING_REGEL_CODE_EVENEMENT
 from Bestelling.models import Bestelling, BestellingRegel
 from Betaal.models import BetaalInstellingenVereniging
-from Evenement.definities import (EVENEMENT_STATUS_GEACCEPTEERD,
+from Evenement.definities import (EVENEMENT_STATUS_GEACCEPTEERD, EVENEMENT_STATUS_GEANNULEERD,
                                   EVENEMENT_INSCHRIJVING_STATUS_RESERVERING_MANDJE,
                                   EVENEMENT_INSCHRIJVING_STATUS_BESTELD,
                                   EVENEMENT_INSCHRIJVING_STATUS_DEFINITIEF,
@@ -271,6 +271,19 @@ class TestEvenementAanmeldingen(E2EHelpers, TestCase):
         self.assertEqual(resp.status_code, 200)     # 200 = OK
         self.assert_template_used(resp, ('evenement/aanmeldingen.dtl', 'design/site_layout.dtl'))
         self.assert_html_ok(resp)
+
+        # geannuleerd
+        self.evenement.status = EVENEMENT_STATUS_GEANNULEERD
+        self.evenement.save(update_fields=['status'])
+
+        resp = self.client.get(self.url_aanmeldingen % self.evenement.pk)
+        self.assertEqual(resp.status_code, 200)     # 200 = OK
+        self.assert_template_used(resp, ('evenement/aanmeldingen.dtl', 'design/site_layout.dtl'))
+        self.assert_html_ok(resp)
+        self.assertTrue('GEANNULEERD' in str(resp.content))
+
+        self.evenement.status = EVENEMENT_STATUS_GEACCEPTEERD
+        self.evenement.save(update_fields=['status'])
 
         # geen aanmeldingen
         EvenementInschrijving.objects.all().delete()

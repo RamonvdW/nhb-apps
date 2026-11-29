@@ -17,7 +17,9 @@
         <div class="col s12">
             <h1 class="sv-kopje-pagina">Evenement</h1>
 
-            {% if toon_inschrijven %}
+            {% if is_geannuleerd %}
+                <p>Dit evenement is geannuleerd.</p>
+            {% elif toon_inschrijven %}
                 <!-- knop om naar het onderste stuk van de pagina te springen -->
                 {% sv-knop-nav url='#inschrijven' icon='nav omlaag op pagina' tekst='Inschrijven' %}
             {% else %}
@@ -54,7 +56,7 @@
                     <td>{{ evenement.datum }}</td>
                 </tr>
 
-                {% if not evenement.is_ter_info %}
+                {% if not evenement.is_ter_info and not is_geannuleerd %}
                     <tr>
                         <th>Inschrijving moet v&oacute;&oacute;r</th>
                         <td>
