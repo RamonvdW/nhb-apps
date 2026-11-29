@@ -13,7 +13,7 @@ EXPECTED_CLUB_KEYS = ('club_number', 'prefix', 'name', 'address', 'postal_code',
                       'latitude', 'longitude', 'coc_number', 'member_from')
 OPTIONAL_CLUB_KEYS = ('region_number', 'smoke_free_status', 'has_disabled_facilities', 'phone_business',
                       'phone_private', 'phone_mobile', 'secretaris', 'member_admins', 'prefix', 'iban', 'bic',
-                      'email', 'website')
+                      'email', 'website', 'date_of_establishment')
 
 
 class ImportHistCrmVerenigingen(ImportCrmBase):
@@ -64,7 +64,7 @@ class ImportHistCrmVerenigingen(ImportCrmBase):
                     lon=lon)
 
             self._cache_ver[ver_nr] = ver
-            # self.out_info('Vereniging %s aangemaakt: %s' % (ver_nr, repr(ver.naam)))
+            self.out_info('Vereniging %s aangemaakt: %s' % (ver_nr, repr(ver.naam)))
             self.count_toevoegingen += 1
 
             if not self.dryrun:
