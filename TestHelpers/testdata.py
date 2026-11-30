@@ -58,7 +58,7 @@ class TestData(object):
                     cls.testdata = testdata.TestData()
     """
 
-    OTP_CODE = "test"
+    OTP_CODE = "A"*32       # 32 chars max, base32 (A-Z 2-7)
 
     # sterk genoeg default wachtwoord
     WACHTWOORD = "qewretrytuyi"     # noqa
@@ -427,7 +427,7 @@ class TestData(object):
         account = account_create(username, voornaam, '', self.WACHTWOORD, email, email_is_bevestigd=True)
 
         # zet OTP actief (een test kan deze altijd weer uit zetten)
-        account.otp_code = "whatever"
+        account.otp_code = self.OTP_CODE
         account.otp_is_actief = True
         account.save(update_fields=['otp_code', 'otp_is_actief'])
 

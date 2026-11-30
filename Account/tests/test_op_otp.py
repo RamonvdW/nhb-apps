@@ -70,6 +70,7 @@ class TestAccountOTP(E2EHelpers, TestCase):
 
         # invalid code
         account.otp_is_actief = True
+        account.otp_code = "C" * 32
         res = otp_controleer_code(request, account, 0)
         self.assertEqual(res, False)
 

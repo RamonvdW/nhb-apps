@@ -592,7 +592,7 @@ def database_vullen(inst):
                                 unaccented_naam='Boss des Browser',
                                 bevestigde_email='boss@test.not',
                                 email_is_bevestigd=True,
-                                otp_code='whatever',
+                                otp_code='AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',    # 32 chars in base32 (A-Z 2-7)
                                 otp_is_actief=True,
                                 is_BB=True,             # geeft toegang tot rol Manager MH
                                 is_staff=True)          # geeft toegang tot bepaalde kaartjes, zoals login-as
