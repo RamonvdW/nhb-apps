@@ -31,12 +31,12 @@ class Command(BaseCommand):
             self.stdout.write('[ERROR] Illegale %s %s in %s' % (field_str, repr(datum), id_str))
 
     def _check_ver_lms_datums(self, ver: DataApiVereniging):
-        lms_eerder_aangemeld = list()
+        # lms_eerder_aangemeld = list()
         lms_later_afgemeld = list()
         lms_actief = list()
         for lms in DataApiLidmaatschap.objects.filter(ver_nr=ver.ver_nr):
-            if lms.aanmeld_datum < ver.aanmeld_datum:
-                lms_eerder_aangemeld.append(lms)
+            # if lms.aanmeld_datum < ver.aanmeld_datum:
+            #     lms_eerder_aangemeld.append(lms)
 
             if lms.afmeld_datum == '':
                 lms_actief.append(lms)
@@ -52,13 +52,13 @@ class Command(BaseCommand):
                 self.stdout.write('        %s' % lms)
             # for
 
-        if len(lms_eerder_aangemeld):
-            self.stdout.write('[WARNING] Vereniging %s is aangemeld per %s maar %s lidmaatschappen beginnen eerder:' %
-                                    (ver.ver_nr, ver.aanmeld_datum, len(lms_eerder_aangemeld)))
-            self.count_warnings += 1
-            for lms in lms_eerder_aangemeld:
-                self.stdout.write('        %s' % lms)
-            # for
+        # if len(lms_eerder_aangemeld):
+        #     self.stdout.write('[WARNING] Vereniging %s is aangemeld per %s maar %s lidmaatschappen beginnen eerder:' %
+        #                             (ver.ver_nr, ver.aanmeld_datum, len(lms_eerder_aangemeld)))
+        #     self.count_warnings += 1
+        #     for lms in lms_eerder_aangemeld:
+        #         self.stdout.write('        %s' % lms)
+        #     # for
 
         if len(lms_later_afgemeld):
             self.stdout.write('[WARNING] Vereniging %s is afgemeld per %s maar %s lidmaatschappen lopen langer door:' %

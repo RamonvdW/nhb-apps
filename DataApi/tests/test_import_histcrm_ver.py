@@ -66,7 +66,7 @@ class TestDataApiImportHistCrmVer(E2EHelpers, TestCase):
                 lon='')
 
         out = OutputBuffer()
-        v = ImportHistCrmVerenigingen(out, True, '')
+        v = ImportHistCrmVerenigingen(out, True)
         self.assertEqual(v.count_gestopt, 1)
         self.assertEqual(v.count_actief, 3)
 
@@ -98,16 +98,15 @@ class TestDataApiImportHistCrmVer(E2EHelpers, TestCase):
 
         # intentie, want dry-run
         v.importeer(data)
-        # print('\nout: %s' % out.getvalue())
+        print('\nout: %s' % out.getvalue())
         self.assertTrue("[INFO] Vereniging [3] Club gaat weg ( .. ) wordt afgemeld" in out.getvalue())
 
         # nu echt afmelden
         out = OutputBuffer()
-        v = ImportHistCrmVerenigingen(out, False, 'doeidag')
+        v = ImportHistCrmVerenigingen(out, False)
         v.importeer(data)
 
         ver = DataApiVereniging.objects.get(ver_nr=3)
-        self.assertEqual(ver.afmeld_datum, 'doeidag')
 
     def test_mutaties(self):
         DataApiVereniging.objects.create(
@@ -134,7 +133,7 @@ class TestDataApiImportHistCrmVer(E2EHelpers, TestCase):
                 lon='2')
 
         out = OutputBuffer()
-        v = ImportHistCrmVerenigingen(out, True, '')
+        v = ImportHistCrmVerenigingen(out, True)
         self.assertEqual(v.count_gestopt, 1)
         self.assertEqual(v.count_actief, 1)
 
@@ -177,7 +176,7 @@ class TestDataApiImportHistCrmVer(E2EHelpers, TestCase):
 
         # intentie, want dry-run
         v.importeer(data)
-        # print('\nout: %s' % out.getvalue())
+        print('\nout: %s' % out.getvalue())
         self.assertTrue("[INFO] Vereniging 2 wordt weer actief gemaakt" in out.getvalue())
         self.assertTrue("[INFO] Vereniging 2 wijziging lat: '1' --> '11'" in out.getvalue())
         self.assertTrue("[INFO] Vereniging 2 wijziging lon: '2' --> '22'" in out.getvalue())
@@ -185,7 +184,7 @@ class TestDataApiImportHistCrmVer(E2EHelpers, TestCase):
 
         # nu echt importeren
         out = OutputBuffer()
-        v = ImportHistCrmVerenigingen(out, False, '')
+        v = ImportHistCrmVerenigingen(out, False)
         v.importeer(data)
 
         ver = DataApiVereniging.objects.get(ver_nr=1)
@@ -235,7 +234,7 @@ class TestDataApiImportHistCrmVer(E2EHelpers, TestCase):
                 lon='')
 
         out = OutputBuffer()
-        v = ImportHistCrmVerenigingen(out, True, '')
+        v = ImportHistCrmVerenigingen(out, True)
 
         data = [
             {
@@ -286,7 +285,7 @@ class TestDataApiImportHistCrmVer(E2EHelpers, TestCase):
         ]
 
         v.importeer(data)
-        # print('\nout: %s' % out.getvalue())
+        print('\nout: %s' % out.getvalue())
         self.assertTrue("[ERROR] Geen valide verenigingsnummer: 'krak'" in out.getvalue())
         self.assertTrue("[ERROR] Vereniging 1 adres bestaat niet uit 2 regels:" in out.getvalue())
         self.assertTrue("[WARNING] Vereniging 1 KvK nummer 'bad' moet 8 cijfers bevatten" in out.getvalue())
@@ -300,9 +299,9 @@ class TestDataApiImportHistCrmVer(E2EHelpers, TestCase):
             },
         ]
         out = OutputBuffer()
-        v = ImportHistCrmVerenigingen(out, True, '')
+        v = ImportHistCrmVerenigingen(out, True)
         v.importeer(data)
-        # print('\nout: %s' % out.getvalue())
+        print('\nout: %s' % out.getvalue())
         self.assertTrue("[ERROR] Verplichte sleutel 'name' niet aanwezig in de 'club{vereniging}' data")
 
         # trigger de crash optie
@@ -320,7 +319,7 @@ class TestDataApiImportHistCrmVer(E2EHelpers, TestCase):
             },
         ]
         out = OutputBuffer()
-        v = ImportHistCrmVerenigingen(out, True, '')
+        v = ImportHistCrmVerenigingen(out, True)
 
         with self.assertRaises(Exception) as exc:
             v.importeer(data)

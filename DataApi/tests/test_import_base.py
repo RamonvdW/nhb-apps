@@ -18,37 +18,36 @@ class TestDataApiImportBase(E2EHelpers, TestCase):
 
     def test_import_base(self):
         out = OutputBuffer()
-        base = ImportCrmBase(out, True, 'hallo')
+        base = ImportCrmBase(out, True)
         self.assertTrue(base.dryrun)
-        self.assertEqual(base.afmelddatum, 'hallo')
         base.out_warning('test')
         self.assertTrue('[WARNING] test' in out.getvalue())
 
         out = OutputBuffer()
-        base = ImportCrmBase(out, False, '')
+        base = ImportCrmBase(out, False)
         self.assertFalse(base.dryrun)
         base.out_error('test)')
         self.assertTrue('[ERROR] test' in out.getvalue())
 
         out = OutputBuffer()
-        base = ImportCrmBase(out, False, '')
+        base = ImportCrmBase(out, False)
         base.out_info('test')
         self.assertTrue('[INFO] test' in out.getvalue())
 
         out = OutputBuffer()
-        base = ImportCrmBase(out, False, '')
+        base = ImportCrmBase(out, False)
         base.out_debug('test')
         self.assertTrue('[DEBUG] test' in out.getvalue())
 
         out = OutputBuffer()
-        base = ImportCrmBase(out, False, '')
+        base = ImportCrmBase(out, False)
         self.assertFalse(base.exit_error)
         res = base.check_keys(['foo', 'bar'], ('foo',), ('bar', 'niet nodig'), 'test')
         self.assertFalse(res)        # geen error
         self.assertFalse(base.exit_error)
 
         out = OutputBuffer()
-        base = ImportCrmBase(out, False, '')
+        base = ImportCrmBase(out, False)
         res = base.check_keys(['foo', 'bar', 'extra'], ('foo', 'nodig'), ('bar', 'niet nodig'), 'test')
         # print('out: %s' % out.getvalue())
         self.assertTrue(res)        # error
@@ -58,7 +57,7 @@ class TestDataApiImportBase(E2EHelpers, TestCase):
 
     def test_huisnummer(self):
         out = OutputBuffer()
-        base = ImportCrmBase(out, False, '')
+        base = ImportCrmBase(out, False)
         nr = base.extract_huisnummer('Eerste straat 1')
         self.assertEqual(nr, 1)
 

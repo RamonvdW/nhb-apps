@@ -30,7 +30,7 @@ class TestDataApiImportHistCrmLms(E2EHelpers, TestCase):
                 lon='')
 
         out = OutputBuffer()
-        v = ImportHistCrmLidmaatschappen(out, False, '')        # dryrun = False
+        v = ImportHistCrmLidmaatschappen(out, False)        # dryrun = False
         self.assertEqual(v.count_gestopt, 0)
         self.assertEqual(v.count_actief, 0)
         self.assertEqual(v.count_ver_null, 0)
@@ -100,7 +100,7 @@ class TestDataApiImportHistCrmLms(E2EHelpers, TestCase):
 
         # intentie, want dry-run
         v.importeer(data)
-        # print('\nout: %s' % out.getvalue())
+        print('\nout: %s' % out.getvalue())
         self.assertTrue("[ERROR] Lid 100001 heeft geen valide member_from[_club]: None" in out.getvalue())
         self.assertTrue("[ERROR] Lid 100002 heeft geen valide member_from[_club]: None" in out.getvalue())
         self.assertTrue("[ERROR] Lid 100003 heeft geen valide member_from[_club]: None" in out.getvalue())
@@ -121,11 +121,11 @@ class TestDataApiImportHistCrmLms(E2EHelpers, TestCase):
 
         # opnieuw aanmaken, zodat er iets te cachen valt
         out = OutputBuffer()
-        ImportHistCrmLidmaatschappen(out, True, '')
+        ImportHistCrmLidmaatschappen(out, True)
 
     def test_bad(self):
         out = OutputBuffer()
-        v = ImportHistCrmLidmaatschappen(out, True, '')
+        v = ImportHistCrmLidmaatschappen(out, True)
 
         data = [
             {
@@ -243,7 +243,7 @@ class TestDataApiImportHistCrmLms(E2EHelpers, TestCase):
 
         with override_settings(CRM_IMPORT_SKIP_MEMBERS=(123456,)):
             v.importeer(data)
-        # print('\nout: %s' % out.getvalue())
+        print('\nout: %s' % out.getvalue())
         self.assertTrue("[ERROR] Foutief bondsnummer: x (geen getal)" in out.getvalue())
         self.assertTrue("[ERROR] Lid 100001 heeft geen valide geboortedatum: 'ymd'" in out.getvalue())
         self.assertTrue("[ERROR] Lid 100002 heeft onbekend geslacht: Y" in out.getvalue())
@@ -256,7 +256,7 @@ class TestDataApiImportHistCrmLms(E2EHelpers, TestCase):
 
         # ontbrekende keys
         out = OutputBuffer()
-        v = ImportHistCrmLidmaatschappen(out, True, '')
+        v = ImportHistCrmLidmaatschappen(out, True)
         data = [{'test': 'nope'}]
         v.importeer(data)
         # print('\nout: %s' % out.getvalue())

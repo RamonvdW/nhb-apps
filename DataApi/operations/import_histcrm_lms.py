@@ -7,15 +7,17 @@
 from django.conf import settings
 from DataApi.import_base import ImportCrmBase
 from DataApi.models import DataApiLidmaatschap
-import datetime
+from datetime import datetime, date, timedelta
 
 
-EXPECTED_MEMBER_KEYS = ('club_number', 'member_number', 'birthday', 'gender', 'member_from',
-                        'postal_code', 'iso_abbr', 'date_of_death', 'member_from_club', 'member_until_club')
+EXPECTED_MEMBER_KEYS = ('club_number', 'club_prev_number', 'member_number', 'birthday', 'gender',
+                        'postal_code', 'iso_abbr', 'date_of_death', 'member_club_from', 'member_club_until',
+                        'member_club_prev_from', 'member_club_prev_until')
 OPTIONAL_MEMBER_KEYS = ('skill_levels', 'educations', 'latitude', 'longitude', 'location_name',
                         'phone_business', 'phone_mobile', 'phone_private', 'para_code', 'address',
                         'initials', 'name', 'prefix', 'first_name', 'birthplace', 'email', 'wa_id',
-                        'member_until', 'blocked')
+                        'member_from', 'member_until', 'blocked',
+                        'member_from_club', 'member_until_club')        # obsolete
 
 
 class ImportHistCrmLidmaatschappen(ImportCrmBase):
@@ -30,7 +32,9 @@ class ImportHistCrmLidmaatschappen(ImportCrmBase):
         self._cache_actieve_lidmaatschappen = dict()    # [lid_nr] = [DataApiLidmaatschap, ...]
         self._vul_cache()
         self._changed_and_new_lms_pks = list()
-        self.date_now = datetime.datetime.now().date()
+        self.date_now = datetime.now().date()
+
+        self.oudste_datum_in = self.date_now - timedelta(days=settings.DDI_LMS_KEEP_HISTORY_DAYS)
 
     def _vul_cache(self):
         for lms in DataApiLidmaatschap.objects.order_by('pk'):      # oudste eerst
@@ -76,6 +80,55 @@ class ImportHistCrmLidmaatschappen(ImportCrmBase):
         self.count_afmeldingen += 1
         self.count_actief -= 1
         self.count_gestopt += 1
+
+    def _store_einde_lms(self, lid_nr: int, prev_ver_nr: int, prev_from: date|None, prev_until: date|None):
+        if not prev_from or not prev_until or prev_ver_nr == 0:
+            return
+
+        aanmeld_datum = prev_from.strftime('%Y-%m-%d')
+        afmeld_datum = prev_until.strftime('%Y-%m-%d')
+
+        lms_lijst = self._cache_actieve_lidmaatschappen.get(lid_nr, [])
+        lms_gekozen = list()
+        for lms in lms_lijst:
+            if lms.ver_nr == prev_ver_nr:
+                if lms.aanmeld_datum == aanmeld_datum:
+                    if lms.afmeld_datum == afmeld_datum:
+                        return      # exact match
+
+                    # begin lms klopt --> zet einde lms
+                    if lms.afmeld_datum == '':
+                        self._afmelden(lms, afmeld_datum)
+                        return
+
+                    # wijzig de afmeld_datum
+                    self.out_info('Correctie afmelddatum: %s naar %s' % (lms, afmeld_datum))
+                    lms.afmeld_datum = afmeld_datum
+                    if not self.dryrun:
+                        lms.save()
+                    self._changed_and_new_lms_pks.append(lms.pk)
+                    return
+
+                lms_gekozen.append(lms)
+        # for
+
+        return  # TODO: implementatie afronden
+        print('{store_einde_lms} lid %s, ver %s [%s .. %s]' % (lid_nr, prev_ver_nr, aanmeld_datum, afmeld_datum))
+        print('  lms_gekozen: %s' % repr(lms_gekozen))
+
+        # maximaal 2 jaar aan data opslaan
+        if prev_until < self.oudste_datum_in:
+            return
+
+        if len(lms_gekozen) == 1:
+            # wijzig de aanmeld_datum en afmeld_datum
+            lms = lms_gekozen[0]
+            lms.aanmeld_datum = aanmeld_datum
+            lms.afmeld_datum = afmeld_datum
+            if not self.dryrun:
+                lms.save()
+            self._changed_and_new_lms_pks.append(lms.pk)
+            return
 
     def _maak_lms(self,
                   lid_nr: int, ver_nr: int, geslacht: str,
@@ -156,17 +209,18 @@ class ImportHistCrmLidmaatschappen(ImportCrmBase):
             if not self.dryrun:
                 lms.save(update_fields=updated)
 
-    def _store_lid(self,
-                   lid_nr: int, ver_nr: int, geslacht: str,
-                   geboorte_datum: datetime.date, lid_sinds: datetime.date, lid_tot: datetime.date | None,
-                   land_iso: str, postcode: str):
+    def _store_actief_lms(self,
+                   lid_nr: int, ver_nr: int,
+                   geslacht: str, geboorte_datum: date,
+                   land_iso: str, postcode: str,
+                   lid_sinds: date, lid_tot: date | None):
 
         geboorte_datum = geboorte_datum.strftime('%Y-%m-%d')
         aanmeld_datum = lid_sinds.strftime('%Y-%m-%d')          # dit is de historische aanmelddatum
         afmeld_datum = lid_tot.strftime('%Y-%m-%d') if lid_tot else ''
         surrogaat_afmeld_datum = ''
         if not afmeld_datum:
-            temp = lid_sinds - datetime.timedelta(days=1)
+            temp = lid_sinds - timedelta(days=1)
             if temp < self.date_now:
                 surrogaat_afmeld_datum = temp.strftime('%Y-%m-%d')
 
@@ -174,7 +228,7 @@ class ImportHistCrmLidmaatschappen(ImportCrmBase):
         if len(lms_lijst) == 0:
             if not ver_nr:
                 # al afgemeld, maar geen lms bekend
-                if afmeld_datum < "2021-01-01":
+                if afmeld_datum < "2021-01-01":         # TODO: niet meer nodig; verwijder
                     # erg lang geleden --> niet meer melden
                     return
 
@@ -289,17 +343,40 @@ class ImportHistCrmLidmaatschappen(ImportCrmBase):
             return
 
         if lms.afmeld_datum == '' and afmeld_datum != '' and lms.aanmeld_datum == aanmeld_datum:
-            # einde van dit lidmaatschap
-            lms.afmeld_datum = afmeld_datum
-            self.out_info('Afmelding lms %s' % lms)
-            if not self.dryrun:
-                lms.save(update_fields=['afmeld_datum'])
+            # toekomstig einde nog niet verwerken
+            if lid_tot < self.date_now:
+                # einde van dit lidmaatschap
+                lms.afmeld_datum = afmeld_datum
+                self.out_info('Afmelding lms %s' % lms)
+                if not self.dryrun:
+                    lms.save(update_fields=['afmeld_datum'])
             return
 
         self.out_debug('{store} Onduidelijk: lid_nr=%s ver_nr=%s aanmelddatum=%s afmelddatum=%s' % (lid_nr, ver_nr, aanmeld_datum, afmeld_datum))
         for lms in lms_lijst:
             print('   %s' % lms)
         # for
+
+    def _parse_datum(self, lid_nr: int, veld_naam: str, datum_str: str|None) -> date|None:
+        if datum_str is None:
+            return None
+
+        if datum_str.startswith('9999-'):
+            return None
+
+        try:
+            datum = datetime.strptime(datum_str, "%Y-%m-%d").date()  # YYYY-MM-DD
+        except (ValueError, TypeError):
+            self.out_error('Lid %s heeft geen valide %s: %s' % (lid_nr, veld_naam, repr(datum_str)))
+            datum = None
+
+        return datum
+
+    def _parse_member_from_until(self, lid_nr: int, member: dict,
+                                 veld_from: str, veld_until: str) -> tuple[date|None, date|None]:
+        datum_from = self._parse_datum(lid_nr, veld_from, member.get(veld_from, ''))
+        datum_until = self._parse_datum(lid_nr, veld_until, member.get(veld_until, ''))
+        return datum_from, datum_until
 
     def _importeer_data(self, data: list):
         """ Importeert data van alle leden """
@@ -313,15 +390,18 @@ class ImportHistCrmLidmaatschappen(ImportCrmBase):
         lid_nrs = list(self._cache_actieve_lidmaatschappen.keys())
 
         """ JSON velden (string, except):
-             'member_number':       int,
-             'club_number':         int,
-             'birthday':            string YYYY-MM-DD
-             'gender':              'M' of 'V'/'F' of 'X'
-             'member_from_club':    string YYYY-MM-DD  (huidige of toekomstige club)
-             'member_until_club':   string YYYY-MM-DD  (afgelopen lidmaatschap of 9999-12-31)
-             'date_of_death':       string YYYY-MM-DD or null
+             'member_number':          int,
+             'club_number':            int,
+             'club_prev_number':       int,
+             'birthday':               string YYYY-MM-DD
+             'gender':                 'M' of 'V'/'F' of 'X'
+             'member_club_from':       string YYYY-MM-DD  (huidige of toekomstige club)
+             'member_club_until':      string YYYY-MM-DD  (afgelopen lidmaatschap of 9999-12-31)
+             'member_club_prev_from':  string YYYY-MM-DD  (huidige of toekomstige club)
+             'member_club_prev_until': string YYYY-MM-DD  (afgelopen lidmaatschap of 9999-12-31)
+             'date_of_death':          string YYYY-MM-DD or null
              'postal_code',
-             'iso_abbr': 'NL',      land code
+             'iso_abbr': 'NL',         land code
         """
         for member in data:
 
@@ -343,11 +423,19 @@ class ImportHistCrmLidmaatschappen(ImportCrmBase):
                 except ValueError:
                     pass
 
+            lid_prev_ver_nr = 0
+            ver_nr = member['club_prev_number']
+            if ver_nr:
+                try:
+                    lid_prev_ver_nr = int(ver_nr)
+                except ValueError:
+                    pass
+
             if member['birthday'] and member['birthday'][0:0+2] not in ("19", "20"):
                 self.out_error('Lid %s heeft geen valide geboortedatum: %s' % (lid_nr, repr(member['birthday'])))
                 continue
             try:
-                lid_geboorte_datum = datetime.datetime.strptime(member['birthday'], "%Y-%m-%d").date()   # YYYY-MM-DD
+                lid_geboorte_datum = datetime.strptime(member['birthday'], "%Y-%m-%d").date()   # YYYY-MM-DD
             except (ValueError, TypeError):
                 self.out_error('Lid %s heeft geen valide geboortedatum: %s' % (lid_nr, repr(member['birthday'])))
                 continue
@@ -375,51 +463,43 @@ class ImportHistCrmLidmaatschappen(ImportCrmBase):
                         self.out_warning('Lid %s uit plaats %s, land %s heeft postcode %s' % (
                                     lid_nr, plaats, land_iso, repr(lid_postcode)))
 
-            # lid sinds
-            lid_sinds_str = member.get('member_from_club', '') or member.get('member_from', '')
-            if lid_sinds_str and lid_sinds_str[:2] not in ("19", "20"):
-                self.out_error('Lid %s heeft geen valide datum member_from[_club]: %s' % (lid_nr,
-                                                                                          repr(lid_sinds_str)))
-                continue
-            try:
-                lid_sinds = datetime.datetime.strptime(lid_sinds_str, "%Y-%m-%d").date()  # YYYY-MM-DD
-            except (ValueError, TypeError):
-                self.out_error('Lid %s heeft geen valide member_from[_club]: %s' % (lid_nr,
-                                                                                    repr(lid_sinds_str)))
-                continue
-
-            # lid_tot
-            lid_tot = None
-            lid_tot_str = member.get('member_until_club', '') or member.get('member_until', '')
-            if lid_tot_str and not lid_tot_str.startswith('9999-'):
-                try:
-                    lid_tot = datetime.datetime.strptime(lid_tot_str, "%Y-%m-%d").date()  # YYYY-MM-DD
-                except (ValueError, TypeError):
-                    self.out_error('Lid %s heeft geen valide datum member_until[_club]: %s' % (lid_nr,
-                                                                                               repr(lid_tot_str)))
-                    continue
-
-                # ignore toekomstige einddatums (die kunnen nog wijzigen)
-                if lid_tot > self.date_now:
-                    lid_tot = None
+            # lidmaatschap
+            from_until_1 = self._parse_member_from_until(lid_nr, member,
+                                                         'member_club_from', 'member_club_until')
+            from_until_2 = self._parse_member_from_until(lid_nr, member,
+                                                         'member_club_prev_from', 'member_club_prev_until')
 
             # datum overlijden
             overleden_datum = member.get('date_of_death', None)
             if overleden_datum:
                 try:
-                    d_o = datetime.datetime.strptime(member['date_of_death'], "%Y-%m-%d").date()
+                    d_o = datetime.strptime(member['date_of_death'], "%Y-%m-%d").date()
                 except (ValueError, TypeError):
                     self.out_error('Lid %s heeft geen valide datum van overlijden: %s' %
                                         (lid_nr, repr(member['date_of_death'])))
                     continue
 
-                if not lid_tot:
+                if from_until_1[-1] is None:
                     self.out_error('Lid %s heeft datum overlijden=%s maar is nog lid' % (lid_nr, d_o))
 
-            self._store_lid(lid_nr, lid_ver_nr,
-                            lid_geslacht, lid_geboorte_datum,
-                            lid_sinds, lid_tot,
-                            land_iso, lid_postcode)
+            from_until_stack = [from_until_1, from_until_2]
+
+            huidige_from = huidige_until = None
+            if lid_ver_nr != 0:
+                huidige_from, huidige_until = from_until_stack.pop(0)
+
+            if lid_prev_ver_nr != 0:
+                prev_from, prev_until = from_until_stack.pop(0)
+
+                # lid_prev_ver_nr is niet betrouwbaar als lid_ver_nr == 0
+                if lid_ver_nr != 0:
+                    self._store_einde_lms(lid_nr, lid_prev_ver_nr, prev_from, prev_until)
+
+            if lid_ver_nr != 0 and huidige_from:
+                self._store_actief_lms(lid_nr, lid_ver_nr,
+                                       lid_geslacht, lid_geboorte_datum,
+                                       land_iso, lid_postcode,
+                                       huidige_from, huidige_until)
 
             if lid_nr in lid_nrs:
                 lid_nrs.remove(lid_nr)
