@@ -33,6 +33,7 @@
      "coc_number": null,
      "iban": "NL91ABNA0417164300",
      "bic": "ABNANL2A",
+     "member_from": "2000-01-01",
      "member_admins": []
     }
   ],

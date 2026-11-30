@@ -35,6 +35,7 @@
      "coc_number": null,
      "iban": "NL91ABNA0417164300",
      "bic": "ABNANL2A",
+     "member_from": "2000-01-01",
      "member_admins": []
     },
     {"club_number": 1001,
@@ -59,6 +60,7 @@
      "coc_number": null,
      "iban": null,
      "bic": null,
+     "member_from": "2000-01-01",
      "member_admins": []
     },
     {"club_number": 1002,
@@ -83,6 +85,7 @@
      "coc_number": "X15",
      "iban": null,
      "bic": null,
+     "member_from": "2000-01-01",
      "member_admins": []
     },
     {"club_number": 1042,
@@ -105,6 +108,7 @@
      "coc_number": "1234",
      "iban": null,
      "bic": null,
+     "member_from": "2000-01-01",
      "member_admins": []
     }
   ],

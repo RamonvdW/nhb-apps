@@ -31,6 +31,7 @@
      "coc_number": null,
      "iban": "",
      "bic": "",
+     "member_from": "2000-01-01",
      "member_admins": []
     }
   ],

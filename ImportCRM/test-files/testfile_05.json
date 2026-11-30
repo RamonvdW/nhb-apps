@@ -25,7 +25,8 @@
      "phone_mobile": null,
      "iso_abbr": null,
      "latitude": null,
-     "longitude": null
+     "longitude": null,
+     "member_from": "2000-01-01"
     }
   ],
   "members": [
