@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-#  Copyright (c) 2023-2025 Ramon van der Winkel.
+#  Copyright (c) 2023-2026 Ramon van der Winkel.
 #  All rights reserved.
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
@@ -64,7 +64,8 @@ class TestRegistreerGast(E2EHelpers, TestCase):
             resp = self.client.post(self.url_registreer_gast,
                                     {'achternaam': self.test_achternaam,
                                      'voornaam': self.test_voornaam,
-                                     'email': self.test_email},
+                                     'email': self.test_email,
+                                     'res': 1485},
                                     follow=True)
         self.assertEqual(resp.status_code, 200)     # 200 = OK
         self.assert_html_ok(resp)
@@ -125,7 +126,8 @@ class TestRegistreerGast(E2EHelpers, TestCase):
             resp = self.client.post(self.url_registreer_gast,
                                     {'achternaam': self.test_achternaam,
                                      'voornaam': self.test_voornaam,
-                                     'email': self.test_email},
+                                     'email': self.test_email,
+                                     'res': 1485},
                                     follow=True)
         self.assertEqual(resp.status_code, 200)     # 200 = OK
         self.assert_html_ok(resp)
@@ -241,6 +243,22 @@ class TestRegistreerGast(E2EHelpers, TestCase):
         self.assert_template_used(resp, ('registreer/registreer-gast.dtl', 'design/site_layout.dtl'))
         self.assertContains(resp, 'Fout: de gegevens worden niet geaccepteerd')
 
+        # slechte res
+        test_voornaam = 'Sneller'
+        test_achternaam = 'Schutter'
+        test_email = 'snel@test.not'
+        with self.assert_max_queries(20):
+            resp = self.client.post(self.url_registreer_gast,
+                                    {'achternaam': test_achternaam,
+                                     'voornaam': test_voornaam,
+                                     'email': test_email,
+                                     'res': 'bad'},
+                                    follow=True)
+        self.assertEqual(resp.status_code, 200)     # 200 = OK
+        self.assert_html_ok(resp)
+        self.assert_template_used(resp, ('registreer/registreer-gast.dtl', 'design/site_layout.dtl'))
+        self.assertContains(resp, 'Fout: niet compleet')
+
     def test_bad_create(self):
         # trigger een AccountCreateError met een slechte e-mail
 
@@ -255,7 +273,8 @@ class TestRegistreerGast(E2EHelpers, TestCase):
         self.client.post(self.url_registreer_gast,
                          {'achternaam': test_achternaam,
                           'voornaam': test_voornaam,
-                          'email': test_email},
+                          'email': test_email,
+                          'res': 1485},
                          follow=True)
 
         self.assertEqual(1, GastRegistratie.objects.count())
@@ -304,7 +323,8 @@ class TestRegistreerGast(E2EHelpers, TestCase):
             resp = self.client.post(self.url_registreer_gast,
                                     {'achternaam': test_achternaam,
                                      'voornaam': test_voornaam,
-                                     'email': test_email},
+                                     'email': test_email,
+                                     'res': 1470},
                                     follow=True)
         self.assertEqual(resp.status_code, 200)     # 200 = OK
         self.assert_html_ok(resp)
@@ -324,7 +344,8 @@ class TestRegistreerGast(E2EHelpers, TestCase):
             resp = self.client.post(self.url_registreer_gast,
                                     {'achternaam': test_achternaam,
                                      'voornaam': test_voornaam,
-                                     'email': test_email},
+                                     'email': test_email,
+                                     'res': 1470},
                                     follow=True)
         self.assertEqual(resp.status_code, 200)     # 200 = OK
         self.assert_html_ok(resp)
@@ -345,7 +366,8 @@ class TestRegistreerGast(E2EHelpers, TestCase):
             resp = self.client.post(self.url_registreer_gast,
                                     {'achternaam': test_achternaam,
                                      'voornaam': test_voornaam,
-                                     'email': test_email},
+                                     'email': test_email,
+                                     'res': 1470},
                                     follow=True)
         self.assertEqual(resp.status_code, 200)     # 200 = OK
         self.assert_html_ok(resp)
@@ -369,7 +391,8 @@ class TestRegistreerGast(E2EHelpers, TestCase):
             resp = self.client.post(self.url_registreer_gast,
                                     {'achternaam': test_achternaam,
                                      'voornaam': test_voornaam,
-                                     'email': test_email},
+                                     'email': test_email,
+                                     'res': 1470},
                                     follow=True)
         self.assertEqual(resp.status_code, 200)     # 200 = OK
         self.assert_html_ok(resp)
@@ -389,7 +412,8 @@ class TestRegistreerGast(E2EHelpers, TestCase):
         resp = self.client.post(self.url_registreer_gast,
                                 {'achternaam': self.test_achternaam,
                                  'voornaam': self.test_voornaam,
-                                 'email': self.test_email},
+                                 'email': self.test_email,
+                                 'res': 1485},
                                 follow=True)
         self.assertEqual(resp.status_code, 200)     # 200 = OK
         self.assert_template_used(resp, ('registreer/registreer-gast-01-bevestig-email.dtl', 'design/site_layout.dtl'))
@@ -756,7 +780,8 @@ class TestRegistreerGast(E2EHelpers, TestCase):
         resp = self.client.post(self.url_registreer_gast,
                                 {'achternaam': self.test_achternaam,
                                  'voornaam': self.test_voornaam,
-                                 'email': self.test_email},
+                                 'email': self.test_email,
+                                 'res': 1485},
                                 follow=True)
         self.assertEqual(resp.status_code, 200)     # 200 = OK
         self.assert_template_used(resp, ('registreer/registreer-gast-01-bevestig-email.dtl', 'design/site_layout.dtl'))
@@ -817,7 +842,8 @@ class TestRegistreerGast(E2EHelpers, TestCase):
         resp = self.client.post(self.url_registreer_gast,
                                 {'achternaam': self.test_achternaam,
                                  'voornaam': self.test_voornaam,
-                                 'email': self.test_email},
+                                 'email': self.test_email,
+                                 'res': 1485},
                                 follow=True)
         self.assertEqual(resp.status_code, 200)     # 200 = OK
         self.assert_template_used(resp, ('registreer/registreer-gast-01-bevestig-email.dtl', 'design/site_layout.dtl'))
