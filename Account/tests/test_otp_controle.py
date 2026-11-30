@@ -1,20 +1,19 @@
 # -*- coding: utf-8 -*-
 
-#  Copyright (c) 2019-2025 Ramon van der Winkel.
+#  Copyright (c) 2019-2026 Ramon van der Winkel.
 #  All rights reserved.
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
 from django.test import TestCase
 from django.utils import timezone
-from Account.operations.otp import SESSIONVAR_ACCOUNT_OTP_CONTROL_IS_GELUKT
+from Account.operations.otp import SESSIONVAR_ACCOUNT_OTP_CONTROL_IS_GELUKT, MyTOTP
 from TestHelpers.e2ehelpers import E2EHelpers
 from TestHelpers import testdata
 import datetime
-import pyotp
 
 
 def get_otp_code(account):
-    otp = pyotp.TOTP(account.otp_code)
+    otp = MyTOTP(account.otp_code)
     return otp.now()
 
 

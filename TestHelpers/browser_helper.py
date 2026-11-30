@@ -9,6 +9,7 @@ from django.test import TestCase
 from django.conf import settings
 from django.utils import timezone
 from Account.models import Account
+from Account.operations.otp import MyTOTP
 from BasisTypen.definities import GESLACHT_ALLE
 from BasisTypen.models import BoogType, TeamType, Leeftijdsklasse
 from Bestelling.models import BestellingMandje
@@ -35,7 +36,6 @@ from selenium.webdriver.remote.webelement import WebElement
 from bs4 import BeautifulSoup
 import traceback
 import datetime
-import pyotp
 import time
 import json
 
@@ -467,7 +467,7 @@ class BrowserTestCase(TestCase):
         self.assert_no_console_log()
 
         assert self.account_bb is not None
-        otp_code = pyotp.TOTP(self.account_bb.otp_code).now()
+        otp_code = MyTOTP(self.account_bb.otp_code).now()
         self._driver.find_element(By.ID, 'otp1').send_keys(otp_code)
         self._driver.find_element(By.ID, 'submit_knop').click()
         self.wait_until_url_not(self.url_otp)          # gaat naar wissel-van-rol

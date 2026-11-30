@@ -1,18 +1,18 @@
 # -*- coding: utf-8 -*-
 
-#  Copyright (c) 2019-2025 Ramon van der Winkel.
+#  Copyright (c) 2019-2026 Ramon van der Winkel.
 #  All rights reserved.
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
 from django.test import TestCase
 from Account.models import Account
+from Account.operations.otp import MyTOTP
 from TestHelpers.e2ehelpers import E2EHelpers
 from TestHelpers import testdata
-import pyotp
 
 
 def get_otp_code(account):
-    otp = pyotp.TOTP(account.otp_code)
+    otp = MyTOTP(account.otp_code)
     return otp.now()
 
 
@@ -161,7 +161,7 @@ class TestAccountOtpKoppelen(E2EHelpers, TestCase):
     def test_al_gekoppeld(self):
         # maak OTP koppeling
         self.testdata.account_admin.otp_is_actief = True
-        self.testdata.account_admin.otp_code = 'xx'
+        self.testdata.account_admin.otp_code = 'X'*16
         self.testdata.account_admin.save()
 
         # login and pass OTP
