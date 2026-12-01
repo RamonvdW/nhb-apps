@@ -10,7 +10,7 @@ from DataApi.models import DataApiVereniging
 
 
 EXPECTED_CLUB_KEYS = ('club_number', 'prefix', 'name', 'address', 'postal_code', 'location_name', 'iso_abbr',
-                      'latitude', 'longitude', 'coc_number', 'member_from')
+                      'latitude', 'longitude', 'coc_number', 'member_from', 'member_until')
 OPTIONAL_CLUB_KEYS = ('region_number', 'smoke_free_status', 'has_disabled_facilities', 'phone_business',
                       'phone_private', 'phone_mobile', 'secretaris', 'member_admins', 'prefix', 'iban', 'bic',
                       'email', 'website', 'date_of_establishment')
@@ -24,7 +24,7 @@ class ImportHistCrmVerenigingen(ImportCrmBase):
         self.count_actief = 0
         self.count_gestopt = 0
 
-        self.aanmelddatum_ver = timezone.now().date()
+        self.now_datum_str = timezone.now().date().strftime('%Y-%m-%d')
 
         self._cache_ver = dict()    # [ver_nr] = DataApiVereniging()
         self._vul_cache()
@@ -42,12 +42,16 @@ class ImportHistCrmVerenigingen(ImportCrmBase):
                 self.count_actief += 1
         # for
 
-    def _get_ver_nrs(self):
-        return list(self._cache_ver.keys())
-
     def _store_vereniging(self, ver_nr: int, naam: str, kvk: str,
                           straatnaam: str, huis_nr: int, postcode: str, plaats: str, lat: str, lon: str,
-                          member_from: str):
+                          member_from: str, member_until: str):
+
+        # speciale waarde die aangeeft dat de vereniging nog actief is
+        if member_until == '9999-12-31':
+            member_until = ''
+        elif member_until >= self.now_datum_str:
+            member_until = ''
+
         ver = self.vind_vereniging(ver_nr)
         if not ver:
             # nieuw record
@@ -55,6 +59,7 @@ class ImportHistCrmVerenigingen(ImportCrmBase):
                     ver_nr=ver_nr,
                     naam=naam,
                     aanmeld_datum=member_from,
+                    afmeld_datum=member_until,
                     kvk_nummer=kvk,
                     straatnaam=straatnaam,
                     huisnummer=huis_nr,
@@ -66,6 +71,7 @@ class ImportHistCrmVerenigingen(ImportCrmBase):
             self._cache_ver[ver_nr] = ver
             self.out_info('Vereniging %s aangemaakt: %s' % (ver_nr, repr(ver.naam)))
             self.count_toevoegingen += 1
+            self.count_actief += 1
 
             if not self.dryrun:
                 ver.save()
@@ -74,11 +80,6 @@ class ImportHistCrmVerenigingen(ImportCrmBase):
 
         # delta's opmerken en rapporteren
         updated = list()
-
-        if ver.afmeld_datum:
-            self.out_info('Vereniging %s wordt weer actief gemaakt' % ver_nr)
-            ver.afmeld_datum = ''
-            updated.append('afmeld_datum')
 
         if naam != ver.naam:
             self.out_info('Vereniging %s wijziging naam: %s --> %s' %
@@ -137,6 +138,17 @@ class ImportHistCrmVerenigingen(ImportCrmBase):
             ver.aanmeld_datum = member_from
             updated.append('aanmeld_datum')
 
+        if member_until != ver.afmeld_datum:
+            self.out_info('Vereniging %s wijziging afmeld_datum: %s --> %s' %
+                            (ver_nr, ver.afmeld_datum, member_until))
+            ver.afmeld_datum = member_until
+            updated.append('afmeld_datum')
+
+            if member_until != '':
+                self.count_afmeldingen += 1
+                self.count_actief -= 1
+                self.count_gestopt += 1
+
         if len(updated) > 0:
             self.count_wijzigingen += len(updated)
             if not self.dryrun:
@@ -147,10 +159,6 @@ class ImportHistCrmVerenigingen(ImportCrmBase):
 
         if self.check_keys(data[0].keys(), EXPECTED_CLUB_KEYS, OPTIONAL_CLUB_KEYS, "club{vereniging}"):
             return
-
-        # houd bij welke verenigingsnummers in de database zitten
-        # als deze niet meer voorkomen, dan zijn ze verwijderd
-        ver_nrs = self._get_ver_nrs()
 
         """ JSON velden (string, except):
                 'club_number':             int
@@ -197,6 +205,10 @@ class ImportHistCrmVerenigingen(ImportCrmBase):
                 if len(ver_kvk) != 8 or not ver_kvk.isdecimal():
                     self.out_warning('Vereniging %s KvK nummer %s moet 8 cijfers bevatten' % (ver_nr, repr(ver_kvk)))
 
+            ver_member_from = club['member_from']
+            ver_member_until = club['member_until']
+            is_actief = (ver_member_until == '9999-12-31')
+
             ver_straatnaam = ''
             ver_huisnummer = 0
             adres = club['address']
@@ -204,9 +216,10 @@ class ImportHistCrmVerenigingen(ImportCrmBase):
             if adres:  # handles None and ''
                 adres_spl = adres.strip().split('\n')
                 if len(adres_spl) != 2:
-                    self.out_error('Vereniging %s adres bestaat niet uit 2 regels: %s' % (ver_nr,
-                                                                                          repr(club['address'])))
-                if len(adres_spl) >= 2:
+                    if is_actief:
+                        self.out_error('Vereniging %s adres bestaat niet uit 2 regels: %s' % (ver_nr,
+                                                                                              repr(club['address'])))
+                else:
                     straat_huisnr = adres_spl[0]
                     ver_huisnummer = self.extract_huisnummer(straat_huisnr)
 
@@ -217,10 +230,9 @@ class ImportHistCrmVerenigingen(ImportCrmBase):
                         ver_straatnaam = straat_huisnr[:pos].strip()
 
                     else:
-                        self.out_error('Kan huisnummer %s niet vinden in adres %s' % (ver_huisnummer,
-                                                                                      repr(straat_huisnr)))
-
-                # self.out_debug('%s adres %s --> %s, %s' % (ver_nr, repr(adres), repr(ver_straatnaam), ver_huisnummer))
+                        if is_actief:
+                            self.out_error('Kan huisnummer %s niet vinden in adres %s' % (ver_huisnummer,
+                                                                                          repr(straat_huisnr)))
 
             # we verwachten dat alle clubs in Nederland zitten, dus NL postcode hebben
             postcode = club['postal_code']
@@ -231,35 +243,10 @@ class ImportHistCrmVerenigingen(ImportCrmBase):
             ver_lat = club['latitude']
             ver_lon = club['longitude']
 
-            ver_member_from = club['member_from']
-
             self._store_vereniging(ver_nr, ver_naam, ver_kvk,
                                    ver_straatnaam, ver_huisnummer, ver_postcode, ver_plaats,
                                    ver_lat, ver_lon,
-                                   ver_member_from)
-
-            if ver_nr in ver_nrs:
-                ver_nrs.remove(ver_nr)
-
+                                   ver_member_from, ver_member_until)
         # for club
-
-        # verenigingen die niet meer genoemd worden, die melden we af
-        self._verenigingen_afmelden(ver_nrs)
-
-    def _verenigingen_afmelden(self, ver_nrs):
-        while len(ver_nrs) > 0:
-            ver_nr = ver_nrs.pop(0)
-            ver = self.vind_vereniging(ver_nr)
-            if ver and ver.afmeld_datum == '':
-                if ver.aanmeld_datum == '' or ver.aanmeld_datum < self.afmelddatum:
-                    self.stdout.write('[INFO] Vereniging %s wordt afgemeld' % ver)
-                    if not self.dryrun:
-                        ver.afmeld_datum = self.afmelddatum
-                        ver.save(update_fields=['afmeld_datum'])
-
-                    self.count_afmeldingen += 1
-                    self.count_actief -= 1
-                    self.count_gestopt += 1
-        # while
 
 # end of file
