@@ -10,13 +10,6 @@ from ImportCRM.import_base import ImportCrmBase
 from Vereniging.models import Vereniging
 
 
-EXPECTED_CLUB_KEYS = ('region_number', 'club_number', 'name', 'prefix', 'email', 'website',
-                      'has_disabled_facilities', 'address', 'postal_code', 'location_name',
-                      'phone_business', 'phone_private', 'phone_mobile', 'coc_number',
-                      'iso_abbr', 'latitude', 'longitude', 'secretaris', 'iban', 'bic', 'member_admins')
-OPTIONAL_CLUB_KEYS = ('smoke_free_status',)
-
-
 class ImportCrmFuncties(ImportCrmBase):
 
     def __init__(self, *args):
@@ -87,10 +80,15 @@ class ImportCrmFuncties(ImportCrmBase):
         for club in data:
             ver_nr = club['club_number']
 
+            ver_tot = club['member_until']
+            if ver_tot != '9999-12-31':
+                # vereniging is afgemeld - ignore
+                continue
+
             obj = self._importeer_verenigingen.vind_vereniging(ver_nr)
             if not obj:
                 # zou niet moeten gebeuren
-                self.out_error('Kan vereniging %s niet terugvinden' % ver_nr)
+                self.out_error('{import_leden_admins} Kan vereniging %s niet terugvinden' % ver_nr)
                 continue
 
             # zoek de LA functie op

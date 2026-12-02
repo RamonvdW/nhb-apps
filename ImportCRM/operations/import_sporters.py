@@ -18,11 +18,14 @@ import datetime
 
 
 EXPECTED_MEMBER_KEYS = ('club_number', 'member_number', 'name', 'prefix', 'first_name',
-                        'initials', 'birthday', 'birthplace', 'email', 'gender', 'member_from', 'member_until',
+                        'initials', 'birthday', 'birthplace', 'email', 'gender',
                         'para_code', 'address', 'postal_code', 'location_name',
                         'phone_business', 'phone_mobile', 'phone_private',
-                        'iso_abbr', 'latitude', 'longitude', 'blocked', 'wa_id', 'date_of_death')
-OPTIONAL_MEMBER_KEYS = ('skill_levels', 'educations', 'member_from_club', 'member_until_club')
+                        'iso_abbr', 'latitude', 'longitude', 'blocked', 'wa_id', 'date_of_death',
+                        'member_club_from', 'member_club_until')
+OPTIONAL_MEMBER_KEYS = ('skill_levels', 'educations',
+                        'member_from', 'member_until',
+                        'club_prev_number', 'member_club_prev_from', 'member_club_prev_until')
 
 
 class ImportCrmSporters(ImportCrmBase):
@@ -122,7 +125,7 @@ class ImportCrmSporters(ImportCrmBase):
         return tussenvoegsel
 
     @staticmethod
-    def _get_vereniging_str(ver: Vereniging):
+    def _get_vereniging_str(ver: Vereniging | None):
         if ver:
             return "%s %s" % (ver.ver_nr, ver.naam)
         return "geen"
@@ -141,7 +144,16 @@ class ImportCrmSporters(ImportCrmBase):
         lid_nrs = list(self._cache_sporter.keys())
 
         """ JSON velden (string, except):
-             'club_number':         int,
+             // meest recente lidmaatschap:
+             'club_number':              int,
+             'member_club_from':         string YYYY-MM-DD
+             'member_club_until':        string YYYY-MM-DD      // "9999-12-31" indien nu nog lid
+             
+             // vorige lidmaatschap:
+             'club_prev_number':         int,
+             'member_club_prev_from':    string YYYY-MM-DD
+             'member_club_prev_until':   string YYYY-MM-DD
+             
              'member_number':       int,
              'name',
              'prefix',              is tussenvoegsel
@@ -184,6 +196,45 @@ class ImportCrmSporters(ImportCrmBase):
                 self.out_error('Foutief bondsnummer: %s (geen getal)' % lid_nr)
                 continue
 
+            lid_ver_nr = member['club_number']
+            lid_blocked = member['blocked']
+
+            lid_tot = member['member_club_until']
+            if lid_tot is None:
+                # niet lid bij een vereniging
+                lid_ver_nr = None
+
+            elif lid_tot != '9999-12-31':
+                try:
+                    lid_tot = datetime.datetime.strptime(lid_tot, "%Y-%m-%d").date()  # YYYY-MM-DD
+                except (ValueError, TypeError):
+                    is_valid = False
+                    self.out_error('Lid %s heeft geen valide datum einde lidmaatschap: %s' % (
+                                            lid_nr, repr(member['member_until'])))
+                else:
+                    if lid_tot > date_now:
+                        # is in de toekomst geen lid meer, dus nu nog lid
+                        lid_tot = None
+                    else:
+                        # is afgemeld
+                        lid_ver_nr = None
+
+                        # bereken hoe lang als ex-lid
+                        dagen_geen_lid = (date_now - lid_tot).days
+
+                        # indien 2 jaar geen lid meer, dan verwijderen
+                        if dagen_geen_lid > 2 * 365:
+                            self.count_lang_ex_lid += 1
+                            is_valid = False
+
+            if is_valid and lid_ver_nr:
+                lid_ver = self._import_verenigingen.vind_vereniging(member['club_number'])
+                if not lid_ver:
+                    lid_blocked = True
+                    self.out_error('Kan vereniging %s voor lid %s niet vinden' % (repr(member['club_number']), lid_nr))
+            else:
+                lid_ver = None
+
             lid_voornaam = member['first_name']
             if not lid_voornaam:
                 lid_voornaam = member['initials']
@@ -224,19 +275,6 @@ class ImportCrmSporters(ImportCrmBase):
                 if letter in naam:
                     self.out_warning("Lid %s: rare tekens in naam %s" % (lid_nr, repr(naam)))
             # for
-
-            lid_blocked = member['blocked']
-
-            if not member['club_number']:
-                # ex-leden hebben geen vereniging
-                # tijdens overstap kunnen leden ook (tijdelijk) geen club hebben
-                # dus niet te veel klagen
-                lid_ver = None
-            else:
-                lid_ver = self._import_verenigingen.vind_vereniging(member['club_number'])
-                if not lid_ver:
-                    lid_blocked = True
-                    self.out_error('Kan vereniging %s voor lid %s niet vinden' % (repr(member['club_number']), lid_nr))
 
             if not lid_blocked:
                 if member['birthday'] and member['birthday'][0:0+2] not in ("19", "20"):
@@ -290,8 +328,6 @@ class ImportCrmSporters(ImportCrmBase):
             if lid_para is None:
                 lid_para = ""      # converts None to string
 
-            if member['member_from'] and member['member_from'][0:0+2] not in ("19", "20"):
-                self.out_error('Lid %s heeft geen valide datum lidmaatschap: %s' % (lid_nr, member['member_from']))
             try:
                 lid_sinds = datetime.datetime.strptime(member['member_from'], "%Y-%m-%d").date()  # YYYY-MM-DD
             except (ValueError, TypeError):
@@ -304,27 +340,6 @@ class ImportCrmSporters(ImportCrmBase):
                     lid_blocked = True
                     self.out_info('Lidmaatschap voor %s gaat pas in op datum: %s' % (
                                             lid_nr, repr(member['member_from'])))
-
-            if member['member_until']:
-                tot_str = str(member['member_until'])
-                if not tot_str.startswith('9999-'):
-                    try:
-                        lid_tot = datetime.datetime.strptime(tot_str, "%Y-%m-%d").date()  # YYYY-MM-DD
-                    except (ValueError, TypeError):
-                        self.out_error('Lid %s heeft geen valide datum einde lidmaatschap: %s' % (
-                                                lid_nr, repr(member['member_until'])))
-                    else:
-                        # bereken hoe lang deze persoon al lid-af is
-                        dagen_geen_lid = (date_now - lid_tot).days
-
-                        # indien 2 jaar geen lid meer, dan verwijderen uit de administratie
-                        if dagen_geen_lid > 2 * 365:
-                            self.count_lang_ex_lid += 1
-                            if lid_ver:
-                                self.out_error('Lid %s is al %s dagen geen lid meer, maar heeft vereniging %s' % (
-                                                lid_nr, dagen_geen_lid, lid_ver))
-                            else:
-                                is_valid = False        # niet importeren
 
             lid_email = member['email']
             if not lid_email:
@@ -442,6 +457,7 @@ class ImportCrmSporters(ImportCrmBase):
                     if not lid_email:
                         if not lid_blocked:
                             self.count_lid_no_email += 1
+
                     elif not mailer_email_is_valide(lid_email):     # check alle email adressen
                         self.out_error('Lid %s heeft geen valide e-mail (%s)' % (lid_nr, lid_email))
                         self.count_lid_no_email += 1
@@ -449,7 +465,7 @@ class ImportCrmSporters(ImportCrmBase):
 
                     if obj.bij_vereniging != lid_ver:
                         if lid_ver:
-                            self.out_info('Lid %s: vereniging %s --> %s' % (
+                            self.out_info('Overstap lid %s van vereniging %s naar %s' % (
                                             lid_nr,
                                             self._get_vereniging_str(obj.bij_vereniging),
                                             self._get_vereniging_str(lid_ver)))
@@ -617,9 +633,9 @@ class ImportCrmSporters(ImportCrmBase):
                     self.count_blocked += 1
 
             if is_nieuw:
-
                 if not lid_email:
                     self.count_lid_no_email += 1
+
                 elif not mailer_email_is_valide(lid_email):  # check alle email adressen
                     self.out_error('Lid %s heeft geen valide e-mail (%s)' % (lid_nr, lid_email))
                     self.count_lid_no_email += 1

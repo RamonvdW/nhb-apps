@@ -165,6 +165,11 @@ class ImportCrmVerenigingen(ImportCrmBase):
                 self.out_error('Geen valide verenigingsnummer: %s (geen getal)' % repr(ver_nr))
                 continue
 
+            ver_member_until = club['member_until']
+            if ver_member_until != '9999-12-31':
+                # vereniging is niet meer actief
+                continue
+
             ver_naam = club['name']
             # maak 1377 wat korter
             pos = ver_naam.find(' (geen deelname wedstrijden)')
@@ -284,16 +289,10 @@ class ImportCrmVerenigingen(ImportCrmBase):
             except (ValueError, TypeError):
                 ver_member_from = None
 
-            ver_member_until = club['member_until']
-
             # zoek de vereniging op
             is_nieuw = False
             obj = self.vind_vereniging(ver_nr)
             if not obj:
-                if ver_member_until != '9999-12-31':
-                    # vereniging is niet meer actief
-                    continue
-
                 is_nieuw = True
             else:
                 # bestaande vereniging
@@ -394,7 +393,7 @@ class ImportCrmVerenigingen(ImportCrmBase):
                     ver_member_from = datetime.date(1990, 1, 1)
 
                 if obj.aangesloten_vanaf != ver_member_from:
-                    self.out_info("Wijziging member_from van vereniging %s: %s --> %s" % (
+                    self.out_info("Wijziging van 'aangesloten_vanaf' vereniging %s: %s --> %s" % (
                                     ver_nr,
                                     obj.aangesloten_vanaf.strftime('%Y-%m-%d'),
                                     ver_member_from.strftime('%Y-%m-%d')))
