@@ -100,10 +100,11 @@ class DataApiLidmaatschap(models.Model):
 
     def __str__(self):
         return "Lid %s [%s %s %s %s] ver %s van %s tot %s" % (
-                        self.lid_nr,
-                        self.geboorte_datum, self.geslacht, self.postcode, self.land_iso,
-                        self.ver_nr,
-                        self.aanmeld_datum, self.afmeld_datum)
+                    self.lid_nr,
+                    self.geboorte_datum, self.geslacht, self.postcode, self.land_iso,
+                    self.ver_nr,
+                    self.aanmeld_datum, self.afmeld_datum or "''")
+
     class Meta:
         verbose_name = "DataApi Lidmaatschap"
         verbose_name_plural = "DataApi Lidmaatschappen"

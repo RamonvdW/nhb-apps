@@ -15,7 +15,7 @@ from Vereniging.models import Vereniging, Secretaris
 import datetime
 
 EXPECTED_CLUB_KEYS = ('region_number', 'club_number', 'name', 'prefix', 'email', 'website', 'address', 'location_name',
-                      'coc_number', 'iban', 'bic', 'member_from')
+                      'coc_number', 'iban', 'bic', 'member_from', 'member_until')
 OPTIONAL_CLUB_KEYS = ('smoke_free_status', 'has_disabled_facilities', 'postal_code', 'phone_business', 'phone_private',
                       'phone_mobile', 'iso_abbr', 'latitude', 'longitude', 'secretaris', 'member_admins',
                       'date_of_establishment')
@@ -146,6 +146,7 @@ class ImportCrmVerenigingen(ImportCrmBase):
                 'latitude', 'longitude',
                 'iban', 'bic',
                 'member_from': '1990-01-01',
+                'member_until': '9999-12-31',
                 'secretaris': [{'member_number': int}]
                 'member_admins': [{'member_number': int, 'read_only': true/false}, ...]
         }
@@ -278,17 +279,21 @@ class ImportCrmVerenigingen(ImportCrmBase):
                 ver_bic = ''
                 ver_iban = ''
 
-            ver_member_from = club['member_from']
             try:
                 ver_member_from = datetime.datetime.strptime(club['member_from'], "%Y-%m-%d").date()   # YYYY-MM-DD
             except (ValueError, TypeError):
                 ver_member_from = None
 
+            ver_member_until = club['member_until']
+
             # zoek de vereniging op
             is_nieuw = False
             obj = self.vind_vereniging(ver_nr)
             if not obj:
-                # nieuwe vereniging
+                if ver_member_until != '9999-12-31':
+                    # vereniging is niet meer actief
+                    continue
+
                 is_nieuw = True
             else:
                 # bestaande vereniging

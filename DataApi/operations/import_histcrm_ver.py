@@ -46,10 +46,12 @@ class ImportHistCrmVerenigingen(ImportCrmBase):
                           straatnaam: str, huis_nr: int, postcode: str, plaats: str, lat: str, lon: str,
                           member_from: str, member_until: str):
 
-        # speciale waarde die aangeeft dat de vereniging nog actief is
         if member_until == '9999-12-31':
+            # speciale waarde die aangeeft dat de vereniging nog actief is
             member_until = ''
+
         elif member_until >= self.now_datum_str:
+            # toekomstige afmelding nog niet verwerken
             member_until = ''
 
         ver = self.vind_vereniging(ver_nr)
@@ -132,9 +134,8 @@ class ImportHistCrmVerenigingen(ImportCrmBase):
             updated.append('lon')
 
         if member_from != ver.aanmeld_datum:
-            if ver.aanmeld_datum != '':
-                self.out_info('Vereniging %s wijziging aanmeld_datum: %s --> %s' %
-                                (ver_nr, ver.aanmeld_datum, member_from))
+            self.out_info('Vereniging %s wijziging aanmeld_datum: %s --> %s' %
+                            (ver_nr, ver.aanmeld_datum, member_from))
             ver.aanmeld_datum = member_from
             updated.append('aanmeld_datum')
 
@@ -150,6 +151,7 @@ class ImportHistCrmVerenigingen(ImportCrmBase):
                 self.count_gestopt += 1
 
         if len(updated) > 0:
+            self.out_debug('updated: %s' % repr(updated))
             self.count_wijzigingen += len(updated)
             if not self.dryrun:
                 ver.save(update_fields=updated)

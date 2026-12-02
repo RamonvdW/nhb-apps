@@ -5,7 +5,6 @@
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
 from django.test import TestCase
-from DataApi.models import DataApiVereniging, DataApiLidmaatschap
 from TestHelpers.e2ehelpers import E2EHelpers
 import tempfile
 import json
@@ -16,7 +15,6 @@ CLI_IMPORT_HISTCRM = 'import_histcrm_json'
 
 TESTFILE_NOT_EXISTING = './DataApi/does-not-exist'
 TEST_KISS_PAD = './DataApi/test/'
-AFMELD_DATUM = '2026-09-07'
 
 
 class TestDataApiCliImportHistCrmJson(E2EHelpers, TestCase):
@@ -43,10 +41,10 @@ class TestDataApiCliImportHistCrmJson(E2EHelpers, TestCase):
 
         f1, f2 = self.run_management_command(CLI_IMPORT_HISTCRM,
                                              json_fname,
-                                             AFMELD_DATUM,
                                              '--dryrun',
-                                             '--alleen_verenigingen',
+                                             '--alleen-verenigingen',
                                              report_exit_code=False)
+        # print('f1: %s' % f1.getvalue())
         self.assertTrue('[TEST] Management command raised SystemExit(2)' in f1.getvalue())
         self.assertTrue("[ERROR] [FATAL] Verplichte sleutel 'rayons' niet aanwezig" in f2.getvalue())
 
@@ -62,7 +60,6 @@ class TestDataApiCliImportHistCrmJson(E2EHelpers, TestCase):
 
         f1, f2 = self.run_management_command(CLI_IMPORT_HISTCRM,
                                              json_fname,
-                                             AFMELD_DATUM,
                                              '--dryrun')
         # print(f2.getvalue())
         self.assertTrue("[ERROR] Geen data voor top-level sleutel 'rayons'" in f2.getvalue())
@@ -79,18 +76,15 @@ class TestDataApiCliImportHistCrmJson(E2EHelpers, TestCase):
 
         f1, f2 = self.run_management_command(CLI_IMPORT_HISTCRM,
                                              json_fname,
-                                             AFMELD_DATUM,
                                              '--dryrun',
-                                             '--alleen_verenigingen')
+                                             '--alleen-verenigingen')
 
         f1, f2 = self.run_management_command(CLI_IMPORT_HISTCRM,
-                                             json_fname,
-                                             AFMELD_DATUM)
+                                             json_fname)
         self.assertEqual(f1.getvalue(), '')
 
         f1, f2 = self.run_management_command(CLI_IMPORT_HISTCRM,
-                                             TESTFILE_NOT_EXISTING,
-                                             AFMELD_DATUM)
+                                             TESTFILE_NOT_EXISTING)
         self.assertEqual(f1.getvalue(), '')
         self.assertTrue('[ERROR] Bestand kan niet gelezen worden' in f2.getvalue())
 
