@@ -36,6 +36,7 @@
      "iban": "NL91ABNA0417164300",
      "bic": "HUH2HUH2",
      "member_from": "2000-01-01",
+     "member_until": "9999-12-31",
      "member_admins": []
     }
   ],

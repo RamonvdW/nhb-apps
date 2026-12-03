@@ -8,7 +8,6 @@
 
 from django.conf import settings
 from django.core.management.base import BaseCommand
-from Account.models import Account
 from ImportCRM.operations import (ImportCrmGeo, ImportCrmFuncties, ImportCrmSporters, ImportCrmSpelden,
                                   ImportCrmLocaties, ImportCrmOpleidingen, ImportCrmVerenigingen)
 from Logboek.operations import schrijf_in_logboek

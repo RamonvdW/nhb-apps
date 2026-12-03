@@ -36,6 +36,7 @@
      "iban": "NL91ABNA0417164300",
      "bic": "ABNANL2A",
      "member_from": "2000-01-01",
+     "member_until": "9999-12-31",
      "member_admins": []
     },
     {"club_number": 1001,
@@ -61,6 +62,7 @@
      "iban": null,
      "bic": null,
      "member_from": "2000-01-01",
+     "member_until": "9999-12-31",
      "member_admins": []
     },
     {"club_number": 1002,
@@ -86,6 +88,7 @@
      "iban": null,
      "bic": null,
      "member_from": "2000-01-01",
+     "member_until": "9999-12-31",
      "member_admins": []
     },
     {"club_number": 1042,
@@ -109,6 +112,7 @@
      "iban": null,
      "bic": null,
      "member_from": "2000-01-01",
+     "member_until": "9999-12-31",
      "member_admins": []
     }
   ],
