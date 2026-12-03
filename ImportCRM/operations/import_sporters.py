@@ -14,6 +14,7 @@ from Overig.helpers import maak_unaccented
 from Records.models import IndivRecord
 from Sporter.models import Sporter
 from Vereniging.models import Vereniging
+from .import_verenigingen import ImportCrmVerenigingen
 import datetime
 
 
@@ -50,7 +51,7 @@ class ImportCrmSporters(ImportCrmBase):
         self._cache_sporter = dict()    # [lid_nr] = Sporter()
         self._vul_cache()
 
-    def zet_refs(self, import_verenigingen):
+    def zet_refs(self, import_verenigingen: ImportCrmVerenigingen):
         self._import_verenigingen = import_verenigingen
 
     def zet_lidmaatschap_jaar(self, now: datetime.date):

@@ -8,7 +8,7 @@ from django.conf import settings
 from Locatie.definities import BAAN_TYPE_BUITEN, BAAN_TYPE_EXTERN
 from Locatie.models import WedstrijdLocatie
 from ImportCRM.import_base import ImportCrmBase
-
+from .import_verenigingen import ImportCrmVerenigingen
 
 EXPECTED_CLUB_KEYS = ('club_number', 'has_disabled_facilities', 'address', 'postal_code', 'location_name',
                       'latitude', 'longitude',)
@@ -24,7 +24,7 @@ class ImportCrmLocaties(ImportCrmBase):
 
         self._import_verenigingen = None        # wordt gezet in zet_refs()
 
-    def zet_refs(self, import_verenigingen):
+    def zet_refs(self, import_verenigingen: ImportCrmVerenigingen):
         self._import_verenigingen = import_verenigingen
 
     def importeer(self, data):
@@ -97,7 +97,7 @@ class ImportCrmLocaties(ImportCrmBase):
                                 plaats=plaats,
                                 adres_uit_crm=True)
                 locatie.save()
-                self.out_info('Nieuwe locatie voor adres %s' % repr(adres))
+                self.out_info('Nieuwe wedstrijdlocatie op adres %s' % repr(adres))
                 self.count_toevoegingen += 1
             else:
                 # indien nog niet ingevuld, zet de plaats
@@ -114,14 +114,14 @@ class ImportCrmLocaties(ImportCrmBase):
                         .exclude(adres_uit_crm=False)           # niet extern/buitenbaan
                         .exclude(pk=locatie.pk)):
                 ver.wedstrijdlocatie_set.remove(obj)
-                self.out_info('Vereniging %s ontkoppeld van locatie met adres %s' % (ver, repr(obj.adres)))
+                self.out_info('Vereniging %s ontkoppeld van locatie met adres %s' % (ver, locatie))
                 self.count_wijzigingen += 1
             # for
 
             if locatie.verenigingen.filter(ver_nr=ver_nr).count() == 0:
                 # maak koppeling tussen vereniging en locatie
                 locatie.verenigingen.add(ver)
-                self.out_info('Vereniging %s gekoppeld aan locatie %s' % (ver, repr(adres)))
+                self.out_info('Vereniging %s gekoppeld aan locatie %s' % (ver, locatie))
                 self.count_toevoegingen += 1
 
             # zoek ook de buitenbaan van de vereniging erbij

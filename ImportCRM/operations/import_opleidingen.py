@@ -10,7 +10,7 @@ from BasisTypen.definities import (SCHEIDS_NIET,
 from ImportCRM.import_base import ImportCrmBase
 from Opleiding.definities import CODE_SR_VER, CODE_SR_BOND, CODE_SR_INTERNATIONAAL, CODE_SR_IN_OPLEIDING
 from Opleiding.models import OpleidingDiploma
-
+from .import_sporters import ImportCrmSporters
 
 class ImportCrmOpleidingen(ImportCrmBase):
 
@@ -29,7 +29,7 @@ class ImportCrmOpleidingen(ImportCrmBase):
 
         self.count_diplomas = len(self._cache_diploma)
 
-    def zet_refs(self, import_sporters):
+    def zet_refs(self, import_sporters: ImportCrmSporters):
         self._import_sporters = import_sporters
 
     def _vul_cache(self):

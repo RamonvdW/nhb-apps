@@ -8,6 +8,8 @@ from Functie.models import Functie
 from Functie.tests.helpers import maak_functie
 from ImportCRM.import_base import ImportCrmBase
 from Vereniging.models import Vereniging
+from .import_verenigingen import ImportCrmVerenigingen
+from .import_sporters import ImportCrmSporters
 
 
 class ImportCrmFuncties(ImportCrmBase):
@@ -21,7 +23,7 @@ class ImportCrmFuncties(ImportCrmBase):
         self._cache_functie = dict()    # [(rol, beschrijving)] = Functie()
         self._vul_cache()
 
-    def zet_refs(self, import_verenigingen, import_sporters):
+    def zet_refs(self, import_verenigingen: ImportCrmVerenigingen, import_sporters: ImportCrmSporters):
         self._importeer_verenigingen = import_verenigingen
         self._importeer_sporters = import_sporters
 

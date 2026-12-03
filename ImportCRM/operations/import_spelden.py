@@ -7,6 +7,7 @@
 from django.conf import settings
 from ImportCRM.import_base import ImportCrmBase
 from Spelden.models import Speld, SpeldToegekend
+from .import_sporters import ImportCrmSporters
 import datetime
 
 
@@ -23,7 +24,7 @@ class ImportCrmSpelden(ImportCrmBase):
 
         self.count_toegekende_spelden = SpeldToegekend.objects.count()
 
-    def zet_refs(self, import_sporters):
+    def zet_refs(self, import_sporters: ImportCrmSporters):
         self._import_sporters = import_sporters
 
     def _vul_cache(self):

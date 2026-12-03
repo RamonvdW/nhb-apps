@@ -12,6 +12,9 @@ from Account.models import Account
 from Functie.operations import koppel_account_aan_functie_sec
 from ImportCRM.import_base import ImportCrmBase
 from Vereniging.models import Vereniging, Secretaris
+from .import_geo import ImportCrmGeo
+# from .import_functies import ImportCrmFuncties        # circular import
+# from .import_sporters import ImportCrmSporters        # circular import
 import datetime
 
 EXPECTED_CLUB_KEYS = ('region_number', 'club_number', 'name', 'prefix', 'email', 'website', 'address', 'location_name',
@@ -40,7 +43,7 @@ class ImportCrmVerenigingen(ImportCrmBase):
 
         self._website_validator = URLValidator(schemes=['http', 'https'])
 
-    def zet_refs(self, import_geo, import_functies, import_sporters):
+    def zet_refs(self, import_geo: ImportCrmGeo, import_functies, import_sporters):
         self._import_geo = import_geo
         self._import_functies = import_functies
         self._import_sporters = import_sporters
