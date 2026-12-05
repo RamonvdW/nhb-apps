@@ -104,14 +104,13 @@ def auto_login_lid_account_ww_vergeten(request, account: Account):
                                         repr(account.get_account_full_name()), from_ip))
 
     # roep de post-login plugins aan
-    first_url = None
     for _, func in account_plugins_post_login:
-        url = func(request, account)
-        if first_url is None:               # pragma: no branch
-            first_url = url
+        # aanroepen, maar voorgestelde URL (om naar toe te gaan) niet gebruiken
+        # want we willen dat de caller naar de wachtwoord-vergeten pagina gaat
+        _ = func(request, account)
     # for
 
-    return first_url
+    return None
 
 
 def auto_login_as(request, account: Account):

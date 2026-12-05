@@ -141,6 +141,7 @@ def receive_wachtwoord_vergeten(request, account):
     """
 
     url_or_response = auto_login_lid_account_ww_vergeten(request, account)
+
     if not url_or_response:
         url_or_response = reverse('Account:nieuw-wachtwoord')
 
