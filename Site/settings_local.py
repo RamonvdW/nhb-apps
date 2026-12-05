@@ -259,7 +259,7 @@ GRAPH_IDS = {
     1: {
         'description': 'YourSite-Docs',
         'site_id': '12345678-1234-1234-1234-123456789abc',
-        'client_id: 'b8888888-9999-4444-6666-543210123456',
+        'client_id': 'b8888888-9999-4444-6666-543210123456',
         'client_secret': 'sssst',
     },
 }
