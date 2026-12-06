@@ -9,6 +9,7 @@ from .import_spelden import ImportCrmSpelden
 from .import_functies import ImportCrmFuncties
 from .import_sporters import ImportCrmSporters
 from .import_locaties import ImportCrmLocaties
+from .import_secretaris import ImportCrmSecretaris
 from .import_opleidingen import ImportCrmOpleidingen
 from .import_verenigingen import ImportCrmVerenigingen
 
@@ -18,6 +19,7 @@ __all__ = [
     'ImportCrmFuncties',
     'ImportCrmSporters',
     'ImportCrmLocaties',
+    'ImportCrmSecretaris',
     'ImportCrmOpleidingen',
     'ImportCrmVerenigingen',
 ]

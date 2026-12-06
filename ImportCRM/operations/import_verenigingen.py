@@ -220,7 +220,7 @@ class ImportCrmVerenigingen(ImportCrmBase):
 
             ver_tel_nr = ''
             for field_name in ('phone_business', 'phone_mobile', 'phone_private'):  # hoogste voorkeur eerst
-                phone = club[field_name]
+                phone = club.get(field_name, None)
                 if phone is None:
                     phone = ''
                 phone = phone.strip()
@@ -467,90 +467,5 @@ class ImportCrmVerenigingen(ImportCrmBase):
                         self.out_warning('Vereniging %s is nog in gebruik en kan daarom niet verwijderen' % msg)
                         self.out_debug('Reden: %s' % str(exc))
         # while
-
-    def importeer_secretaris(self, data: list):
-        """ voor elke club, koppel de secretaris aan een Sporter """
-
-        for club in data:
-            ver_nr = club['club_number']
-
-            obj = self.vind_vereniging(ver_nr)
-            if not obj:
-                continue
-
-            ver_secretarissen = list()
-            for sec in club['secretaris']:
-                sec_lid_nr = sec['member_number']
-                sporter = self._import_sporters.vind_sporter(sec_lid_nr)
-                if not sporter:
-                    self.out_error('Kan secretaris %s van vereniging %s niet vinden' % (sec_lid_nr, ver_nr))
-                else:
-                    if sporter.bij_vereniging is None or sporter.bij_vereniging != obj:
-                        self.out_warning('Secretaris %s is geen lid bij vereniging %s' % (sporter.lid_nr, ver_nr))
-
-                    ver_secretarissen.append(sporter)
-            # for
-
-            # zoek het Secretaris-record op
-            sec = self._vind_sec(ver_nr)
-            if not sec:
-                # maak een nieuw record aan
-                sec = Secretaris(vereniging=obj)
-                sec.save()
-                self._cache_sec[obj.ver_nr] = sec
-
-            lid_nrs_oud = [sporter.lid_nr for sporter in sec.sporters.all()]
-            lid_nrs_new = [sporter.lid_nr for sporter in ver_secretarissen]
-
-            if set(lid_nrs_oud) != set(lid_nrs_new):
-
-                str_oud = "+".join([str(lid_nr) for lid_nr in lid_nrs_oud])
-                if str_oud == '':
-                    str_oud = 'geen'
-                str_new = "+".join([str(lid_nr) for lid_nr in lid_nrs_new])
-                if str_new == '':
-                    str_new = 'geen'
-
-                self.out_info('Vereniging %s secretarissen: %s --> %s' % (ver_nr, str_oud, str_new))
-
-                self.count_wijzigingen += 1
-
-                if not self.dryrun:
-                    sec.sporters.set(ver_secretarissen)
-
-            # forceer de juiste secretarissen in de SEC functie
-            functie_sec = self._import_functies.vind_functie('SEC', 'Secretaris vereniging %s' % ver_nr)
-            if functie_sec:
-                functie_account_pks = list(functie_sec.accounts.values_list('pk', flat=True))
-                sec_account_pks = list()
-                for sporter in ver_secretarissen:
-                    account = self._vind_account(sporter.lid_nr)
-                    if not account:
-                        # SEC heeft nog geen account
-                        # self.stdout.write("[INFO] Secretaris %s van vereniging %s heeft nog geen account" % (
-                        #                         sporter.lid_nr, obj.ver_nr))
-                        self.count_sec_no_account += 1
-                    else:
-                        if account.pk in functie_account_pks:
-                            sec_account_pks.append(account.pk)
-                        else:
-                            # nog niet gekoppeld
-                            if koppel_account_aan_functie_sec(obj, account):
-                                self.out_info(
-                                    "Secretaris %s van vereniging %s is gekoppeld aan SEC functie en krijgt een e-mail" % (
-                                            sporter.lid_nr, obj.ver_nr))
-                                sec_account_pks.append(account.pk)
-                            else:
-                                self.out_warning("Secretaris %s van vereniging %s heeft nog geen bevestigd e-mailadres" % (
-                                        sporter.lid_nr, obj.ver_nr))
-                # for
-
-                for account in functie_sec.accounts.all():
-                    if account.pk not in sec_account_pks:
-                        self.out_info("Account %s wordt losgekoppeld van de rol %s" % (
-                                            account.username, functie_sec.beschrijving))
-                        functie_sec.accounts.remove(account)
-                # for
-        # for
 
 # end of file

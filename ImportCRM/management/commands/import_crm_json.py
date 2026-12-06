@@ -9,7 +9,7 @@
 from django.conf import settings
 from django.core.management.base import BaseCommand
 from ImportCRM.operations import (ImportCrmGeo, ImportCrmFuncties, ImportCrmSporters, ImportCrmSpelden,
-                                  ImportCrmLocaties, ImportCrmOpleidingen, ImportCrmVerenigingen)
+                                  ImportCrmLocaties, ImportCrmOpleidingen, ImportCrmVerenigingen, ImportCrmSecretaris)
 from Logboek.operations import schrijf_in_logboek
 from Mailer.operations import mailer_notify_internal_error
 from Opleiding.operations import opleiding_post_import_crm
@@ -41,6 +41,7 @@ class Command(BaseCommand):
         self._import_functies = None
         self._import_sporters = None
         self._import_locaties = None
+        self._import_secretaris = None
         self._import_opleidingen = None
         self._import_verenigingen = None
 
@@ -67,13 +68,15 @@ class Command(BaseCommand):
         self._import_functies = ImportCrmFuncties(self.stdout, self.dryrun)
         self._import_sporters = ImportCrmSporters(self.stdout, self.dryrun)
         self._import_locaties = ImportCrmLocaties(self.stdout, self.dryrun)
+        self._import_secretaris = ImportCrmSecretaris(self.stdout, self.dryrun)
         self._import_opleidingen = ImportCrmOpleidingen(self.stdout, self.dryrun)
         self._import_verenigingen = ImportCrmVerenigingen(self.stdout, self.dryrun)
 
-        self._import_verenigingen.zet_refs(self._import_geo, self._import_functies, self._import_sporters)
+        self._import_verenigingen.zet_refs(self._import_geo, self._import_functies)
         self._import_opleidingen.zet_refs(self._import_sporters)
+        self._import_secretaris.zet_refs(self._import_verenigingen, self._import_functies, self._import_sporters)
         self._import_sporters.zet_refs(self._import_verenigingen)
-        self._import_functies.zet_refs(self._import_verenigingen, self._import_sporters)
+        self._import_functies.zet_refs(self._import_verenigingen, self._import_secretaris, self._import_sporters)
         self._import_locaties.zet_refs(self._import_verenigingen)
         self._import_spelden.zet_refs(self._import_sporters)
 
@@ -111,7 +114,7 @@ class Command(BaseCommand):
 
         # beheerders zijn afhankelijk van leden en verenigingen
         # secretaris moet voor leden admins
-        self._import_verenigingen.importeer_secretaris(data['clubs'])
+        self._import_secretaris.importeer(data['clubs'])
         self._import_functies.importeer_leden_admins(data['clubs'])
 
         # genoten opleidingen zijn afhankelijk van sporters
@@ -159,7 +162,7 @@ class Command(BaseCommand):
             "%s toegekende spelden" % self._import_spelden.count_toegekende_spelden,
             "%s opleiding diploma's" % self._import_opleidingen.count_diplomas,
             "%s verenigingen" % self._import_verenigingen.count_clubs,
-            "%s secretarissen zonder account" % self._import_verenigingen.count_sec_no_account,
+            "%s secretarissen zonder account" % self._import_secretaris.count_sec_no_account,
             "%s regios" % self._import_geo.count_regios,
             "%s rayons" % self._import_geo.count_rayons,
             "%s actieve leden zonder e-mail" % self._import_sporters.count_lid_no_email,
