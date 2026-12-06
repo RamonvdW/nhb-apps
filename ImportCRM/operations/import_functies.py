@@ -9,6 +9,7 @@ from Functie.tests.helpers import maak_functie
 from ImportCRM.import_base import ImportCrmBase
 from Vereniging.models import Vereniging
 from .import_verenigingen import ImportCrmVerenigingen
+from .import_secretaris import ImportCrmSecretaris
 from .import_sporters import ImportCrmSporters
 
 
@@ -18,13 +19,19 @@ class ImportCrmFuncties(ImportCrmBase):
         super().__init__(*args)
 
         self._importeer_verenigingen = None     # wordt gezet in zet_refs
+        self._importeer_secretaris = None
         self._importeer_sporters = None
 
         self._cache_functie = dict()    # [(rol, beschrijving)] = Functie()
         self._vul_cache()
 
-    def zet_refs(self, import_verenigingen: ImportCrmVerenigingen, import_sporters: ImportCrmSporters):
+    def zet_refs(self,
+                 import_verenigingen: ImportCrmVerenigingen,
+                 import_secretaris: ImportCrmSecretaris,
+                 import_sporters: ImportCrmSporters):
+
         self._importeer_verenigingen = import_verenigingen
+        self._importeer_secretaris = import_secretaris
         self._importeer_sporters = import_sporters
 
     def _vul_cache(self):
@@ -100,7 +107,7 @@ class ImportCrmFuncties(ImportCrmBase):
                 continue
 
             # zoek de secretaris op
-            secretaris = self._importeer_verenigingen._vind_sec(ver_nr)
+            secretaris = self._importeer_secretaris.vind_sec(ver_nr)
 
             admin_sporters = list()
             for admin in club['member_admins']:

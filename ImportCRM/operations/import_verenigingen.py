@@ -8,13 +8,10 @@ from django.conf import settings
 from django.db.models import ProtectedError
 from django.core.validators import URLValidator
 from django.core.exceptions import ValidationError
-from Account.models import Account
-from Functie.operations import koppel_account_aan_functie_sec
 from ImportCRM.import_base import ImportCrmBase
-from Vereniging.models import Vereniging, Secretaris
+from Vereniging.models import Vereniging
 from .import_geo import ImportCrmGeo
 # from .import_functies import ImportCrmFuncties        # circular import
-# from .import_sporters import ImportCrmSporters        # circular import
 import datetime
 
 EXPECTED_CLUB_KEYS = ('region_number', 'club_number', 'name', 'prefix', 'email', 'website', 'address', 'location_name',
@@ -30,23 +27,18 @@ class ImportCrmVerenigingen(ImportCrmBase):
         super().__init__(*args)
 
         self.count_clubs = 0
-        self.count_sec_no_account = 0
 
         self._import_geo = None
         self._import_functies = None
-        self._import_sporters = None
 
         self._cache_ver = dict()        # [ver_nr] = Vereniging()
-        self._cache_sec = dict()        # [ver_nr] = Secretaris()
-        self._cache_account = dict()    # [username] = Account()
         self._vul_cache()
 
         self._website_validator = URLValidator(schemes=['http', 'https'])
 
-    def zet_refs(self, import_geo: ImportCrmGeo, import_functies, import_sporters):
+    def zet_refs(self, import_geo: ImportCrmGeo, import_functies):
         self._import_geo = import_geo
         self._import_functies = import_functies
-        self._import_sporters = import_sporters
 
     def vind_vereniging(self, ver_nr) -> Vereniging | None:
         try:
@@ -56,22 +48,6 @@ class ImportCrmVerenigingen(ImportCrmBase):
             return None
 
         return self._cache_ver.get(ver_nr, None)
-
-    def _vind_sec(self, ver_nr) -> Secretaris | None:
-        try:
-            ver_nr = int(ver_nr)
-        except ValueError:          # pragma: no cover
-            self.out_error('Foutief verenigingsnummer: %s (geen getal)' % repr(ver_nr))
-            return None
-
-        return self._cache_sec.get(ver_nr, None)
-
-    def _vind_account(self, username):
-        try:
-            account = self._cache_account[str(username)]
-        except KeyError:
-            account = None
-        return account
 
     def _vul_cache(self):
         # vereniging 8000 komt niet voor in de CRM data
@@ -86,23 +62,11 @@ class ImportCrmVerenigingen(ImportCrmBase):
             self._cache_ver[ver.ver_nr] = ver
         # for
 
-        for sec in (Secretaris
-                    .objects
-                    .select_related('vereniging')
-                    .prefetch_related('sporters')
-                    .all()):
-            self._cache_sec[sec.vereniging.ver_nr] = sec
-        # for
-
-        for account in Account.objects.all():
-            self._cache_account[account.username] = account
-        # for
-
     @staticmethod
     def _check_iban(iban):
         """ Voer de mod97 test uit op de IBAN """
-        if len(iban) < 18:      # pragma: no cover
-            return False
+
+        # lengte is al gecheckt door de caller
 
         getal = ''
         for teken in iban[4:] + iban[:4]:
@@ -251,16 +215,16 @@ class ImportCrmVerenigingen(ImportCrmBase):
                 ver_bic = str(ver_bic)
                 ver_iban = str(ver_iban)
                 # correcte situatie
-                if len(ver_bic) not in (8, 11):
+                if len(ver_bic) != 8:       # specifiek voor Nederland
                     self.out_error(
-                        'Vereniging %s heeft BIC %s met foute lengte %s (niet 8 of 11) horende bij IBAN %s' % (
+                        'Vereniging %s heeft BIC %s met foute lengte %s (niet 8) horende bij IBAN %s' % (
                             ver_nr, repr(ver_bic), len(ver_bic), repr(ver_iban)))
-                    ver_bic = None
+                    ver_bic = None      # maakt BIC en IBAN leeg
 
-                if len(ver_iban) != 18:
+                if len(ver_iban) != 18:     # 18 is specifiek voor Nederland
                     self.out_error('Vereniging %s heeft IBAN %s met foute lengte %s (niet 18)' % (
                         ver_nr, repr(ver_iban), len(ver_iban)))
-                    ver_bic = None
+                    ver_bic = None      # maakt BIC en IBAN leeg
             else:
                 # een van de twee is afwezig
                 if ver_bic and not ver_iban:
@@ -269,7 +233,7 @@ class ImportCrmVerenigingen(ImportCrmBase):
                 elif ver_iban and not ver_bic:
                     self.out_warning('Vereniging %s heeft een IBAN zonder BIC: %s, %s' % (
                                         ver_nr, repr(ver_bic), repr(ver_iban)))
-                ver_bic = None
+                ver_bic = None          # maakt BIC en IBAN leeg
 
             if ver_bic:
                 if ver_bic not in settings.BEKENDE_BIC_CODES:
@@ -280,7 +244,7 @@ class ImportCrmVerenigingen(ImportCrmBase):
                 # controleer de IBAN
                 if not self._check_iban(ver_iban):
                     self.out_error('Vereniging %s heeft een foutieve IBAN: %s' % (ver_nr, repr(ver_iban)))
-                    ver_bic = None
+                    ver_bic = None      # maakt BIC en IBAN leeg
 
             # zet None om naar lege string
             if not ver_bic:
@@ -396,10 +360,10 @@ class ImportCrmVerenigingen(ImportCrmBase):
                     ver_member_from = datetime.date(1990, 1, 1)
 
                 if obj.aangesloten_vanaf != ver_member_from:
+                    oud_str = obj.aangesloten_vanaf.strftime('%Y-%m-%d') if obj.aangesloten_vanaf else ''
+                    new_str = ver_member_from.strftime('%Y-%m-%d') if ver_member_from else ''
                     self.out_info("Wijziging van 'aangesloten_vanaf' vereniging %s: %s --> %s" % (
-                                    ver_nr,
-                                    obj.aangesloten_vanaf.strftime('%Y-%m-%d'),
-                                    ver_member_from.strftime('%Y-%m-%d')))
+                                    ver_nr, oud_str, new_str))
                     self.count_wijzigingen += 1
                     obj.aangesloten_vanaf = ver_member_from
                     updated.append('aangesloten_vanaf')
@@ -442,13 +406,15 @@ class ImportCrmVerenigingen(ImportCrmBase):
         # kijk of er verenigingen verwijderd moeten worden
         self._verwijder_verenigingen(ver_nrs)
 
-    def _verwijder_verenigingen(self, ver_nrs):
+    def _verwijder_verenigingen(self, ver_nrs: list[int]):
+        print('verwijder verenigingen: %s' % repr(ver_nrs))
         while len(ver_nrs) > 0:
             ver_nr = ver_nrs.pop(0)
             if ver_nr in settings.CRM_IMPORT_BEHOUD_CLUB:
                 continue
             obj = self.vind_vereniging(ver_nr)
-            if obj:
+            print(ver_nr, obj)
+            if obj:      # pragma: no branch
                 leden_count = obj.sporter_set.count()
                 if leden_count > 0:
                     self.out_error('Kan vereniging %s met %s leden niet verwijderen' % (str(obj), leden_count))
@@ -463,7 +429,7 @@ class ImportCrmVerenigingen(ImportCrmBase):
                         obj.delete()
                         self.count_verwijderingen += 1
                         self.out_info('Vereniging %s is verwijderd' % msg)
-                    except ProtectedError as exc:  # pragma: no cover
+                    except ProtectedError as exc:
                         self.out_warning('Vereniging %s is nog in gebruik en kan daarom niet verwijderen' % msg)
                         self.out_debug('Reden: %s' % str(exc))
         # while
