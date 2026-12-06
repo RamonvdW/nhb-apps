@@ -82,7 +82,7 @@ def functie_vraag_email_bevestiging(functie):
                        enforce_whitelist=False)
 
 
-def koppel_account_aan_functie_sec(ver: Vereniging, account: Account):
+def koppel_account_aan_functie_sec(ver: Vereniging, account: Account, dryrun: bool=False):
     """ Geeft het account rechten om als secretaris van de vereniging de site te gebruiken
         Retourneert True als het account aan de SEC-functie toegevoegd is
     """
@@ -98,7 +98,8 @@ def koppel_account_aan_functie_sec(ver: Vereniging, account: Account):
         if functie_wijziging_stuur_email_notificatie(account, 'Systeem', functie.beschrijving, add=True):
             # het is gelukt een e-mail te sturen, dus maak de koppeling definitief
             # (als het e-mailadres nog niet bevestigd is, dan blijven we het proberen)
-            functie.accounts.add(account)
+            if not dryrun:
+                functie.accounts.add(account)
             return True
 
     return False

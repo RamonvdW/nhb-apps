@@ -40,14 +40,13 @@ class ImportCrmSecretaris(ImportCrmBase):
         self._import_functies = import_functies
         self._import_sporters = import_sporters
 
-    def vind_sec(self, ver_nr) -> Secretaris | None:
-        try:
-            ver_nr = int(ver_nr)
-        except ValueError:          # pragma: no cover
-            self.out_error('Foutief verenigingsnummer: %s (geen getal)' % repr(ver_nr))
-            return None
-
-        return self._cache_sec.get(ver_nr, None)
+    def _vind_of_maak_sec(self, ver: Vereniging) -> Secretaris | None:
+        sec = self._cache_sec.get(ver.ver_nr, None)
+        if not sec:
+            # maak een nieuw record aan
+            sec = Secretaris.objects.create(vereniging=ver)
+            self._cache_sec[ver.ver_nr] = sec
+        return sec
 
     def _vind_account(self, username):
         try:
@@ -78,6 +77,11 @@ class ImportCrmSecretaris(ImportCrmBase):
         for club in data:
             ver_nr = club['club_number']
 
+            ver_tot = club['member_until']
+            if ver_tot != '9999-12-31':
+                # vereniging is afgemeld - ignore
+                continue
+
             obj = self._import_verenigingen.vind_vereniging(ver_nr)
             if not obj:
                 continue
@@ -96,12 +100,7 @@ class ImportCrmSecretaris(ImportCrmBase):
             # for
 
             # zoek het Secretaris-record op
-            sec = self.vind_sec(ver_nr)
-            if not sec:
-                # maak een nieuw record aan
-                sec = Secretaris(vereniging=obj)
-                sec.save()
-                self._cache_sec[obj.ver_nr] = sec
+            sec = self._vind_of_maak_sec(obj)
 
             lid_nrs_oud = [sporter.lid_nr for sporter in sec.sporters.all()]
             lid_nrs_new = [sporter.lid_nr for sporter in ver_secretarissen]
@@ -139,7 +138,7 @@ class ImportCrmSecretaris(ImportCrmBase):
                             sec_account_pks.append(account.pk)
                         else:
                             # nog niet gekoppeld
-                            if koppel_account_aan_functie_sec(obj, account):
+                            if koppel_account_aan_functie_sec(obj, account, self.dryrun):
                                 self.out_info(
                                     "Secretaris %s van vereniging %s is gekoppeld aan SEC functie en krijgt een e-mail" % (
                                             sporter.lid_nr, obj.ver_nr))
@@ -153,7 +152,8 @@ class ImportCrmSecretaris(ImportCrmBase):
                     if account.pk not in sec_account_pks:
                         self.out_info("Account %s wordt losgekoppeld van de rol %s" % (
                                             account.username, functie_sec.beschrijving))
-                        functie_sec.accounts.remove(account)
+                        if not self.dryrun:
+                            functie_sec.accounts.remove(account)
                 # for
         # for
 
