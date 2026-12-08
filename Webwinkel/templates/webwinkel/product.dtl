@@ -23,7 +23,7 @@
     <div class="row-sv-blauw">
         <div class="col s12 center">
             {% for foto in fotos %}
-                <img id="{{ foto.id_img }}" class="sv-foto-groot" src="{{ foto.img_src }}" hidden loading="{% if foto.is_eerste %}eager{% else %}lazy{% endif %}" alt="product foto {{ foto.volgorde }}" draggable="false">
+                <img id="{{ foto.id_img }}" class="sv-foto-webwinkel" src="{{ foto.img_src }}" hidden loading="{% if foto.is_eerste %}eager{% else %}lazy{% endif %}" alt="product foto {{ foto.volgorde }}" draggable="false">
             {% endfor %}
 
             <!-- thumbnails onder de grote foto's -->
