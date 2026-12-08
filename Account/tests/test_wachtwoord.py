@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-#  Copyright (c) 2019-2025 Ramon van der Winkel.
+#  Copyright (c) 2019-2026 Ramon van der Winkel.
 #  All rights reserved.
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
@@ -29,6 +29,7 @@ class TestAccountWachtwoord(E2EHelpers, TestCase):
     def setUp(self):
         """ initialisatie van de test case """
         self.account_normaal = self.e2e_create_account('normaal', 'normaal@test.com', 'Normaal')
+        self.account_admin = self.e2e_create_account_admin()
         self.block_login = False
         account_add_plugin_login_gate(11, self._login_gate_blocks, False)
 
@@ -90,7 +91,7 @@ class TestAccountWachtwoord(E2EHelpers, TestCase):
         self.assert_template_used(resp, ('account/wachtwoord-wijzigen.dtl', 'design/site_layout.dtl'))
         self.assertContains(resp, 'wachtwoord bevat te veel gelijke tekens')
 
-    def test_vergeten_uitgelogd(self):
+    def test_tijdelijke_code_normaal(self):
         self.client.logout()
 
         # test ophalen van het wachtwoord-vergeten formulier
@@ -105,30 +106,32 @@ class TestAccountWachtwoord(E2EHelpers, TestCase):
 
         # gebruiker moet valide e-mailadres invoeren via POST
         with self.assert_max_queries(20):
-            resp = self.client.post(self.url_vergeten, {'lid_nr': 'normaal',
-                                                        'email': 'normaal@test.com'})
+            resp = self.client.post(self.url_vergeten, {'lid_nr': self.account_normaal.username,
+                                                        'email': self.account_normaal.bevestigde_email})
         self.assertEqual(resp.status_code, 200)     # 200 = OK
         self.assert_html_ok(resp)
         self.assert_template_used(resp, ('account/wachtwoord-vergeten-email.dtl', 'design/site_layout.dtl'))
 
-        # er moet nu een mail in de MailQueue staan met een single-use url
+        # er moet nu een mail in de MailQueue staan met een tijdelijke code
         self.assertEqual(MailQueue.objects.count(), 1)
         mail = MailQueue.objects.first()
         self.assert_email_html_ok(mail, 'email_account/wachtwoord-vergeten.dtl')
         self.assert_consistent_email_html_text(mail)
 
+        # zoek de uitgegeven tijdelijke url op
         self.assertEqual(TijdelijkeCode.objects.count(), 1)
         obj = TijdelijkeCode.objects.first()
-
-        self.assertEqual(obj.hoort_bij_account.bevestigde_email, 'normaal@test.com')
+        self.assertEqual(obj.hoort_bij_account.bevestigde_email, self.account_normaal.bevestigde_email)
         url = self.url_tijdelijk % obj.url_code
         self.client.logout()
+        # volg de tijdelijke url
         with self.assert_max_queries(20):
             resp = self.client.get(url)
         urls = self.extract_all_urls(resp, skip_menu=True, skip_smileys=True)
         post_url = urls[0]
         with self.assert_max_queries(22):
             resp = self.client.post(post_url)
+        # controleer dat deze naar de wachtwoord-vergeten pagina gaat
         self.assert_is_redirect(resp, self.url_wijzig)
 
         # haal de wachtwoord-vergeten pagina op
@@ -153,6 +156,52 @@ class TestAccountWachtwoord(E2EHelpers, TestCase):
         # controleer dat het nieuwe wachtwoord gebruikt kan worden
         self.client.logout()
         self.e2e_login(self.account_normaal, wachtwoord=nieuw_ww)
+
+    def test_tijdelijke_code_admin(self):
+        # accounts met OTP en is_staff of is_BB hebben auto-redirect naar OTP pagina
+        # controleer dat de tijdelijke url naar de wijzig-wachtwoord pagina gaat en niet naar de OTP controle
+        self.client.logout()
+
+        # test ophalen van het wachtwoord-vergeten formulier
+        with self.assert_max_queries(20):
+            resp = self.client.get(self.url_vergeten)
+        self.assertEqual(resp.status_code, 200)     # 200 = OK
+        self.assert_html_ok(resp)
+        self.assert_template_used(resp, ('account/wachtwoord-vergeten.dtl', 'design/site_layout.dtl'))
+
+        self.assertEqual(MailQueue.objects.count(), 0)
+        self.assertEqual(TijdelijkeCode.objects.count(), 0)
+
+        # gebruiker moet valide e-mailadres invoeren via POST
+        with self.assert_max_queries(20):
+            resp = self.client.post(self.url_vergeten, {'lid_nr': self.account_admin.username,
+                                                        'email': self.account_admin.bevestigde_email})
+        self.assertEqual(resp.status_code, 200)     # 200 = OK
+        self.assert_html_ok(resp)
+        self.assert_template_used(resp, ('account/wachtwoord-vergeten-email.dtl', 'design/site_layout.dtl'))
+
+        # er moet nu een mail in de MailQueue staan met een single-use url
+        self.assertEqual(MailQueue.objects.count(), 1)
+        mail = MailQueue.objects.first()
+        self.assert_email_html_ok(mail, 'email_account/wachtwoord-vergeten.dtl')
+        self.assert_consistent_email_html_text(mail)
+
+        # zoek de uitgegeven tijdelijke url op
+        self.assertEqual(TijdelijkeCode.objects.count(), 1)
+        obj = TijdelijkeCode.objects.first()
+        self.assertEqual(obj.hoort_bij_account.bevestigde_email, self.account_admin.bevestigde_email)
+        url = self.url_tijdelijk % obj.url_code
+        self.client.logout()
+        # volg de tijdelijke url
+        with self.assert_max_queries(20):
+            resp = self.client.get(url)
+        urls = self.extract_all_urls(resp, skip_menu=True, skip_smileys=True)
+        post_url = urls[0]
+        with self.assert_max_queries(22):
+            resp = self.client.post(post_url)
+
+        # controleer dat deze naar de wachtwoord-vergeten pagina gaat en niet naar de OTP-controle pagina
+        self.assert_is_redirect(resp, self.url_wijzig)
 
     def test_vergeten_gewijzigd(self):
         self.client.logout()
@@ -226,7 +275,6 @@ class TestAccountWachtwoord(E2EHelpers, TestCase):
 
     def test_vergeten_ingelogd(self):
         # log in als admin
-        self.account_admin = self.e2e_create_account_admin()
         self.e2e_login_and_pass_otp(self.account_admin)
         self.e2e_wisselnaarrol_bb()
         self.e2e_check_rol('BB')

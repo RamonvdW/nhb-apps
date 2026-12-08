@@ -194,7 +194,7 @@
 
                     {% else %}
 
-                        <td>{{ obj.nr }}</td>
+                        <td>{{ obj.rank }}</td>
                         <td>{{ obj.naam_str }}</td>
                         <td class="hide-on-small-only">{% if obj.geen_deelname_risico %}<del>{{ obj.ver_str }}</del> (geen RK deelname!){% else %}{{ obj.ver_str }}{% endif %}</td>
                         <td class="center">{{ obj.gemiddelde }}</td>

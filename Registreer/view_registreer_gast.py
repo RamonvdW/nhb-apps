@@ -172,6 +172,7 @@ class RegistreerGastView(TemplateView):
         if res != check:
             # verzoek moet geblokkeerd worden
             form.add_error(None, 'niet compleet')
+            # print('res moet zijn %s' % check)
             return render(request, TEMPLATE_REGISTREER_GAST, context)
 
         # kijk of er al een verzoek loopt van dezelfde gebruiker

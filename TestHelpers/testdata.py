@@ -11,6 +11,7 @@ from django.core import management
 from django.utils import timezone
 from Account.models import Account
 from Account.operations import account_create
+from Account.operations.otp import MyTOTP
 from BasisTypen.definities import (GESLACHT_ANDERS,
                                    ORGANISATIE_WA, ORGANISATIE_KHSN, ORGANISATIE_IFAA,
                                    MAXIMALE_WEDSTRIJDLEEFTIJD_ASPIRANT,
@@ -34,7 +35,6 @@ from Vereniging.models import Vereniging
 from bs4 import BeautifulSoup
 from decimal import Decimal
 import datetime
-import pyotp
 import io
 
 # fixtures zijn overwogen, maar zijn lastig te onderhouden en geven geen recente datums (zoals voor VHPG)
@@ -58,7 +58,7 @@ class TestData(object):
                     cls.testdata = testdata.TestData()
     """
 
-    OTP_CODE = "test"
+    OTP_CODE = "A"*32       # 32 chars max, base32 (A-Z 2-7)
 
     # sterk genoeg default wachtwoord
     WACHTWOORD = "qewretrytuyi"     # noqa
@@ -293,7 +293,7 @@ class TestData(object):
 
         # pass OTP
         resp = client.post(self.url_check_otp,
-                           {'otp_code': pyotp.TOTP(account.otp_code).now()})
+                           {'otp_code': MyTOTP(account.otp_code).now()})
         if resp.status_code != 302 or resp.url != self.url_wissel_van_rol:      # pragma: no cover
             self._dump_resp(resp)
             raise ValueError('OTP check voor HWL failed')
@@ -427,7 +427,7 @@ class TestData(object):
         account = account_create(username, voornaam, '', self.WACHTWOORD, email, email_is_bevestigd=True)
 
         # zet OTP actief (een test kan deze altijd weer uit zetten)
-        account.otp_code = "whatever"
+        account.otp_code = self.OTP_CODE
         account.otp_is_actief = True
         account.save(update_fields=['otp_code', 'otp_is_actief'])
 

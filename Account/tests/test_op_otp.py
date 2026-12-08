@@ -9,10 +9,10 @@ from django.contrib.auth.models import AnonymousUser
 from Account.models import Account
 from Account.operations import (otp_prepare_koppelen, otp_controleer_code, otp_koppel_met_code,
                                 otp_is_controle_gelukt, otp_loskoppelen, otp_stuur_email_losgekoppeld)
+from Account.operations.otp import MyTOTP
 from TestHelpers.e2ehelpers import E2EHelpers
 from TestHelpers import testdata
 from types import SimpleNamespace
-import pyotp
 
 
 class TestAccountOTP(E2EHelpers, TestCase):
@@ -44,7 +44,7 @@ class TestAccountOTP(E2EHelpers, TestCase):
 
     @staticmethod
     def _get_otp_code(account):
-        otp = pyotp.TOTP(account.otp_code)
+        otp = MyTOTP(account.otp_code)
         return otp.now()
 
     def test_controleer_code(self):
@@ -70,6 +70,7 @@ class TestAccountOTP(E2EHelpers, TestCase):
 
         # invalid code
         account.otp_is_actief = True
+        account.otp_code = "C" * 32
         res = otp_controleer_code(request, account, 0)
         self.assertEqual(res, False)
 

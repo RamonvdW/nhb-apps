@@ -264,10 +264,10 @@ class UitslagenRayonIndivView(TemplateView):
                     # zet alvast op "afgemeld"
                     # deelnemer.deelname = DEELNAME_NEE       # wordt niet gebruikt?!
                     deelnemer.geen_deelname = True
-                    deelnemer.nr = ""
+                    deelnemer.rank = ""
                 else:
                     nr += 1
-                    deelnemer.nr = nr
+                    deelnemer.rank = nr
 
             if deelkamp.heeft_deelnemerslijst:
                 if deelnemer.rank > limiet:

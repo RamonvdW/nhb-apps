@@ -12,6 +12,7 @@ from django.test import TestCase, Client
 from django.core.management.base import OutputWrapper
 from Account.models import Account
 from Account.operations import account_create
+from Account.operations.otp import MyTOTP
 from Functie.models import Functie
 from Functie.view_vhpg import account_vhpg_is_geaccepteerd
 from Mailer.models import MailQueue
@@ -22,11 +23,12 @@ from TestHelpers.app_hierarchy_testrunner import get_test_cases_count
 from contextlib import contextmanager
 import tempfile
 import inspect
-import pyotp
 import io
 
 # debug optie: toon waar in de code de queries vandaan komen
 FAIL_UNSAFE_DATABASE_MODIFICATION = False
+
+OTP_CODE = "A" * 32     # 32 chars max, base32 (A-Z 2-7)
 
 # sterk genoeg default wachtwoord
 TEST_WACHTWOORD = "qewretrytuyi"        # noqa
@@ -69,7 +71,7 @@ class E2EHelpers(MyTestAsserts, MyMgmtCommandHelper, TestCase):
         account = account_create(username, voornaam, '', TEST_WACHTWOORD, email, True)
 
         # zet OTP actief (een test kan deze altijd weer uit zetten)
-        account.otp_code = "whatever"
+        account.otp_code = OTP_CODE
         account.otp_is_actief = True
         account.save(update_fields=['otp_code', 'otp_is_actief'])
 
@@ -105,8 +107,10 @@ class E2EHelpers(MyTestAsserts, MyMgmtCommandHelper, TestCase):
 
     def e2e_login_and_pass_otp(self, account: Account, wachtwoord=None):
         self.e2e_login(account, wachtwoord)
+        self.assertTrue(account.otp_is_actief)
+        self.assertNotEqual(account.otp_code, '')
         # door de login is een cookie opgeslagen met het csrf token
-        resp = self.client.post('/account/otp-controle/', {'otp_code': pyotp.TOTP(account.otp_code).now()})
+        resp = self.client.post('/account/otp-controle/', {'otp_code': MyTOTP(account.otp_code).now()})
         self.assert_is_redirect(resp, '/functie/wissel-van-rol/')
 
     def _wissel_naar_rol(self, rol, expected_redirect):

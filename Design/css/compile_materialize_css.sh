@@ -1,6 +1,6 @@
 #!/bin/bash
 
-#  Copyright (c) 2019-2025 Ramon van der Winkel.
+#  Copyright (c) 2019-2026 Ramon van der Winkel.
 #  All rights reserved.
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
@@ -32,14 +32,14 @@ then
     exit 1
 fi
 
-ruby -v > /dev/null
-if [ $? -ne 0 ]
-then
-    echo "[ERROR] Ruby interpreter does not work"
-    exit 1
-fi
+#ruby -v > /dev/null
+#if [ $? -ne 0 ]
+#then
+#    echo "[ERROR] Ruby interpreter does not work"
+#    exit 1
+#fi
 
-sass -v > /dev/null
+sass --version > /dev/null
 if [ $? -ne 0 ]
 then
     echo "[ERROR] Sass compiler does not work"
@@ -68,7 +68,7 @@ rm "$OUT"/materialize-new*.css
 OUTFILE="$OUT/materialize-new-$NEW_NR.css"
 
 # run the compiler
-sass --no-cache --sourcemap=none $MINIFY "$INFILE" "$OUTFILE"
+sass --no-source-map $MINIFY "$INFILE" "$OUTFILE"
 if [ $? -ne 0 ]
 then
     echo "[ERROR] Detected compilation error - keeping current file"

@@ -433,13 +433,14 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-.sv-foto {
+// gebruik: foto's op de webwinkel product pagina
+.sv-foto-webwinkel {
   margin: 0;
   padding: 0;
-  border-radius: 0;
+  border-radius: 20px;
   width: 100%;
-  height:auto;
-  max-width:1280px;
+  height: auto;
+  max-width: 600px;
 
   @media #{$small-and-down} {
     max-width: 480px;
@@ -450,6 +451,21 @@ h1, h2, h3, h4, h5, h6 {
   @media #{$large-and-up} {
     max-width: 800px;
   }
+}
+
+// gebruik: grote foto's om informatie pagina's aan te kleden
+.sv-foto-groot {
+  width: 70%;
+  max-width: none;
+  height: auto;
+  border-radius: 20px;
+}
+
+// gebruik: prestatiespelden
+.sv-foto-speld {
+  width: 150px;
+  height: auto;
+  border-radius: 7px;
 }
 
 
@@ -935,23 +951,5 @@ input.table-filter {
 //        padding: 10px;    // halveer de padding
 //    }
 //}
-
-//-----------------------------------
-// sv-foto
-//
-// gebruik voor foto's
-//
-.sv-foto-groot {
-  width: 70%;
-  max-width: none;
-  height: auto;
-  border-radius: 20px;
-}
-
-.sv-foto-speld {
-  width: 150px;
-  height: auto;
-  border-radius: 7px;
-}
 
 // end of file

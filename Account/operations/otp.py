@@ -22,6 +22,11 @@ EMAIL_TEMPLATE_OTP_IS_LOSGEKOPPELD = 'email_account/otp-is-losgekoppeld.dtl'
 my_logger = logging.getLogger('MH.Account')
 
 
+class MyTOTP(pyotp.TOTP):
+    # verlaag de standaard om 16-tekens otp_code te kunnen blijven ondersteunen
+    min_secret_length_bits = 80
+
+
 def otp_zet_controle_niet_gelukt(request) -> bool:
     """ Deze functie wordt aangeroepen vanuit de LoginAsView en WachtenVergetenView
         om een sessie variabele te zetten die onthoudt dat de gebruiker geen OTP controle
@@ -99,7 +104,8 @@ def otp_koppel_met_code(request, account, code):
 
     from_ip = get_safe_from_ip(request)
 
-    otp = pyotp.TOTP(account.otp_code)
+    otp = MyTOTP(account.otp_code)
+
     # valid_window=1 staat toe dat er net een nieuwe code gegenereerd is tijdens het intikken van de code
     is_valid = otp.verify(code, valid_window=1)
 
@@ -140,7 +146,7 @@ def otp_controleer_code(request, account, code):
 
     from_ip = get_safe_from_ip(request)
 
-    otp = pyotp.TOTP(account.otp_code)
+    otp = MyTOTP(account.otp_code)
     # valid_window=1 staat toe dat er net een nieuwe code gegenereerd is tijdens het intikken van de code
     is_valid = otp.verify(code, valid_window=1)
 

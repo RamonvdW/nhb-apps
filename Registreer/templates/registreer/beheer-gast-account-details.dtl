@@ -123,7 +123,7 @@
         <div class="col s12">
             <h2 class="sv-kopje-row">Bekend?</h2>
             {% if gast.heeft_matches %}
-                <p>Hieronder volgen mogelijke overeenkomsten met bestaande leden</p>
+                <p>Hieronder volgen mogelijke gelijkenissen met bestaande leden</p>
                 {% if gast.url_ophef %}
                     <p>
                         {% sv-knop-modal 'bevestig_opheffen' '' icon='' tekst='Opheffen' %}
@@ -133,7 +133,7 @@
                 {% endif %}
 
             {% else %}
-                <p>Geen overeenkomsten gevonden met bestaande leden</p>
+                <p>Geen gelijkenissen gevonden met bestaande leden</p>
             {% endif %}
         </div>
     </div>
