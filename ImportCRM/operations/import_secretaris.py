@@ -40,13 +40,16 @@ class ImportCrmSecretaris(ImportCrmBase):
         self._import_functies = import_functies
         self._import_sporters = import_sporters
 
-    def _vind_of_maak_sec(self, ver: Vereniging) -> Secretaris | None:
+    def _vind_of_maak_sec(self, ver: Vereniging) -> Secretaris:
         sec = self._cache_sec.get(ver.ver_nr, None)
         if not sec:
             # maak een nieuw record aan
             sec = Secretaris.objects.create(vereniging=ver)
             self._cache_sec[ver.ver_nr] = sec
         return sec
+
+    def vind_sec(self, ver: Vereniging) -> Secretaris | None:
+        return self._cache_sec.get(ver.ver_nr, None)
 
     def _vind_account(self, username):
         try:

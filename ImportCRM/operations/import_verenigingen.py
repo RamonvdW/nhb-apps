@@ -407,13 +407,11 @@ class ImportCrmVerenigingen(ImportCrmBase):
         self._verwijder_verenigingen(ver_nrs)
 
     def _verwijder_verenigingen(self, ver_nrs: list[int]):
-        print('verwijder verenigingen: %s' % repr(ver_nrs))
         while len(ver_nrs) > 0:
             ver_nr = ver_nrs.pop(0)
             if ver_nr in settings.CRM_IMPORT_BEHOUD_CLUB:
                 continue
             obj = self.vind_vereniging(ver_nr)
-            print(ver_nr, obj)
             if obj:      # pragma: no branch
                 leden_count = obj.sporter_set.count()
                 if leden_count > 0:

@@ -107,7 +107,7 @@ class ImportCrmFuncties(ImportCrmBase):
                 continue
 
             # zoek de secretaris op
-            secretaris = self._importeer_secretaris.vind_sec(ver_nr)
+            secretaris = self._importeer_secretaris.vind_sec(obj)
 
             admin_sporters = list()
             for admin in club['member_admins']:
