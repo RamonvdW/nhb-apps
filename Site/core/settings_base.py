@@ -62,7 +62,7 @@ APPS_DIR = os.path.dirname(BASE_DIR)
 
 # version of the site
 # this is used to keep site feedback separated by version
-SITE_VERSIE = '2026-12-08'
+SITE_VERSIE = '2026-12-12'
 
 # modules van de site
 INSTALLED_APPS = [
@@ -432,6 +432,7 @@ OPLEIDING_CODES = (
     ('011', 'HBT-A', 'Handboogtrainer A', ('014', '015')),
     ('012', 'HBT-B', 'Handboogtrainer B', ('011', '014', '015')),
 
+    ('010', 'HBT1', 'Handboogtrainer 1', ('013', '014', '015')),
     ('013', 'HBT2', 'Handboogtrainer 2', ('014', '015')),
     ('014', 'HBT3', 'Handboogtrainer 3', ('015',)),
     ('015', 'HBT4', 'Handboogtrainer 4', ()),
