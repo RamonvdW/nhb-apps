@@ -62,13 +62,14 @@ class ImportCrmSpelden(ImportCrmBase):
             pas_code = was_toegekend['skill_level_code']
 
             # vertaal de oude pas_code naar de nieuwe pas_code
+            # RM1000 --> R1000Z (zilveren ster), GROEN24 --> AH24-GROEN (arrowhead 2024), etc.
             pas_code = settings.CRM_IMPORT_SPELDEN_VERTAAL_PAS_CODE.get(pas_code, pas_code)
 
-            # vind de speld
+            # kijk of een speld hebben met deze pascode
             speld = self._cache_speld.get(pas_code, None)
             if not speld:
-                self.out_error('Lid %s heeft toegekende speld met onbekende pas_code %s' % (sporter.lid_nr,
-                                                                                            repr(pas_code)))
+                self.out_error('Lid %s heeft toegekende speld met onbekende pascode %s' % (sporter.lid_nr,
+                                                                                           repr(pas_code)))
                 continue
 
             # check en converteer de datum
@@ -103,14 +104,16 @@ class ImportCrmSpelden(ImportCrmBase):
         # for
 
         if len(nieuwe_lijst):
-            SpeldToegekend.objects.bulk_create(nieuwe_lijst)
+            if not self.dryrun:
+                SpeldToegekend.objects.bulk_create(nieuwe_lijst)
 
         # verwijder niet meer toegekende spelden
         if len(huidige_lijst):
             for was_toegekend in huidige_lijst:
                 self.out_info('Toegekend speld is vervallen: lid=%s: %s' % (sporter.lid_nr, was_toegekend.speld.pas_code))
                 self.count_verwijderingen += 1
-                was_toegekend.delete()
+                if not self.dryrun:
+                    was_toegekend.delete()
             # for
 
     def importeer(self, data: list):
