@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-#  Copyright (c) 2019-2025 Ramon van der Winkel.
+#  Copyright (c) 2019-2026 Ramon van der Winkel.
 #  All rights reserved.
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
@@ -8,7 +8,8 @@ from django.conf import settings
 from django.test import TestCase
 from Logboek.apps import post_migration_callback
 from Sporter.models import Sporter
-from Logboek.models import LogboekRegel, schrijf_in_logboek, logboek_opschonen
+from Logboek.models import LogboekRegel
+from Logboek.operations import schrijf_in_logboek, logboek_opschonen
 from Logboek.views import RESULTS_PER_PAGE
 from TestHelpers.e2ehelpers import E2EHelpers
 import datetime
@@ -379,11 +380,17 @@ class TestLogboek(E2EHelpers, TestCase):
         self.assertContains(resp, 'Niets gevonden')
 
     def test_te_lang(self):
-        # het feit dat er geen exceptie optreed is genoeg
-        schrijf_in_logboek(None, 'Te lang', 'Veel te lange regel text' * 50)    # meer dan 500
+        # controleer dat er geen exceptie optreedt
+        LogboekRegel.objects.all().delete()
 
-        regel = LogboekRegel.objects.get(gebruikte_functie='Te lang')
-        self.assertEqual(regel.activiteit[-2:], '..')      # indicatie van afgekapte tekst
+        schrijf_in_logboek(None,
+                           'Te lange gebruikte functie' * 5,   # meer dan 100
+                           'Veel te lange regel text' * 50)    # meer dan 500
+
+        regel = LogboekRegel.objects.first()
+        assert regel is not None
+        self.assertEqual(regel.activiteit[-2:], '..')           # indicatie van afgekapte tekst
+        self.assertEqual(regel.gebruikte_functie[-2:], '..')    # indicatie van afgekapte tekst
 
     def test_opschonen(self):
         # maak een regel aan die opgeschoond gaat worden

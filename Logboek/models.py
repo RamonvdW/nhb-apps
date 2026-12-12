@@ -56,41 +56,4 @@ class LogboekRegel(models.Model):
 
     objects = models.Manager()      # for the editor only
 
-
-def schrijf_in_logboek(account: Account | None, gebruikte_functie: str, activiteit: str):
-    """ Deze functie wordt gebruikt om een regel toe te voegen aan een sectie van het logboek.
-    """
-    obj = LogboekRegel()
-    obj.toegevoegd_op = timezone.now()
-    obj.actie_door_account = account
-    obj.gebruikte_functie = gebruikte_functie
-
-    # avoid exception while writing
-    if len(activiteit) > 500:
-        activiteit = activiteit[:500-2] + '..'
-
-    obj.activiteit = activiteit
-    obj.save()
-
-
-def logboek_opschonen(stdout):
-    """ deze functie wordt typisch 1x per dag aangeroepen om de database
-        tabellen van deze applicatie op te kunnen schonen.
-
-        We verwijderen logboek entries die meer dan een jaar oud zijn
-    """
-
-    now = timezone.now()
-    max_age = now - datetime.timedelta(days=548)        # requirement 18 months --> 365*1.5=548
-
-    objs = (LogboekRegel
-            .objects
-            .filter(toegevoegd_op__lt=max_age))
-
-    count = objs.count()
-    if count > 0:
-        stdout.write('[INFO] Verwijder %s oude logboek regels' % count)
-        objs.delete()
-
-
 # end of file

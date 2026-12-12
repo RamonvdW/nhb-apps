@@ -11,7 +11,8 @@ from Bestelling.models import BestellingMandje, Bestelling, BestellingMutatie
 from Betaal.models import BetaalInstellingenVereniging, BetaalMutatie, BetaalActief, BetaalTransactie
 from Feedback.models import Feedback
 from Feedback.operations import store_feedback
-from Logboek.models import LogboekRegel, schrijf_in_logboek
+from Logboek.models import LogboekRegel
+from Logboek.operations import schrijf_in_logboek
 from Mailer.models import MailQueue
 from Mailer.operations import mailer_queue_email
 from Registreer.definities import (REGISTRATIE_FASE_CLUB, REGISTRATIE_FASE_CONFIRM, REGISTRATIE_FASE_COMPLEET,
