@@ -12,6 +12,7 @@ from Opleiding.definities import CODE_SR_VER, CODE_SR_BOND, CODE_SR_INTERNATIONA
 from Opleiding.models import OpleidingDiploma
 from .import_sporters import ImportCrmSporters
 
+
 class ImportCrmOpleidingen(ImportCrmBase):
 
     """ importeert de genoten opleidingen en bepaalt het scheidsrechter-niveau """
@@ -63,8 +64,8 @@ class ImportCrmOpleidingen(ImportCrmBase):
         """ JSON velden:
             [
                 {
-                    'member_number': int,
-                    'educations': [
+                    'member_number': int,               // verplicht
+                    'educations': [                     // optioneel
                         {
                             "code": "011",
                             "name": "HANDBOOGTRAINER A",
