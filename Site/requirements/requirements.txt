@@ -4,24 +4,24 @@
 #
 #    pip-compile --strip-extras requirements.in
 #
-asgiref==3.13.0
+asgiref==3.14.0
     # via django
 certifi==2026.11.20
     # via requests
 charset-normalizer==3.5.3
     # via requests
-django==5.2.19
+django==5.2.20
     # via
     #   -c constraints.in
     #   -r requirements.in
 et-xmlfile==2.0.0
     # via openpyxl
-google-api-core==2.44.0
+google-api-core==2.46.2
     # via
     #   google-api-python-client
     #   google-geo-type
     #   google-maps-routing
-google-api-python-client==2.202.0
+google-api-python-client==2.204.1
     # via -r requirements.in
 google-auth==2.47.0
     # via
@@ -35,7 +35,7 @@ google-auth==2.47.0
     #   google-maps-routing
 google-auth-httplib2==0.4.4
     # via google-api-python-client
-google-auth-oauthlib==1.5.0
+google-auth-oauthlib==1.6.0
     # via -r requirements.in
 google-geo-type==0.7.1
     # via google-maps-routing
@@ -47,19 +47,19 @@ googleapis-common-protos==1.76.0
     #   grpcio-status
 googlemaps==4.10.0
     # via -r requirements.in
-grpcio==1.85.4
+grpcio==1.86.1
     # via
     #   google-api-core
     #   google-geo-type
     #   google-maps-routing
     #   grpcio-status
-grpcio-status==1.85.4
+grpcio-status==1.86.1
     # via google-api-core
 httplib2==0.32.1
     # via
     #   google-api-python-client
     #   google-auth-httplib2
-idna==3.20
+idna==3.22
     # via requests
 mollie-api-python==2.13.0
     # via
@@ -69,7 +69,7 @@ oauthlib==4.0.1
     # via requests-oauthlib
 openpyxl==3.1.5
     # via -r requirements.in
-#opentelemetry-api==1.45.2
+#opentelemetry-api==1.46.1
     # via google-api-core
 pillow==13.0.0
     # via -r requirements.in
@@ -78,7 +78,7 @@ proto-plus==1.29.0
     #   google-api-core
     #   google-geo-type
     #   google-maps-routing
-protobuf==7.36.2
+protobuf==7.37.0
     # via
     #   google-api-core
     #   google-geo-type
@@ -86,7 +86,7 @@ protobuf==7.36.2
     #   googleapis-common-protos
     #   grpcio-status
     #   proto-plus
-psycopg==3.3.9
+psycopg==3.3.10
     # via -r requirements.in
 pyasn1==0.6.5
     # via
@@ -94,13 +94,13 @@ pyasn1==0.6.5
     #   rsa
 pyasn1-modules==0.4.2
     # via google-auth
-pyotp==2.12.2
+pyotp==2.12.5
     # via -r requirements.in
-pyparsing==3.3.3
+pyparsing==3.3.4
     # via httplib2
-pypdf==7.2.0
+pypdf==7.4.0
     # via -r requirements.in
-qrcode==8.2
+qrcode==8.3
     # via -r requirements.in
 requests==2.34.2
     # via
@@ -122,7 +122,7 @@ typing-extensions==4.16.0
     #   #opentelemetry-api
 uritemplate==4.2.0
     # via google-api-python-client
-urllib3==2.8.0
+urllib3==2.8.1
     # via
     #   mollie-api-python
     #   requests
