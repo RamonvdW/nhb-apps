@@ -18,8 +18,8 @@ class ImportCrmGeo(ImportCrmBase):
         Hier kunnen we de namen aanpassen
     """
 
-    def __init__(self, *args):
-        super().__init__(*args)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
 
         self.count_rayons = 0
         self.count_regios = 0

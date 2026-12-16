@@ -26,7 +26,7 @@ class TestImportCRMOpImportGeo(E2EHelpers, TestCase):
             }
         ]
         stdout = OutputBuffer()
-        l = ImportCrmGeo(stdout, False)
+        l = ImportCrmGeo(stdout, dryrun=False)
         l.importeer_rayons(data_geo_bad)
         l.importeer_regios(data_geo_bad)
         # print(stdout.getvalue())
@@ -43,7 +43,7 @@ class TestImportCRMOpImportGeo(E2EHelpers, TestCase):
             }
         ]
         stdout = OutputBuffer()
-        l = ImportCrmGeo(stdout, True)      # True = dry run
+        l = ImportCrmGeo(stdout, dryrun=True)      # True = dry run
         l.importeer_rayons(data_rayons)
         # print(stdout.getvalue())
         self.assertTrue("[INFO] Wijziging naam rayon 1: 'Rayon 1' --> 'Eerste Rayon'" in stdout.getvalue())
@@ -52,7 +52,7 @@ class TestImportCRMOpImportGeo(E2EHelpers, TestCase):
         l.importeer_rayons(data_rayons)
 
         # zonder dry-run
-        l = ImportCrmGeo(stdout, False)
+        l = ImportCrmGeo(stdout, dryrun=False)
         l.importeer_rayons(data_rayons)
 
         data_regios = [
@@ -68,7 +68,7 @@ class TestImportCRMOpImportGeo(E2EHelpers, TestCase):
             }
         ]
         stdout = OutputBuffer()
-        l = ImportCrmGeo(stdout, True)      # True = dry run
+        l = ImportCrmGeo(stdout, dryrun=True)      # True = dry run
         l.importeer_regios(data_regios)
         # print(stdout.getvalue())
         self.assertTrue("[INFO] Wijziging naam regio 101: 'Regio 101' --> 'Eerste Regio'" in stdout.getvalue())
@@ -77,7 +77,7 @@ class TestImportCRMOpImportGeo(E2EHelpers, TestCase):
         l.importeer_regios(data_regios)
 
         # zonder dry-run
-        l = ImportCrmGeo(stdout, False)
+        l = ImportCrmGeo(stdout, dryrun=False)
         l.importeer_regios(data_regios)
 
 # end of file

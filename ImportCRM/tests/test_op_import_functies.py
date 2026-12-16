@@ -21,9 +21,9 @@ class TestImportCRMOpImportFuncties(E2EHelpers, TestCase):
         """ initialisatie van de test case """
 
         stdout = OutputBuffer()
-        self.ref_ver = ImportCrmVerenigingen(stdout, True)
-        self.ref_sec = ImportCrmSecretaris(stdout, True)
-        self.ref_sporters = ImportCrmSporters(stdout, True)
+        self.ref_ver = ImportCrmVerenigingen(stdout, dryrun=True)
+        self.ref_sec = ImportCrmSecretaris(stdout, dryrun=True)
+        self.ref_sporters = ImportCrmSporters(stdout, dryrun=True)
 
     def test_import_functies(self):
 
@@ -50,7 +50,7 @@ class TestImportCRMOpImportFuncties(E2EHelpers, TestCase):
         ]
 
         stdout = OutputBuffer()
-        l = ImportCrmFuncties(stdout, True)     # True = dryrun
+        l = ImportCrmFuncties(stdout, dryrun=True)
         l.zet_refs(self.ref_ver, self.ref_sec, self.ref_sporters)
         l.importeer_leden_admins(data_clubs)
         # print(stdout.getvalue())
@@ -69,18 +69,18 @@ class TestImportCRMOpImportFuncties(E2EHelpers, TestCase):
                         regio=Regio.objects.get(pk=111))
 
         # cache opnieuw laten vullen
-        self.ref_ver = ImportCrmVerenigingen(stdout, True)
+        self.ref_ver = ImportCrmVerenigingen(stdout, dryrun=True)
 
         stdout = OutputBuffer()
-        l = ImportCrmFuncties(stdout, True)     # True = dryrun
+        l = ImportCrmFuncties(stdout, dryrun=True)
         l.zet_refs(self.ref_ver, self.ref_sec, self.ref_sporters)
         l.importeer_leden_admins(data_clubs)
         # print(stdout.getvalue())
         self.assertTrue("[ERROR] Kan functie LA niet vinden voor vereniging 1000" in stdout.getvalue())
 
         # maak de functies
-        l.maak_functies_voor_vereniging(ver, 'sec1000@test.not')       # dryrun
-        l = ImportCrmFuncties(stdout, False)        # False = geen dryrun
+        l.maak_functies_voor_vereniging(ver, 'sec1000@test.not')
+        l = ImportCrmFuncties(stdout, dryrun=False)
         l.maak_functies_voor_vereniging(ver, 'sec1000@test.not')
         l.maak_functies_voor_vereniging(ver, 'Sec1000@test.not')
         # print(stdout.getvalue())
@@ -88,7 +88,7 @@ class TestImportCRMOpImportFuncties(E2EHelpers, TestCase):
 
         # opnieuw, nu is de functie LA aanwezig
         stdout = OutputBuffer()
-        l = ImportCrmFuncties(stdout, True)     # True = dryrun
+        l = ImportCrmFuncties(stdout, dryrun=True)
         l.zet_refs(self.ref_ver, self.ref_sec, self.ref_sporters)
         l.importeer_leden_admins(data_clubs)
         # print(stdout.getvalue())
@@ -120,11 +120,11 @@ class TestImportCRMOpImportFuncties(E2EHelpers, TestCase):
                         lid_tot_einde_jaar=1)
 
         # cache opnieuw laten vullen
-        self.ref_sporters = ImportCrmSporters(stdout, True)
+        self.ref_sporters = ImportCrmSporters(stdout, dryrun=True)
 
         # opnieuw, nu is de sporter aanwezig
         stdout = OutputBuffer()
-        l = ImportCrmFuncties(stdout, True)     # True = dryrun
+        l = ImportCrmFuncties(stdout, dryrun=True)
         l.zet_refs(self.ref_ver, self.ref_sec, self.ref_sporters)
         l.importeer_leden_admins(data_clubs)
         # print(stdout.getvalue())
@@ -135,18 +135,18 @@ class TestImportCRMOpImportFuncties(E2EHelpers, TestCase):
         sporter.save()
 
         # cache opnieuw laten vullen
-        self.ref_sporters = ImportCrmSporters(stdout, True)
+        self.ref_sporters = ImportCrmSporters(stdout, dryrun=True)
 
         # opnieuw, nu is de sporter aanwezig
         stdout = OutputBuffer()
-        l = ImportCrmFuncties(stdout, True)        # dryrun
+        l = ImportCrmFuncties(stdout, dryrun=True)
         l.zet_refs(self.ref_ver, self.ref_sec, self.ref_sporters)
         l.importeer_leden_admins(data_clubs)
         # print(stdout.getvalue())
         self.assertTrue("[INFO] Vereniging 1000 member admins: geen --> 1" in stdout.getvalue())
 
         stdout = OutputBuffer()
-        l = ImportCrmFuncties(stdout, False)        # geen dryrun
+        l = ImportCrmFuncties(stdout, dryrun=False)
         l.zet_refs(self.ref_ver, self.ref_sec, self.ref_sporters)
         l.importeer_leden_admins(data_clubs)
 
@@ -155,10 +155,10 @@ class TestImportCRMOpImportFuncties(E2EHelpers, TestCase):
         sec.sporters.add(sporter)
 
         # cache opnieuw laten vullen
-        self.ref_sec = ImportCrmSecretaris(stdout, True)
+        self.ref_sec = ImportCrmSecretaris(stdout, dryrun=True)
 
         stdout = OutputBuffer()
-        l = ImportCrmFuncties(stdout, True)        # dryrun
+        l = ImportCrmFuncties(stdout, dryrun=True)
         l.zet_refs(self.ref_ver, self.ref_sec, self.ref_sporters)
         l.importeer_leden_admins(data_clubs)
         # print(stdout.getvalue())

@@ -41,7 +41,7 @@ class TestImportCRMOpImportSpelden(E2EHelpers, TestCase):
                         account=None)
 
         stdout = OutputBuffer()
-        self.ref_sporters = ImportCrmSporters(stdout, True)
+        self.ref_sporters = ImportCrmSporters(stdout, dryrun=True)
 
     def test_import_spelden(self):
 
@@ -88,7 +88,7 @@ class TestImportCRMOpImportSpelden(E2EHelpers, TestCase):
         ]
 
         stdout = OutputBuffer()
-        l = ImportCrmSpelden(stdout, False)     # geen dryrun
+        l = ImportCrmSpelden(stdout, dryrun=False)
         l.zet_refs(self.ref_sporters)
         l.importeer(data_members)
         # print(stdout.getvalue())
@@ -124,14 +124,14 @@ class TestImportCRMOpImportSpelden(E2EHelpers, TestCase):
         ]
 
         stdout = OutputBuffer()
-        l = ImportCrmSpelden(stdout, True)     # dryrun
+        l = ImportCrmSpelden(stdout, dryrun=True)
         l.zet_refs(self.ref_sporters)
         l.importeer(data_members)
         # print(stdout.getvalue())
         self.assertTrue("[INFO] Toegekend speld is vervallen: lid=100001: R1200" in stdout.getvalue())
 
         stdout = OutputBuffer()
-        l = ImportCrmSpelden(stdout, False)     # geen dryrun
+        l = ImportCrmSpelden(stdout, dryrun=False)
         l.zet_refs(self.ref_sporters)
         l.importeer(data_members)
         # print(stdout.getvalue())

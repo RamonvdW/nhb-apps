@@ -11,9 +11,10 @@ class ImportCrmBase:
         Hier bieden we de standaard interface aan en een paar helpers.
     """
 
-    def __init__(self, stdout, dryrun: bool):
+    def __init__(self, stdout, dryrun: bool=False, verbose: bool=False):
         self.stdout = stdout
         self.dryrun = dryrun
+        self.verbose = verbose
         self.exit_error = False
 
         self.count_errors = 0

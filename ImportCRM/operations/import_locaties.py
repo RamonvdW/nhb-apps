@@ -19,8 +19,8 @@ OPTIONAL_CLUB_KEYS = ('region_number', 'smoke_free_status', 'name', 'prefix', 'e
 
 class ImportCrmLocaties(ImportCrmBase):
 
-    def __init__(self, *args):
-        super().__init__(*args)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
 
         self._import_verenigingen = None        # wordt gezet in zet_refs()
 

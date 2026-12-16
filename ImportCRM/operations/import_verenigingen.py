@@ -23,8 +23,8 @@ OPTIONAL_CLUB_KEYS = ('smoke_free_status', 'has_disabled_facilities', 'postal_co
 
 class ImportCrmVerenigingen(ImportCrmBase):
 
-    def __init__(self, *args):
-        super().__init__(*args)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
 
         self.count_clubs = 0
 

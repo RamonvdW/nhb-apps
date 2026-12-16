@@ -35,7 +35,7 @@ class TestImportCRMOpImportLocaties(E2EHelpers, TestCase):
                         plaats='Stad')       # wordt aangepast naar Boogstad
 
         stdout = OutputBuffer()
-        self.ref_ver = ImportCrmVerenigingen(stdout, True)
+        self.ref_ver = ImportCrmVerenigingen(stdout, dryrun=True)
 
     def test_import_locaties(self):
 
@@ -46,7 +46,7 @@ class TestImportCRMOpImportLocaties(E2EHelpers, TestCase):
             }
         ]
         stdout = OutputBuffer()
-        l = ImportCrmLocaties(stdout, False)
+        l = ImportCrmLocaties(stdout, dryrun=False)
         l.zet_refs(self.ref_ver)
         l.importeer(data_clubs)
         # print(stdout.getvalue())
@@ -65,7 +65,7 @@ class TestImportCRMOpImportLocaties(E2EHelpers, TestCase):
             },
         ]
         stdout = OutputBuffer()
-        l = ImportCrmLocaties(stdout, False)
+        l = ImportCrmLocaties(stdout, dryrun=False)
         l.zet_refs(self.ref_ver)
         l.importeer(data_clubs)
         # print(stdout.getvalue())
@@ -88,7 +88,7 @@ class TestImportCRMOpImportLocaties(E2EHelpers, TestCase):
             },
         ]
         stdout = OutputBuffer()
-        l = ImportCrmLocaties(stdout, False)
+        l = ImportCrmLocaties(stdout, dryrun=False)
         l.zet_refs(self.ref_ver)
         l.importeer(data_clubs)
         # print(stdout.getvalue())
@@ -111,7 +111,7 @@ class TestImportCRMOpImportLocaties(E2EHelpers, TestCase):
             },
         ]
         stdout = OutputBuffer()
-        l = ImportCrmLocaties(stdout, False)
+        l = ImportCrmLocaties(stdout, dryrun=False)
         l.zet_refs(self.ref_ver)
         l.importeer(data_clubs)
         # print(stdout.getvalue())
@@ -135,7 +135,7 @@ class TestImportCRMOpImportLocaties(E2EHelpers, TestCase):
             },
         ]
         stdout = OutputBuffer()
-        l = ImportCrmLocaties(stdout, False)
+        l = ImportCrmLocaties(stdout, dryrun=False)
         l.zet_refs(self.ref_ver)
         l.importeer(data_clubs)
         # print(stdout.getvalue())
@@ -154,7 +154,7 @@ class TestImportCRMOpImportLocaties(E2EHelpers, TestCase):
             },
         ]
         stdout = OutputBuffer()
-        l = ImportCrmLocaties(stdout, False)
+        l = ImportCrmLocaties(stdout, dryrun=False)
         l.zet_refs(self.ref_ver)
         l.importeer(data_clubs)
         # print(stdout.getvalue())
@@ -175,7 +175,7 @@ class TestImportCRMOpImportLocaties(E2EHelpers, TestCase):
             },
         ]
         stdout = OutputBuffer()
-        l = ImportCrmLocaties(stdout, False)
+        l = ImportCrmLocaties(stdout, dryrun=False)
         l.zet_refs(self.ref_ver)
         l.importeer(data_clubs)
         # print(stdout.getvalue())

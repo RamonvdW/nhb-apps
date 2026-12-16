@@ -63,9 +63,9 @@ class TestImportCRMOpImportVerenigingen(E2EHelpers, TestCase):
                         lid_tot_einde_jaar=1)
 
         stdout = OutputBuffer()
-        self.ref_ver = ImportCrmVerenigingen(stdout, True)
-        self.ref_functies = ImportCrmFuncties(stdout, False)  # False = niet dryrun (noodzakelijk!)
-        self.ref_sporters = ImportCrmSporters(stdout, True)
+        self.ref_ver = ImportCrmVerenigingen(stdout, dryrun=True)
+        self.ref_functies = ImportCrmFuncties(stdout, dryrun=False)  # False is noodzakelijk!
+        self.ref_sporters = ImportCrmSporters(stdout, dryrun=True)
 
     def test_import_verenigingen(self):
 
@@ -99,7 +99,7 @@ class TestImportCRMOpImportVerenigingen(E2EHelpers, TestCase):
         ]
 
         stdout = OutputBuffer()
-        l = ImportCrmSecretaris(stdout, False)      # geen dryrun
+        l = ImportCrmSecretaris(stdout, dryrun=False)
         l.zet_refs(self.ref_ver, self.ref_functies, self.ref_sporters)
         l.importeer(data_clubs)
         # print(stdout.getvalue())
@@ -116,7 +116,7 @@ class TestImportCRMOpImportVerenigingen(E2EHelpers, TestCase):
         self.ref_functies.maak_functies_voor_vereniging(self.ver, sec_email)
 
         stdout = OutputBuffer()
-        l = ImportCrmSecretaris(stdout, True)       # dryrun
+        l = ImportCrmSecretaris(stdout, dryrun=True)
         l.zet_refs(self.ref_ver, self.ref_functies, self.ref_sporters)
         l.importeer(data_clubs)
         # print(stdout.getvalue())
@@ -126,7 +126,7 @@ class TestImportCRMOpImportVerenigingen(E2EHelpers, TestCase):
         self.account.email_is_bevestigd = True
         self.account.save()
         stdout = OutputBuffer()
-        l = ImportCrmSecretaris(stdout, False)       # no dryrun
+        l = ImportCrmSecretaris(stdout, dryrun=False)
         l.zet_refs(self.ref_ver, self.ref_functies, self.ref_sporters)
         l.importeer(data_clubs)
         # print(stdout.getvalue())
@@ -136,7 +136,7 @@ class TestImportCRMOpImportVerenigingen(E2EHelpers, TestCase):
         self.account.email_is_bevestigd = True
         self.account.save()
         stdout = OutputBuffer()
-        l = ImportCrmSecretaris(stdout, True)       # dryrun
+        l = ImportCrmSecretaris(stdout, dryrun=True)
         l.zet_refs(self.ref_ver, self.ref_functies, self.ref_sporters)
         l.importeer(data_clubs)
         # print(stdout.getvalue())
@@ -150,7 +150,7 @@ class TestImportCRMOpImportVerenigingen(E2EHelpers, TestCase):
             },
         ]
         stdout = OutputBuffer()
-        l = ImportCrmSecretaris(stdout, True)      # dryrun
+        l = ImportCrmSecretaris(stdout, dryrun=True)
         l.zet_refs(self.ref_ver, self.ref_functies, self.ref_sporters)
         l.importeer(data_clubs)
         # print(stdout.getvalue())
@@ -159,7 +159,7 @@ class TestImportCRMOpImportVerenigingen(E2EHelpers, TestCase):
 
         # nog een keer, zonder dryrun
         stdout = OutputBuffer()
-        l = ImportCrmSecretaris(stdout, False)      # geen sdryrun
+        l = ImportCrmSecretaris(stdout, dryrun=False)
         l.zet_refs(self.ref_ver, self.ref_functies, self.ref_sporters)
         l.importeer(data_clubs)
 

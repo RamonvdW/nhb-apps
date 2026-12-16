@@ -43,7 +43,7 @@ class TestImportCRMOpImportOpleidingen(E2EHelpers, TestCase):
                         account=None)
 
         stdout = OutputBuffer()
-        self.ref_sporters = ImportCrmSporters(stdout, True)
+        self.ref_sporters = ImportCrmSporters(stdout, dryrun=True)
 
     def test_import_opleidingen(self):
 
@@ -89,7 +89,7 @@ class TestImportCRMOpImportOpleidingen(E2EHelpers, TestCase):
         OpleidingDiploma.objects.all().delete()
 
         stdout = OutputBuffer()
-        l = ImportCrmOpleidingen(stdout, False)     # geen dryrun
+        l = ImportCrmOpleidingen(stdout, dryrun=False)
         l.zet_refs(self.ref_sporters)
         l.importeer(data_members)
         # print(stdout.getvalue())
@@ -107,7 +107,7 @@ class TestImportCRMOpImportOpleidingen(E2EHelpers, TestCase):
 
         # nog een keer --> geen mutaties
         stdout = OutputBuffer()
-        l = ImportCrmOpleidingen(stdout, True)      # wel dryrun
+        l = ImportCrmOpleidingen(stdout, dryrun=True)
         l.zet_refs(self.ref_sporters)
         l.importeer(data_members)
 
@@ -166,7 +166,7 @@ class TestImportCRMOpImportOpleidingen(E2EHelpers, TestCase):
             },
         ]
         stdout = OutputBuffer()
-        l = ImportCrmOpleidingen(stdout, False)     # geen dryrun
+        l = ImportCrmOpleidingen(stdout, dryrun=False)
         l.zet_refs(self.ref_sporters)
         l.importeer(data_members)
 
@@ -174,7 +174,7 @@ class TestImportCRMOpImportOpleidingen(E2EHelpers, TestCase):
         # variant: sporter is geen actief lid
         self.ref_sporters._cache_sporter[100001].is_actief_lid = False
         stdout = OutputBuffer()
-        l = ImportCrmOpleidingen(stdout, True)      # wel dryrun
+        l = ImportCrmOpleidingen(stdout, dryrun=True)
         l.zet_refs(self.ref_sporters)
         l.importeer(data_members)
 

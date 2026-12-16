@@ -28,8 +28,8 @@ class TestImportCRMOpImportVerenigingen(E2EHelpers, TestCase):
                         regio=Regio.objects.get(pk=111))
 
         stdout = OutputBuffer()
-        self.ref_geo = ImportCrmGeo(stdout, True)
-        self.ref_functies = ImportCrmFuncties(stdout, True)
+        self.ref_geo = ImportCrmGeo(stdout, dryrun=True)
+        self.ref_functies = ImportCrmFuncties(stdout, dryrun=True)
 
     def test_import_verenigingen(self):
 
@@ -40,7 +40,7 @@ class TestImportCRMOpImportVerenigingen(E2EHelpers, TestCase):
             }
         ]
         stdout = OutputBuffer()
-        l = ImportCrmVerenigingen(stdout, False)
+        l = ImportCrmVerenigingen(stdout, dryrun=False)
         l.zet_refs(self.ref_geo, self.ref_functies)
         l.importeer(data_clubs)
         # print(stdout.getvalue())
@@ -65,7 +65,7 @@ class TestImportCRMOpImportVerenigingen(E2EHelpers, TestCase):
             }
         ]
         stdout = OutputBuffer()
-        l = ImportCrmVerenigingen(stdout, False)
+        l = ImportCrmVerenigingen(stdout, dryrun=False)
         l.zet_refs(self.ref_geo, self.ref_functies)
         l.importeer(data_clubs)
         # print(stdout.getvalue())
@@ -215,7 +215,7 @@ class TestImportCRMOpImportVerenigingen(E2EHelpers, TestCase):
             }
         ]
         stdout = OutputBuffer()
-        l = ImportCrmVerenigingen(stdout, False)
+        l = ImportCrmVerenigingen(stdout, dryrun=False)
         l.zet_refs(self.ref_geo, self.ref_functies)
         l.importeer(data_clubs)
         # print(stdout.getvalue())
@@ -258,7 +258,7 @@ class TestImportCRMOpImportVerenigingen(E2EHelpers, TestCase):
                 }
             ]
             stdout = OutputBuffer()
-            l = ImportCrmVerenigingen(stdout, True)     # dryrun is verplicht
+            l = ImportCrmVerenigingen(stdout, dryrun=True)     # dryrun is verplicht
             l.zet_refs(self.ref_geo, self.ref_functies)
             l.importeer(data_clubs)
 
@@ -350,7 +350,7 @@ class TestImportCRMOpImportVerenigingen(E2EHelpers, TestCase):
 
         with override_settings(CRM_IMPORT_GEEN_WEDSTRIJDEN=list(settings.CRM_IMPORT_GEEN_WEDSTRIJDEN) + [1001]):
             stdout = OutputBuffer()
-            l = ImportCrmVerenigingen(stdout, True)
+            l = ImportCrmVerenigingen(stdout, dryrun=True)
             l.zet_refs(self.ref_geo, self.ref_functies)
             l.importeer(data_clubs)
             # print(stdout.getvalue())
@@ -367,7 +367,7 @@ class TestImportCRMOpImportVerenigingen(E2EHelpers, TestCase):
 
         # verwijderen (geen dryrun)
         stdout = OutputBuffer()
-        l = ImportCrmVerenigingen(stdout, False)
+        l = ImportCrmVerenigingen(stdout, dryrun=False)
         l.zet_refs(self.ref_geo, self.ref_functies)
         l.importeer(data_clubs)
         # print(stdout.getvalue())

@@ -15,8 +15,8 @@ from .import_sporters import ImportCrmSporters
 
 class ImportCrmFuncties(ImportCrmBase):
 
-    def __init__(self, *args):
-        super().__init__(*args)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
 
         self._importeer_verenigingen = None     # wordt gezet in zet_refs
         self._importeer_secretaris = None

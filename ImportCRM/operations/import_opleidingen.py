@@ -17,8 +17,8 @@ class ImportCrmOpleidingen(ImportCrmBase):
 
     """ importeert de genoten opleidingen en bepaalt het scheidsrechter-niveau """
 
-    def __init__(self, *args):
-        super().__init__(*args)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
 
         self._import_sporters = None
 
