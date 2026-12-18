@@ -17,7 +17,7 @@ import enum
 def get_vereniging_str(ver: Vereniging | None):
     if not ver:
         return "'geen'"
-    return "%s %s" % (ver.ver_nr, ver.naam)
+    return "[%s] %s" % (ver.ver_nr, ver.naam)
 
 
 class SoortLid(enum.Enum):
@@ -42,6 +42,7 @@ class MemberParser:
                  is_nieuw: bool,
                  import_verenigingen: ImportCrmVerenigingen,
                  error_fnc, warn_fnc, info_fnc):
+
         self.member: dict = member          # uit de CRM
         self.sporter: Sporter = sporter     # bestaand record of nieuw, leeg en nog niet opgeslagen
         self.is_nieuw = is_nieuw            # geen delta's rapporteren voor nieuwe leden
@@ -91,6 +92,7 @@ class MemberParser:
                 # dit kan fout gaan bij niet-NL namen, daarom alleen melden
                 new_achternaam = 'IJ' + achternaam[2:]
                 self.out_warning_lid("achternaam correctie nodig: %s --> %s" % (repr(achternaam), repr(new_achternaam)))
+                return new_achternaam
 
         return achternaam
 
@@ -106,11 +108,13 @@ class MemberParser:
             lid_voornaam = self.member['initials']
             if not lid_voornaam:
                 self.out_error_lid('heeft geen voornaam of initialen')
+                self.data_is_valid = False
                 return
 
         lid_achternaam = self.member['name']
         if not lid_achternaam:
             self.out_error_lid("heeft geen achternaam")
+            self.data_is_valid = False
             return
 
         lid_is_erelid = False
@@ -203,22 +207,23 @@ class MemberParser:
             self.count_wijzigingen += 1
             self.moet_opslaan = True
 
-            voorkeuren = self.sporter.sportervoorkeuren_set.all()
-            if len(voorkeuren) > 0:
-                voorkeuren = voorkeuren[0]
+            if not self.is_nieuw:
+                voorkeuren = self.sporter.sportervoorkeuren_set.all()
+                if len(voorkeuren) > 0:
+                    voorkeuren = voorkeuren[0]
 
-                if lid_geslacht == 'X':
-                    # wijziging naar geslacht X
-                    # geef mogelijkheid om een keuze te maken voor de wedstrijden
-                    self.out_info_lid('voorkeuren: wedstrijd geslacht instelbaar gemaakt')
-                    voorkeuren.wedstrijd_geslacht_gekozen = False
-                else:
-                    # forceer vaste geslacht voor wedstrijden
-                    self.out_info_lid('voorkeuren: wedstrijd geslacht vastgezet')
-                    voorkeuren.wedstrijd_geslacht_gekozen = True
-                    voorkeuren.wedstrijd_geslacht = lid_geslacht
+                    if lid_geslacht == 'X':
+                        # wijziging naar geslacht X
+                        # geef mogelijkheid om een keuze te maken voor de wedstrijden
+                        self.out_info_lid('voorkeuren: wedstrijd geslacht instelbaar gemaakt')
+                        voorkeuren.wedstrijd_geslacht_gekozen = False
+                    else:
+                        # forceer vaste geslacht voor wedstrijden
+                        self.out_info_lid('voorkeuren: wedstrijd geslacht vastgezet')
+                        voorkeuren.wedstrijd_geslacht_gekozen = True
+                        voorkeuren.wedstrijd_geslacht = lid_geslacht
 
-                voorkeuren.save(update_fields=['wedstrijd_geslacht_gekozen', 'wedstrijd_geslacht'])
+                    voorkeuren.save(update_fields=['wedstrijd_geslacht_gekozen', 'wedstrijd_geslacht'])
 
 
     def _verwerk_para_code(self):
@@ -500,15 +505,16 @@ class MemberParser:
         datum_str = self.member['date_of_death']
         if datum_str:
             if not self.sporter.is_overleden:
+                self.sporter.is_overleden = True
+                self.count_wijzigingen += 1
+                self.moet_opslaan = True
+
                 try:
                     lid_overleden_datum = datetime.datetime.strptime(datum_str, "%Y-%m-%d").date()  # YYYY-MM-DD
                 except (ValueError, TypeError):
                     self.out_warning_lid('heeft geen valide datum van overlijden: %s' % repr(datum_str))
                 else:
                     self.out_info_lid('is overleden op %s' % lid_overleden_datum)
-                    self.sporter.is_overleden = True
-                    self.count_wijzigingen += 1
-                    self.moet_opslaan = True
 
             self.soort_lid = SoortLid.OVERLEDEN_LID
             return
@@ -582,6 +588,7 @@ class MemberParser:
 
     def verwerk(self):
         self._verwerk_naam_en_erelid()
+        self._verwerk_geslacht()
         self._verwerk_telefoonnummer()
         self._verwerk_geboorteplaats()
         self._verwerk_geboortedatum()

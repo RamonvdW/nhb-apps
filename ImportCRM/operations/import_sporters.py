@@ -125,9 +125,12 @@ class ImportCrmSporters(ImportCrmBase):
 
             if obj.is_actief_lid:
                 self.out_info('Lid %s: is_actief_lid: ja --> nee' % repr(lid_nr))
-                self.out_info("            vereniging %s --> 'geen'" % get_vereniging_str(obj.bij_vereniging))
                 obj.is_actief_lid = False
-                obj.bij_vereniging = None
+
+                if obj.bij_vereniging:
+                    self.out_info("            vereniging %s --> geen" % get_vereniging_str(obj.bij_vereniging))
+                    obj.bij_vereniging = None
+
                 self.count_wijzigingen += 2
                 if not self.dryrun:
                     obj.save()
@@ -269,8 +272,8 @@ class ImportCrmSporters(ImportCrmBase):
                     moet_opslaan = True
 
                 if sporter.bij_vereniging:      # pragma: no branch
-                    self.out_info("Lid %s: bij_vereniging %s --> 'geen'" % (sporter.lid_nr,
-                                                                            sporter.bij_vereniging.ver_nr))
+                    self.out_info("Lid %s: bij_vereniging %s --> geen" % (sporter.lid_nr,
+                                                                          sporter.bij_vereniging.ver_nr))
                     sporter.bij_vereniging = None
                     self.count_wijzigingen += 1
                     moet_opslaan = True
