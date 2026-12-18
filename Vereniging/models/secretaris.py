@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-#  Copyright (c) 2020-2025 Ramon van der Winkel.
+#  Copyright (c) 2020-2026 Ramon van der Winkel.
 #  All rights reserved.
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
@@ -9,13 +9,12 @@ from Sporter.models import Sporter
 from Vereniging.models import Vereniging
 
 
-# TODO: weglaten en direct koppelen aan Functie SEC door import_crm
 class Secretaris(models.Model):
 
     """ de secretaris van een vereniging, volgens het CRM
         (een vereniging kan meerdere secretarissen hebben)
 
-        Let op: Secretaris bestaat ook als er beheerder nog geen account aangemaakt heeft
+        Let op: Secretaris bestaat ook als de beheerder nog geen account aangemaakt heeft
                 Functie is voor de uitvoer: is gekoppeld aan bestaande accounts
                 Functie wordt bij inlog aangepast aan de hand van Secretaris
 
@@ -35,7 +34,8 @@ class Secretaris(models.Model):
 
     def __str__(self):
         return "[%s] %s: %s" % (self.vereniging.ver_nr, self.vereniging.naam,
-                                " + ".join([sporter.lid_nr_en_volledige_naam() for sporter in self.sporters.all()]))
+                                " + ".join([sporter.lid_nr_en_volledige_naam()
+                                            for sporter in self.sporters.all()]))
 
 
 # end of file
