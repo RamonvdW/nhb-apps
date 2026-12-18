@@ -115,17 +115,17 @@
                         <tr>
                             <th class="center">Speld</th>
                             <th class="center">Benodige score</th>
-                            <th class="center">Analyse</th>
+                            <th class="center hide-on-small-only">Analyse</th>
                             <th class="center">Prijs</th>
                         </tr>
                     </thead>
 
                     {% for optie in mogelijke_spelden %}
-                        <tr>
+                        <tr{% if optie.nok_score %} class="hide-on-small-only"{% endif %}>
                             <td class="center">{{ optie.speld.beschrijving }}</td>
                             <td class="center {% if optie.ok_score %}green-text{% elif optie.nok_score %}sv-rood-text{% endif %}">{{ optie.benodigde_score }}</td>
-                            <td class="center">{{ optie.opmerking }}</td>
-                            <td class="center">{% if optie.prijs_str %}{{ optie.prijs_str }}{% endif %}</td>
+                            <td class="center hide-on-small-only">{{ optie.opmerking }}</td>
+                            <td class="center" style="white-space:nowrap">{% if optie.prijs_str %}{{ optie.prijs_str }}{% endif %}</td>
                         </tr>
                     {% endfor %}
 
