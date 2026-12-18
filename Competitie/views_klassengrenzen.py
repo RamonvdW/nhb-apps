@@ -4,8 +4,8 @@
 #  All rights reserved.
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
-from django.http import Http404
-from django.shortcuts import render, reverse
+from django.urls import reverse
+from django.shortcuts import render
 from django.views.generic import View
 from django.utils.safestring import mark_safe
 from BasisTypen.definities import BLAZOEN2STR

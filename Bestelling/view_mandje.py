@@ -6,7 +6,8 @@
 
 from django.conf import settings
 from django.http import HttpResponseRedirect, Http404
-from django.shortcuts import redirect, reverse
+from django.urls import reverse
+from django.shortcuts import redirect
 from django.views.generic import TemplateView, View
 from django.contrib.auth.mixins import UserPassesTestMixin
 from Account.models import get_account

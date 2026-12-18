@@ -5,7 +5,7 @@
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
 from django.conf import settings
-from django.shortcuts import reverse
+from django.urls import reverse
 from Account.models import get_account
 from Account.operations import otp_is_controle_gelukt
 from Functie.definities import Rol
