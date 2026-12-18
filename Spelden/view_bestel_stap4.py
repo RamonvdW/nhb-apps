@@ -63,16 +63,16 @@ class BestelStap4View(TemplateView):
         self.account = get_account(self.request)
         self.sporter = get_sporter(self.account)
         if not self.sporter:                                 # pragma: no branch
-            raise Http404('Onvolledige verzoek')        # pragma: no cover
+            raise Http404('Onvolledig verzoek')        # pragma: no cover
 
         prep = SpeldAanvraagPrep.objects.filter(voor_sporter=self.sporter).first()
         if not prep:
-            raise Http404('Onvolledige verzoek (1)')
+            raise Http404('Onvolledig verzoek (1)')
 
         self.prep = prep
 
         if not self.prep.heeft_data_stap3:
-            raise Http404('Onvolledige verzoek (2)')
+            raise Http404('Onvolledig verzoek (2)')
 
     def _load_al_toegekend(self):
         qset = SpeldToegekend.objects.filter(sporter=self.sporter).select_related('speld')

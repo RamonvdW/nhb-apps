@@ -54,7 +54,7 @@ class BestelStap1View(TemplateView):
         account = get_account(self.request)
         sporter = get_sporter(account)
         if not sporter:                                 # pragma: no branch
-            raise Http404('Onvolledige verzoek')        # pragma: no cover
+            raise Http404('Onvolledig verzoek')         # pragma: no cover
 
         if mag_database_wijzigen:
             self.prep, is_created = SpeldAanvraagPrep.objects.get_or_create(voor_sporter=sporter)
@@ -224,7 +224,8 @@ class BestelStap1View(TemplateView):
 
             self.prep.score = score
             self.prep.heeft_data_stap1 = True
-            self.prep.save(update_fields=['heeft_data_stap1', 'discipline', 'boog', 'score', 'datum_wedstrijd'])
+            self.prep.save(update_fields=['discipline', 'boog', 'score', 'datum_wedstrijd', 'wedstrijd_geslacht',
+                                          'heeft_data_stap1'])
 
             url = reverse('Spelden:bestel-stap2')
             return HttpResponseRedirect(url)

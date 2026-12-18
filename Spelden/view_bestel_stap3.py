@@ -46,16 +46,16 @@ class BestelStap3View(TemplateView):
         account = get_account(self.request)
         sporter = get_sporter(account)
         if not sporter:                                 # pragma: no branch
-            raise Http404('Onvolledige verzoek')        # pragma: no cover
+            raise Http404('Onvolledig verzoek')        # pragma: no cover
 
         prep = SpeldAanvraagPrep.objects.filter(voor_sporter=sporter).select_related('voor_sporter').first()
         if not prep:
-            raise Http404('Onvolledige verzoek (1)')
+            raise Http404('Onvolledig verzoek (1)')
 
         self.prep = prep
 
         if not self.prep.heeft_data_stap2:
-            raise Http404('Onvolledige verzoek (2)')
+            raise Http404('Onvolledig verzoek (2)')
 
     def _prep_pagina(self, context, opties):
         """ herbruikbare code voor get and post handlers """
@@ -178,8 +178,8 @@ class BestelStap3View(TemplateView):
 
             self.prep.aantal_doelen = doelen
             self.prep.score_sm = 0
-            self.prep.heeft_data_stap2 = True
-            self.prep.save(update_fields=['heeft_data_stap2', 'aantal_doelen', 'score_sm'])
+            self.prep.heeft_data_stap3 = True
+            self.prep.save(update_fields=['heeft_data_stap3', 'aantal_doelen', 'score_sm'])
             # note: aantal_pijlen wordt niet gebruikt voor veld
 
         else:
