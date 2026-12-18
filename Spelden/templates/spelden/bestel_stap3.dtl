@@ -101,8 +101,8 @@
                                         <ul id="id_doelen">
                                             {% for opt in doelen_opties %}
                                                 <li>
-                                                    <label class="black-text" for="id_{{ opt.afkorting }}">
-                                                        <input class="with-gap" type="radio" name="doelen" value="{{ opt.afkorting }}" required id="id_{{ opt.afkorting }}"{% if opt.actief %} checked{% endif %}>
+                                                    <label class="black-text" for="{{ opt.id }}">
+                                                        <input class="with-gap" type="radio" name="doelen" value="{{ opt.afkorting }}" required id="{{ opt.id }}"{% if opt.actief %} checked{% endif %}>
                                                         <span>{{ opt.beschrijving }}</span>
                                                     </label>
                                                 </li>
@@ -119,8 +119,8 @@
                                         <ul id="id_afstanden">
                                             {% for opt in afstanden_opties %}
                                                 <li>
-                                                    <label class="black-text" for="id_{{ opt.afkorting }}">
-                                                        <input class="with-gap" type="radio" name="afstand" value="{{ opt.afkorting }}" required id="id_{{ opt.afkorting }}"{% if opt.actief %} checked{% endif %}>
+                                                    <label class="black-text" for="{{ opt.id }}">
+                                                        <input class="with-gap" type="radio" name="afstand" value="{{ opt.afkorting }}" required id="{{ opt.id }}"{% if opt.actief %} checked{% endif %}>
                                                         <span>{{ opt.beschrijving }}</span>
                                                     </label>
                                                 </li>
@@ -134,7 +134,8 @@
                                         <td colspan="2" class="center">
                                             <span>Je kan voor deze wedstrijd ook de Short Metric speld verdienen.</span><br>
                                             <span>Voer hiervoor het totaal van je scores op 50 en 30 meter in.</span>
-                                        </tr>
+                                        </td>
+                                    </tr>
                                     <tr>
                                         <th>Short Metric score</th>
                                         <td>

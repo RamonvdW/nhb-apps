@@ -46,8 +46,10 @@
                     <td>{{ score }}</td>
                 </tr>
                 {% if score_sm %}
-                    <th>Short Metric score</th>
-                    <td>{{ score_sm }}</td>
+                    <tr>
+                        <th>Short Metric score</th>
+                        <td>{{ score_sm }}</td>
+                    </tr>
                 {% endif %}
                 <tr>
                     <th>Datum van de wedstrijd</th>

@@ -8,6 +8,15 @@
 
 {% block title %}Bestelformulier{% endblock %}
 
+{% block extraheader %}
+    <!-- zorg dat de date picker de dagen met een wedstrijd met een blauwe cirkel toont -->
+    <style>
+        td.has-event {
+            background-color: #0aa0e1;  /* lichtblauw */
+        }
+    </style>
+{% endblock %}
+
 {% block pagina %}
 
     <!-- banner -->
@@ -19,12 +28,6 @@
             <p><b>Let op:</b> je hebt een scorebriefje met handtekening van de scheidsrechter nodig!</p>
         </div>
     </div>
-
-    <style>
-        td.has-event {
-            background-color: #0aa0e1;  /* lichtblauw */
-        }
-    </style>
 
     <script>
         let ignore_datum_changes = true;

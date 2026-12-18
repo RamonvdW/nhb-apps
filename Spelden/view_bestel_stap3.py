@@ -95,6 +95,7 @@ class BestelStap3View(TemplateView):
             for aantal in aantal_doelen:
                 obj = SimpleNamespace(
                             afkorting=aantal,
+                            id='id_' + aantal,
                             beschrijving=aantal + ' doelen',
                             actief=(str(self.prep.aantal_doelen) == aantal))
                 filter_opties.append(obj)
@@ -117,12 +118,14 @@ class BestelStap3View(TemplateView):
 
                 obj = SimpleNamespace(
                             afkorting=afstand_str,
+                            id='id_' + afstand_str.replace(', ', '_'),      # spatie niet toegestaan
                             beschrijving=afstand_str + ' meter',
                             actief=(self.prep.afstanden == afstand_str))
                 filter_opties.append(obj)
 
-                if afstand_str in ("90, 70, 50, 30", "70, 60, 50, 30"):
-                    # short metric (50 + 30m) scores opvragen bij WA-1440 wedstrijd
+                if afstand_str in ("90, 70, 50, 30",
+                                   "70, 60, 50, 30"):
+                    # short metric score (50 + 30m) opvragen bij WA-1440 wedstrijd
                     context['toon_sm'] = True
                     context['score_sm'] = self.prep.score_sm
             # for
