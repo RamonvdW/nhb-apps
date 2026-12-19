@@ -494,8 +494,6 @@ class MemberParser:
              datum        einddatum     lid geweest van datum tot einddatum
         """
 
-        moet_opslaan = False
-
         lid_blocked = self.member['blocked']
         if lid_blocked:
             self.soort_lid = SoortLid.GEBLOKKEERD_LID
