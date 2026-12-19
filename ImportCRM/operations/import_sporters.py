@@ -60,9 +60,10 @@ def dump_sporter(stdout, sporter: Sporter):
 
 class ImportCrmSporters(ImportCrmBase):
 
-    def __init__(self, *args, import_date: datetime.date=timezone.now().date(), **kwargs):
+    def __init__(self, *args, import_date: datetime.date=timezone.now().date(), verbose: bool=False, **kwargs):
         super().__init__(*args, **kwargs)
 
+        self.verbose = verbose
         self._import_verenigingen: ImportCrmVerenigingen | None = None      # wordt gezet in zet_ref()
 
         self.count_blocked = 0
@@ -222,7 +223,8 @@ class ImportCrmSporters(ImportCrmBase):
 
             parser = MemberParser(member, sporter, self.lidmaatschap_jaar, is_nieuw,
                                   self._import_verenigingen,
-                                  self.out_error, self.out_warning, self.out_info)
+                                  self.out_error, self.out_warning, self.out_info,
+                                  self.verbose)
 
             parser.bepaal_soort_lid()
 

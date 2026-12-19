@@ -72,7 +72,8 @@ class TestImportCRMOpMemberParser(E2EHelpers, TestCase):
         is_nieuw = True
         parser = MemberParser(
                     member, sporter, lidmaatschap_jaar, is_nieuw,
-                    self.ref_ver, self._out_func, self._out_func, self._out_func)
+                    self.ref_ver, self._out_func, self._out_func, self._out_func,
+                    verbose=True)       # nodig voor "geen valide email" melding
 
         parser.verwerk()
 

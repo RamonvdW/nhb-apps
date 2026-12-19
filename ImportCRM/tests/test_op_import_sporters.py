@@ -288,12 +288,12 @@ class TestImportCRMOpImportSporters(E2EHelpers, TestCase):
             },
         ]
         stdout = OutputBuffer()
-        l = ImportCrmSporters(stdout, dryrun=False)
+        l = ImportCrmSporters(stdout, dryrun=False, verbose=True)
         l.zet_refs(self.ref_ver)
         l.importeer(data_members)
         # print(stdout.getvalue())
         self.assertTrue("[INFO] Lid 100009 sinds_datum 2000-01-01 --> 2020-01-01" in stdout.getvalue())
-        self.assertTrue("[ERROR] Lid 100009 heeft geen valide e-mail ()" in stdout.getvalue())
+        self.assertTrue("[WARNING] Lid 100009 heeft geen valide e-mail ()" in stdout.getvalue())
 
         sporter = Sporter.objects.get(lid_nr=100009)
         self.assertTrue(sporter.is_actief_lid)     # geblokkeerd

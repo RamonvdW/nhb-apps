@@ -41,8 +41,10 @@ class MemberParser:
                  lidmaatschap_jaar,
                  is_nieuw: bool,
                  import_verenigingen: ImportCrmVerenigingen,
-                 error_fnc, warn_fnc, info_fnc):
+                 error_fnc, warn_fnc, info_fnc,
+                 verbose: bool=False):
 
+        self.verbose = verbose
         self.member: dict = member          # uit de CRM
         self.sporter: Sporter = sporter     # bestaand record of nieuw, leeg en nog niet opgeslagen
         self.is_nieuw = is_nieuw            # geen delta's rapporteren voor nieuwe leden
@@ -251,7 +253,10 @@ class MemberParser:
             lid_email = ""  # converts potential None to string
 
         if not mailer_email_is_valide(lid_email):  # check alle email adressen
-            self.out_error_lid('heeft geen valide e-mail (%s)' % lid_email)
+            # het zijn er te veel, dus hier niet melden
+            # caller telt het aantal lege e-mailadressen
+            if self.verbose:
+                self.out_warning_lid('heeft geen valide e-mail (%s)' % lid_email)
             lid_email = ""  # convert invalid email to no email
 
         if self.sporter.email != lid_email:
