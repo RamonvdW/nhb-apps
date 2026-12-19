@@ -105,7 +105,8 @@ class ImportCrmSporters(ImportCrmBase):
                                                .objects
                                                .distinct('sporter')
                                                .values_list('sporter__lid_nr', flat=True))
-        # self.stdout.write('[DEBUG] Record houders: %s' % repr(self._recordhouder_lid_nrs))
+        # self.out_debug('Aantal nooit verwijderen (recordhouders): %s' % len(self._nooit_verwijderen_lid_nrs))
+        # self.out_debug('Eerste 5 recordhouders: %s' % repr(self._nooit_verwijderen_lid_nrs[:5]))
 
     def vind_sporter(self, lid_nr: int | str) -> Sporter | None:
         return self._cache_sporter.get(lid_nr, None)
@@ -228,15 +229,6 @@ class ImportCrmSporters(ImportCrmBase):
 
             parser.bepaal_soort_lid()
 
-            if parser.soort_lid == SoortLid.GEBLOKKEERD_LID:
-                self.count_blocked += 1
-            elif parser.soort_lid == SoortLid.OVERLEDEN_LID:
-                self.count_overleden += 1
-            elif parser.soort_lid == SoortLid.LANG_AFGEMELD_LID:
-                self.count_lang_ex_lid += 1
-            elif parser.soort_lid in (SoortLid.AFGEMELD_LID, SoortLid.TOT_EINDE_JAAR):
-                self.count_afgemeld += 1
-
             if self.verbose:
                 self.out_debug('lid_nr=%s, soort_lid=%s' % (lid_nr, parser.soort_lid))
             if parser.moet_opslaan:
@@ -244,11 +236,14 @@ class ImportCrmSporters(ImportCrmBase):
 
             if parser.soort_lid in (SoortLid.ACTIEF_LID, SoortLid.TOT_EINDE_JAAR):
                 # actief lid
+                self.count_actief += 1
 
                 # vereniging opzoeken / bijwerken
                 parser.verwerk_vereniging()
 
+                # rest van de velden bijwerken
                 parser.verwerk()
+
                 self.count_wijzigingen += parser.count_wijzigingen
 
                 data_is_valid &= parser.data_is_valid
@@ -260,6 +255,15 @@ class ImportCrmSporters(ImportCrmBase):
                         self.count_lid_no_email += 1
             else:
                 # KAN_NIET_BEPALEN, GEBLOKKEERD_LID, OVERLEDEN_LID, TOEKOMSTIG_LID, AFGEMELD_LID, LANG_AFGEMELD_LID
+                if parser.soort_lid == SoortLid.GEBLOKKEERD_LID:
+                    self.count_blocked += 1
+                elif parser.soort_lid == SoortLid.OVERLEDEN_LID:
+                    self.count_overleden += 1
+                elif parser.soort_lid == SoortLid.LANG_AFGEMELD_LID:
+                    self.count_lang_ex_lid += 1
+                elif parser.soort_lid in (SoortLid.AFGEMELD_LID, SoortLid.TOT_EINDE_JAAR):
+                    self.count_afgemeld += 1
+
                 if is_nieuw:
                     moet_opslaan = False
                 else:
@@ -282,10 +286,10 @@ class ImportCrmSporters(ImportCrmBase):
 
 
             if self.verbose:
-                self.out_debug('moet_blokkeren=%s' % moet_blokkeren)
-                self.out_debug('moet_opslaan=%s' % moet_opslaan)
-                self.out_debug('data_is_valid=%s' % data_is_valid)
-                self.out_debug('soort_lid=%s' % parser.soort_lid)
+                # self.out_debug('moet_blokkeren=%s' % moet_blokkeren)
+                # self.out_debug('moet_opslaan=%s' % moet_opslaan)
+                # self.out_debug('data_is_valid=%s' % data_is_valid)
+                # self.out_debug('soort_lid=%s' % parser.soort_lid)
                 dump_sporter(self.stdout, sporter)
 
             if moet_opslaan and data_is_valid:

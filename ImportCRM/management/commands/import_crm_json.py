@@ -154,7 +154,7 @@ class Command(BaseCommand):
             "%s wijzigingen" % total_wijzigingen,
             "%s verwijderingen" % total_verwijderingen,
             "%s actief" % self._import_sporters.count_actief,
-            "%s recent ex-lid" % self._import_sporters.count_blocked,
+            "%s recent ex-lid" % self._import_sporters.count_afgemeld,
             "%s langer ex-lid" % self._import_sporters.count_lang_ex_lid,
             "%s recordhouders ex-lid" % self._import_sporters.count_recordhouders,
             "%s geblokkeerd" % self._import_sporters.count_blocked,
