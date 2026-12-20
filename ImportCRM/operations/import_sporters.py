@@ -172,14 +172,16 @@ class ImportCrmSporters(ImportCrmBase):
                         except ProtectedError as exc:
                             # dit kan gebeuren als er nog referenties aan het account zijn
                             # bijvoorbeeld vanuit een bestelling
-                            self.out_error('Onverwachte fout bij het verwijderen van het Account: %s' % str(exc))
+                            self.out_error('Onverwachte fout bij het verwijderen van het Account %s: %s' % (
+                                                repr(obj.account.username), str(exc)))
 
                     try:
                         del self._cache_sporter[obj.pk]
                         obj.delete()
                         self.count_verwijderingen += 1
                     except ProtectedError as exc:
-                        self.out_error('Onverwachte fout bij het verwijderen van de Sporter: %s' % str(exc))
+                        self.out_error('Onverwachte fout bij het verwijderen van Sporter %s: %s' % (
+                                            obj.lid_nr, str(exc)))
         # while
 
     def importeer(self, data: list):

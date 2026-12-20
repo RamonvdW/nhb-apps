@@ -130,10 +130,10 @@ class Command(BaseCommand):
             "%s fouten" % self.count_errors,
             "%s waarschuwingen" % self.count_warnings,
             "%s postcode issues" % self.count_postcode_issue,
-            "%s actieve verenigingen" % DataApiVereniging.objects.filter(afmeld_datum='').count(),
             "%s actieve lidmaatschappen" % DataApiLidmaatschap.objects.filter(afmeld_datum='').count(),
-            "%s gestopte verenigingen" % DataApiVereniging.objects.exclude(afmeld_datum='').count(),
             "%s gestopte lidmaatschappen" % DataApiLidmaatschap.objects.exclude(afmeld_datum='').count(),
+            "%s actieve verenigingen" % DataApiVereniging.objects.filter(afmeld_datum='').count(),
+            "%s gestopte verenigingen" % DataApiVereniging.objects.exclude(afmeld_datum='').count(),
         ]
 
         self.stdout.write("\n")

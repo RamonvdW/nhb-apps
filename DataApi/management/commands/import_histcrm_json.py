@@ -99,12 +99,14 @@ class Command(BaseCommand):
             "%s nieuw" % total_toevoegingen,
             "%s afmeldingen" % total_afmeldingen,
             "%s wijzigingen" % total_wijzigingen,
-            "%s actieve verenigingen" % self._import_verenigingen.count_actief,
             "%s actieve lidmaatschappen" % self._import_lidmaatschappen.count_actief,
-            "%s gestopte verenigingen" % self._import_verenigingen.count_gestopt,
             "%s gestopte lidmaatschappen" % self._import_lidmaatschappen.count_gestopt,
-            "%s lidmaatschappen bij onbekende vereniging" % self._import_lidmaatschappen.count_ver_null,
+            "%s actieve verenigingen" % self._import_verenigingen.count_actief,
+            "%s gestopte verenigingen" % self._import_verenigingen.count_gestopt,
         ]
+
+        if self._import_lidmaatschappen.count_ver_null > 0:
+            delen.append("%s lidmaatschappen bij onbekende vereniging" % self._import_lidmaatschappen.count_ver_null)
 
         if self.dryrun:
             self.stdout.write("\nDRY RUN")
