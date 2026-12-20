@@ -67,7 +67,6 @@ class ImportCrmSporters(ImportCrmBase):
         self._import_verenigingen: ImportCrmVerenigingen | None = None      # wordt gezet in zet_ref()
 
         self.count_blocked = 0
-        self.count_overleden = 0
         self.count_actief = 0
         self.count_afgemeld = 0
         self.count_lang_ex_lid = 0
@@ -227,6 +226,7 @@ class ImportCrmSporters(ImportCrmBase):
                                   self.out_error, self.out_warning, self.out_info,
                                   self.verbose)
 
+            # bepaal het soort lid: actief, afgemeld, etc.
             parser.bepaal_soort_lid()
 
             if self.verbose:
@@ -254,14 +254,14 @@ class ImportCrmSporters(ImportCrmBase):
                     if not sporter.email:
                         self.count_lid_no_email += 1
             else:
-                # KAN_NIET_BEPALEN, GEBLOKKEERD_LID, OVERLEDEN_LID, TOEKOMSTIG_LID, AFGEMELD_LID, LANG_AFGEMELD_LID
+                # KAN_NIET_BEPALEN, GEBLOKKEERD_LID, TOEKOMSTIG_LID, AFGEMELD_LID, LANG_AFGEMELD_LID
                 if parser.soort_lid == SoortLid.GEBLOKKEERD_LID:
                     self.count_blocked += 1
-                elif parser.soort_lid == SoortLid.OVERLEDEN_LID:
-                    self.count_overleden += 1
                 elif parser.soort_lid == SoortLid.LANG_AFGEMELD_LID:
                     self.count_lang_ex_lid += 1
-                elif parser.soort_lid in (SoortLid.AFGEMELD_LID, SoortLid.TOT_EINDE_JAAR):
+                    if sporter.bij_vereniging:
+                        self.out_error('is lang ex-lid maar heeft vereniging %s' % sporter.bij_vereniging)
+                elif parser.soort_lid == SoortLid.AFGEMELD_LID:
                     self.count_afgemeld += 1
 
                 if is_nieuw:
@@ -307,6 +307,69 @@ class ImportCrmSporters(ImportCrmBase):
 
         # verwijder sporters die niet in de import zaten
         self._verwijder_sporters(self._alle_lid_nrs)
+
+    def _is_actief_lid(self, member: dict) -> SoortLid:
+        # implementatie is vergelijkbaar met MemberParser.bepaal_soort_lid
+
+        lid_blocked = member['blocked']
+        if lid_blocked:
+            return SoortLid.GEBLOKKEERD_LID
+
+        datum_str = member['member_club_until']
+        if datum_str is None:
+            return SoortLid.TOEKOMSTIG_LID
+
+        if datum_str != '9999-12-31':
+            try:
+                lid_tot = datetime.datetime.strptime(datum_str, "%Y-%m-%d")
+            except (ValueError, TypeError):
+                return SoortLid.KAN_NIET_BEPALEN
+
+            lid_tot = lid_tot.date()
+            if lid_tot > self.date_now:
+                # is in de toekomst geen lid meer, dus nu nog lid
+                pass
+            else:
+                # is afgemeld
+
+                # bereken hoe lang als ex-lid
+                dagen_geen_lid = (self.date_now - lid_tot).days
+
+                # meer dan 2 jaar geen lid meer?
+                if dagen_geen_lid > 2 * 365:
+                    return SoortLid.LANG_AFGEMELD_LID
+
+                if lid_tot.year == self.lidmaatschap_jaar:
+                    return SoortLid.TOT_EINDE_JAAR
+
+                return SoortLid.AFGEMELD_LID
+
+        # actief lid
+        # analyseer vanaf wanneer
+        datum_str = member['member_club_from']
+        if not datum_str:
+            return SoortLid.KAN_NIET_BEPALEN
+
+        try:
+            lid_sinds = datetime.datetime.strptime(datum_str, "%Y-%m-%d").date()  # YYYY-MM-DD
+        except (ValueError, TypeError):
+            return SoortLid.KAN_NIET_BEPALEN
+
+        if lid_sinds > self.date_now:
+            return SoortLid.TOEKOMSTIG_LID
+
+        return SoortLid.ACTIEF_LID
+
+    def bepaal_benodigde_verenigingen(self, data: list) -> list:
+        # retourneer een lijst van verenigingen die aangemaakt moeten worden, zelfs als deze afgemeld is,
+        # omdat er referenties zijn vanuit actieve leden
+        alle_ver_nrs = set()
+        for member in data:
+            if self._is_actief_lid(member) in (SoortLid.ACTIEF_LID, SoortLid.TOT_EINDE_JAAR):
+                ver_nr = member['club_number']
+                alle_ver_nrs.add(int(ver_nr))
+        # for
+        return list(alle_ver_nrs)
 
 
 # end of file

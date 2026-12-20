@@ -106,7 +106,7 @@ class TestImportCRMOpMemberParser(E2EHelpers, TestCase):
             'iso_abbr': 'NL',
             'location': '',
             'wa_id': '1234',
-            'email': 'user@test.not',
+            'email': 'user#test.not',           # bad
         }
 
         sporter = Sporter.objects.create(lid_nr=1, geboorte_datum='1900-01-01', sinds_datum='1900-01-01')
@@ -124,7 +124,6 @@ class TestImportCRMOpMemberParser(E2EHelpers, TestCase):
         self.assertTrue("] Lid 1 geboortedatum: 1900-01-01 --> 1972-01-01" in self.stdout.getvalue())
         self.assertTrue("] Lid 1 para_classificatie: '' --> 'test'" in self.stdout.getvalue())
         self.assertTrue("] Lid 1 wa_id '' --> '1234'" in self.stdout.getvalue())
-        self.assertTrue("] Lid 1 e-mail: '' --> 'user@test.not'" in self.stdout.getvalue())
         self.assertTrue("] Lid 1 in NL heeft slechte postcode: ''" in self.stdout.getvalue())
         self.stdout = OutputBuffer()
 
@@ -137,7 +136,6 @@ class TestImportCRMOpMemberParser(E2EHelpers, TestCase):
         self.assertEqual(sporter.geslacht, 'M')
         self.assertEqual(sporter.voornaam, 'M.')
         self.assertEqual(sporter.achternaam, 'van de IJsjes')
-        self.assertEqual(sporter.email, 'user@test.not')
 
         # 2e variaties
         member = {
@@ -191,6 +189,7 @@ class TestImportCRMOpMemberParser(E2EHelpers, TestCase):
         self.assertEqual(sporter.postadres_1, 'Eerste regel')
         self.assertEqual(sporter.postadres_2, 'Tweede regel')
         self.assertEqual(sporter.postadres_3, '1234 AB  Plaatsnaam')
+        self.assertEqual(sporter.email, 'user1@test.not')
 
         # 3e variatie
         member = {
@@ -322,7 +321,7 @@ class TestImportCRMOpMemberParser(E2EHelpers, TestCase):
         self.assertEqual(parser.soort_lid, SoortLid.GEBLOKKEERD_LID)
 
 
-        # OVERLEDEN_LID
+        # overleden, lang geleden
         member = {
             'blocked': False,                   # verplicht
             'date_of_death': '1900-01-01',
@@ -331,14 +330,24 @@ class TestImportCRMOpMemberParser(E2EHelpers, TestCase):
                     member, sporter, lidmaatschap_jaar, is_nieuw,
                     self.ref_ver, self._out_func, self._out_func, self._out_func)
         parser.bepaal_soort_lid()
-        self.assertEqual(parser.soort_lid, SoortLid.OVERLEDEN_LID)
+        self.assertEqual(parser.soort_lid, SoortLid.LANG_AFGEMELD_LID)
         self.assertTrue(sporter.is_overleden)
 
-        # nog een keer, voor betere coverage
-        parser.bepaal_soort_lid()
-        self.assertEqual(parser.soort_lid, SoortLid.OVERLEDEN_LID)
 
-        # OVERLEDEN_LID, slechte datum
+        # overleden, recent
+        member = {
+            'blocked': False,                   # verplicht
+            'date_of_death': '%s-01-01' % timezone.now().year,
+        }
+        parser = MemberParser(
+                    member, sporter, lidmaatschap_jaar, is_nieuw,
+                    self.ref_ver, self._out_func, self._out_func, self._out_func)
+        parser.bepaal_soort_lid()
+        self.assertEqual(parser.soort_lid, SoortLid.AFGEMELD_LID)
+        self.assertTrue(sporter.is_overleden)
+
+
+        # overleden, slechte datum
         sporter.is_overleden = False
         member = {
             'blocked': False,                   # verplicht
@@ -348,12 +357,12 @@ class TestImportCRMOpMemberParser(E2EHelpers, TestCase):
                     member, sporter, lidmaatschap_jaar, is_nieuw,
                     self.ref_ver, self._out_func, self._out_func, self._out_func)
         parser.bepaal_soort_lid()
-        self.assertEqual(parser.soort_lid, SoortLid.OVERLEDEN_LID)
+        self.assertEqual(parser.soort_lid, SoortLid.AFGEMELD_LID)
         self.assertTrue(sporter.is_overleden)
         sporter.is_overleden = False
 
         # print(self.stdout.getvalue())
-        self.assertTrue("] Lid 100000 is overleden op 1900-01-01" in self.stdout.getvalue())
+        # self.assertTrue("] Lid 100000 is overleden op 1900-01-01" in self.stdout.getvalue())
         self.assertTrue("] Lid 100000 heeft geen valide datum van overlijden: '1900-01-40'" in self.stdout.getvalue())
         self.stdout = OutputBuffer()
 

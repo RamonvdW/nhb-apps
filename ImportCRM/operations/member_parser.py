@@ -23,12 +23,11 @@ def get_vereniging_str(ver: Vereniging | None):
 class SoortLid(enum.Enum):
     KAN_NIET_BEPALEN = 0
     GEBLOKKEERD_LID = 1     # niets meer laten doen in MH
-    OVERLEDEN_LID = 2       # zelfde als geblokkeerd
-    TOEKOMSTIG_LID = 3      # wordt in de toekomst pas actief
-    ACTIEF_LID = 4          # actief nu en in de toekomst
-    TOT_EINDE_JAAR = 5      # tot einde van het jaar actief houden
-    AFGEMELD_LID = 6        # was tot ergens in het verleden lid
-    LANG_AFGEMELD_LID = 7   # verwijderen
+    TOEKOMSTIG_LID = 2      # wordt in de toekomst pas actief
+    ACTIEF_LID = 3          # actief nu en in de toekomst
+    TOT_EINDE_JAAR = 4      # tot einde van het jaar actief houden
+    AFGEMELD_LID = 5        # was tot ergens in het verleden lid
+    LANG_AFGEMELD_LID = 6   # verwijderen
 
 
 class MemberParser:
@@ -55,7 +54,7 @@ class MemberParser:
 
         self._import_verenigingen = import_verenigingen
 
-        self.data_is_valid = True
+        self.data_is_valid = True           # False = self.sporter kan niet opgeslagen worden
         self.moet_opslaan = False
         self.moet_blokkeren = False
 
@@ -426,6 +425,7 @@ class MemberParser:
             if not lid_ver:
                 self.data_is_valid = False
                 self.out_error_lid('kan vereniging %s niet vinden' % repr(lid_ver_nr))
+                # self.out_info_lid('soort_lid=%s' % self.soort_lid)
         else:
             lid_ver = None
 
@@ -462,14 +462,14 @@ class MemberParser:
     def bepaal_soort_lid(self):
         """ JSON velden (string, except):
              'blocked':             bool                    True --> SoortLid.GEBLOKKEERD_LID
-             'date_of_death':       null of YYYY-MM-DD      datum --> SoortLid.OVERLEDEN_LID
+             'date_of_death':       null of YYYY-MM-DD      datum --> SoortLid.AFGEMELD_LID / LANG_AFGEMELD_LID
 
              // meest recente lidmaatschap:
-             'club_number':              int,                   // nooit None
-             'member_club_from':         string YYYY-MM-DD      None --> SoortLid.TOEKOMSTIG_LID
+             'club_number':              int,                   nooit None
+             'member_club_from':         string YYYY-MM-DD      None              --> SoortLid.TOEKOMSTIG_LID
                                                                 datum in toekomst --> SoortLid.TOEKOMSTIG_LID
-             'member_club_until':        string YYYY-MM-DD      // "9999-12-31" --> nog lid
-                                                                in de toekomst  --> nog lid
+             'member_club_until':        string YYYY-MM-DD      "9999-12-31"       --> nog lid
+                                                                in de toekomst     --> nog lid
                                                                 dit jaar afgemeld  --> SoortLid.TOT_EINDE_JAAR
                                                                 >twee jaar geleden --> SoortLid.LANG_AFGEMELD_LID
                                                                 anders             --> SoortLid.AFGEMELD_LID
@@ -477,7 +477,7 @@ class MemberParser:
              blocked  date_of_death  member_club_until  member_club_from  SoortLid           is_valid
              -------  -------------  -----------------  ----------------  -----------------  ---------
              True     -              -                 -                  GEBLOKKEERD_LID    True
-             False    XXXX           -                 -                  OVERLEDEN_LID      True + warning
+             False    XXXX           -                 -                  AFGEMELD_LID       True + error
              False    YYYY-MM-DD     -                 -                  OVERLEDEN_LID      True
              False    None           None              -                  TOEKOMSTIG_LID     True
              False    None           9999-12-31        None               ACTIEF_LID         True + warning
@@ -507,24 +507,27 @@ class MemberParser:
         # overleden lid (variant van geblokkeerd)
         datum_str = self.member['date_of_death']
         if datum_str:
+            self.soort_lid = SoortLid.AFGEMELD_LID
+
             if not self.sporter.is_overleden:
                 self.sporter.is_overleden = True
                 self.count_wijzigingen += 1
                 self.moet_opslaan = True
 
-                try:
-                    lid_overleden_datum = datetime.datetime.strptime(datum_str, "%Y-%m-%d").date()  # YYYY-MM-DD
-                except (ValueError, TypeError):
-                    self.out_warning_lid('heeft geen valide datum van overlijden: %s' % repr(datum_str))
-                else:
-                    self.out_info_lid('is overleden op %s' % lid_overleden_datum)
+            try:
+                lid_overleden_datum = datetime.datetime.strptime(datum_str, "%Y-%m-%d").date()  # YYYY-MM-DD
+            except (ValueError, TypeError):
+                self.out_error_lid('heeft geen valide datum van overlijden: %s' % repr(datum_str))
+            else:
+                # self.out_info_lid('is overleden op %s' % lid_overleden_datum)
+                if lid_overleden_datum.year != self.date_now.year:
+                    self.soort_lid = SoortLid.LANG_AFGEMELD_LID
 
-            self.soort_lid = SoortLid.OVERLEDEN_LID
             return
 
         datum_str = self.member['member_club_until']
         if datum_str is None:
-            # nog niet lid bij een vereniging
+            # None = nog niet lid bij een vereniging
             self.soort_lid = SoortLid.TOEKOMSTIG_LID
             return
 
@@ -556,7 +559,7 @@ class MemberParser:
                     self.soort_lid = SoortLid.TOT_EINDE_JAAR
                     return
 
-                self.soort_lid =SoortLid.AFGEMELD_LID
+                self.soort_lid = SoortLid.AFGEMELD_LID
                 return
 
         # actief lid

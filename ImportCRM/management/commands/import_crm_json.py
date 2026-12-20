@@ -103,8 +103,10 @@ class Command(BaseCommand):
         self._import_geo.importeer_rayons(data['rayons'])
         self._import_geo.importeer_regios(data['regions'])
 
+        benodigde_ver_nrs = self._import_sporters.bepaal_benodigde_verenigingen(data['members'])
+
         # verenigingen zijn afhankelijk van geo
-        self._import_verenigingen.importeer(data['clubs'])
+        self._import_verenigingen.importeer(data['clubs'], benodigde_ver_nrs)
 
         # locaties zijn afhankelijk van vereniging
         self._import_locaties.importeer(data['clubs'])
@@ -156,10 +158,8 @@ class Command(BaseCommand):
             "%s actief" % self._import_sporters.count_actief,
             "%s recent ex-lid" % self._import_sporters.count_afgemeld,
             "%s langer ex-lid" % self._import_sporters.count_lang_ex_lid,
-            "%s recordhouders ex-lid" % self._import_sporters.count_recordhouders,
             "%s geblokkeerd" % self._import_sporters.count_blocked,
-            "%s overleden" % self._import_sporters.count_overleden,
-            "%s afgemeld" % self._import_sporters.count_afgemeld,
+            "%s recordhouders ex-lid" % self._import_sporters.count_recordhouders,
             "%s toegekende spelden" % self._import_spelden.count_toegekende_spelden,
             "%s opleiding diploma's" % self._import_opleidingen.count_diplomas,
             "%s verenigingen" % self._import_verenigingen.count_clubs,

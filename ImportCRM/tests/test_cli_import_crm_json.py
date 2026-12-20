@@ -97,10 +97,11 @@ class TestImportCRMCliImportCrmJson(E2EHelpers, TestCase):
         f2 = io.StringIO()
         with self.assertRaises(SystemExit):
             call_command(IMPORT_COMMAND,
-                         OPTION_DRY_RUN,
-                         TESTFILE_22_CRASH,    # triggers crash
-                         stderr=f1,            # noodzakelijk voor de test!
+                         OPTION_DRY_RUN,        # noodzakelijk voor de test
+                         TESTFILE_22_CRASH,     # triggers crash
+                         stderr=f1,
                          stdout=f2)
+        # print('f1: %s' % f1.getvalue())
         self.assertTrue("[ERROR] Onverwachte fout (" in f1.getvalue())
         self.assertTrue("tijdens import_crm_json: crash test" in f1.getvalue())
 

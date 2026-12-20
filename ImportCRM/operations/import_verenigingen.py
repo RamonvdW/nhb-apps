@@ -84,7 +84,7 @@ class ImportCrmVerenigingen(ImportCrmBase):
         rest = nr % 97
         return rest == 1
 
-    def importeer(self, data: list):
+    def importeer(self, data: list, benodigde_ver_nrs: list[int] = list()):
         """ Importeert data van alle verenigingen """
 
         if self.check_keys(data[0].keys(), EXPECTED_CLUB_KEYS, OPTIONAL_CLUB_KEYS, "club{vereniging}"):
@@ -132,10 +132,11 @@ class ImportCrmVerenigingen(ImportCrmBase):
                 self.out_error('Geen valide verenigingsnummer: %s (geen getal)' % repr(ver_nr))
                 continue
 
-            ver_member_until = club['member_until']
-            if ver_member_until != '9999-12-31':
-                # vereniging is niet meer actief
-                continue
+            if ver_nr not in benodigde_ver_nrs:
+                ver_member_until = club['member_until']
+                if ver_member_until != '9999-12-31':
+                    # vereniging is niet meer actief
+                    continue
 
             ver_naam = club['name']
             # maak 1377 wat korter

@@ -32,13 +32,13 @@ class TestImportCRMOpImportVerenigingen(E2EHelpers, TestCase):
         self.ref_functies = ImportCrmFuncties(stdout, dryrun=True)
 
     def test_import_verenigingen(self):
-
         # niet alle keys die nodig zijn
         data_clubs = [
             {
                 "club_number": 1000,
             }
         ]
+
         stdout = OutputBuffer()
         l = ImportCrmVerenigingen(stdout, dryrun=False)
         l.zet_refs(self.ref_geo, self.ref_functies)
