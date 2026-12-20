@@ -56,7 +56,8 @@
     <!-- banner -->
     <div class="row center">
         <div class="col s12">
-            <h1 class="sv-kopje-pagina">Kerngetallen DDI</h1>
+            <h1 class="sv-kopje-pagina">DDI rapportage</h1>
+            <p>Dit zijn de actuele aantallen. NN haalt deze 1x per maand op.</p>
         </div>
     </div>
 
