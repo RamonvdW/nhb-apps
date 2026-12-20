@@ -6,7 +6,8 @@
 
 from django.http import JsonResponse, HttpResponse, Http404
 from django.utils import timezone
-from django.shortcuts import render, reverse
+from django.urls import reverse
+from django.shortcuts import render
 from django.views.generic import View
 from django.contrib.auth.mixins import UserPassesTestMixin
 from Account.models import get_account

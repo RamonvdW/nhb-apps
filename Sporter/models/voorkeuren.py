@@ -54,6 +54,11 @@ class SporterVoorkeuren(models.Model):
     class Meta:
         """ meta data voor de admin interface """
         verbose_name_plural = verbose_name = "Sporter voorkeuren"
+        constraints = [
+            # zorg dat elke Sporter maar 1 SporterVoorkeuren heeft
+            models.UniqueConstraint(fields=('id', 'sporter'),
+                                    name='Geen dubbele voorkeuren'),
+        ]
 
     def __str__(self):
         return "%s" % self.sporter.lid_nr

@@ -88,13 +88,13 @@ class TestSpeldenBestelStap3(E2EHelpers, TestCase):
 
             with self.assert_max_queries(20):
                 resp = self.client.get(self.url_bestel_stap3)
-            self.assert404(resp, 'Onvolledige verzoek (2)')
+            self.assert404(resp, 'Onvolledig verzoek (2)')
 
             # GET zonder SpeldenAanvraagPrep
             self.prep.delete()
             with self.assert_max_queries(20):
                 resp = self.client.get(self.url_bestel_stap3)
-            self.assert404(resp, 'Onvolledige verzoek (1)')
+            self.assert404(resp, 'Onvolledig verzoek (1)')
 
         self.client.logout()
         resp = self.client.get(self.url_bestel_stap3)

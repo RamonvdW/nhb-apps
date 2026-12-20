@@ -113,11 +113,11 @@ class TestSpeldenBestelStap4(E2EHelpers, TestCase):
             # GET zonder SpeldenAanvraagPrep
             with self.assert_max_queries(20):
                 resp = self.client.get(self.url_bestel_stap4)
-            self.assert404(resp, 'Onvolledige verzoek (1)')
+            self.assert404(resp, 'Onvolledig verzoek (1)')
 
             with self.assert_max_queries(20):
                 resp = self.client.post(self.url_bestel_stap4)
-            self.assert404(resp, 'Onvolledige verzoek (1)')
+            self.assert404(resp, 'Onvolledig verzoek (1)')
 
             # GET zonder data van stap3
             SpeldAanvraagPrep.objects.create(
@@ -128,11 +128,11 @@ class TestSpeldenBestelStap4(E2EHelpers, TestCase):
 
             with self.assert_max_queries(20):
                 resp = self.client.get(self.url_bestel_stap4)
-            self.assert404(resp, 'Onvolledige verzoek (2)')
+            self.assert404(resp, 'Onvolledig verzoek (2)')
 
             with self.assert_max_queries(20):
                 resp = self.client.post(self.url_bestel_stap4)
-            self.assert404(resp, 'Onvolledige verzoek (2)')
+            self.assert404(resp, 'Onvolledig verzoek (2)')
 
         self.client.logout()
         resp = self.client.get(self.url_bestel_stap4)

@@ -30,7 +30,7 @@ class BestelStap0View(View):
         account = get_account(self.request)
         sporter = get_sporter(account)
         if not sporter:                                 # pragma: no branch
-            raise Http404('Onvolledige verzoek')        # pragma: no cover
+            raise Http404('Onvolledig verzoek')        # pragma: no cover
 
         prep = SpeldAanvraagPrep.objects.filter(voor_sporter=sporter).select_related('voor_sporter').first()
         url = reverse('Spelden:bestel-stap1')

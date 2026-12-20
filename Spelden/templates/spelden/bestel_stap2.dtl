@@ -110,8 +110,8 @@
                                 <td>
                                     <i>We hebben geen passende wedstrijd kunnen vinden op onze kalender.</i><br>
                                     <i>Controleer datum en discipline, of voer de onderstaande velden in.</i>
+                                    <input type="hidden" name="wedstrijd" value="geen">
                                 </td>
-                                <input type="hidden" name="wedstrijd" value="geen">
                             {% endif %}
                         </tr>
 

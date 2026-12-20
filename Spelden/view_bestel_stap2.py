@@ -47,16 +47,16 @@ class BestelStap2View(TemplateView):
         account = get_account(self.request)
         sporter = get_sporter(account)
         if not sporter:                                 # pragma: no branch
-            raise Http404('Onvolledige verzoek')        # pragma: no cover
+            raise Http404('Onvolledig verzoek')        # pragma: no cover
 
         prep = SpeldAanvraagPrep.objects.filter(voor_sporter=sporter).first()
         if prep is None:
-            raise Http404('Onvolledige verzoek (1)')
+            raise Http404('Onvolledig verzoek (1)')
         else:
             self.prep = prep
 
         if not self.prep.heeft_data_stap1:
-            raise Http404('Onvolledige verzoek (2)')
+            raise Http404('Onvolledig verzoek (2)')
 
     def _vind_wedstrijden(self):
         wed_disciplines = speld_discipline2wedstrijd_discplines(self.prep.discipline)

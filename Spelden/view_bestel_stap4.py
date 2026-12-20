@@ -63,16 +63,16 @@ class BestelStap4View(TemplateView):
         self.account = get_account(self.request)
         self.sporter = get_sporter(self.account)
         if not self.sporter:                                 # pragma: no branch
-            raise Http404('Onvolledige verzoek')        # pragma: no cover
+            raise Http404('Onvolledig verzoek')        # pragma: no cover
 
         prep = SpeldAanvraagPrep.objects.filter(voor_sporter=self.sporter).first()
         if not prep:
-            raise Http404('Onvolledige verzoek (1)')
+            raise Http404('Onvolledig verzoek (1)')
 
         self.prep = prep
 
         if not self.prep.heeft_data_stap3:
-            raise Http404('Onvolledige verzoek (2)')
+            raise Http404('Onvolledig verzoek (2)')
 
     def _load_al_toegekend(self):
         qset = SpeldToegekend.objects.filter(sporter=self.sporter).select_related('speld')
@@ -169,6 +169,9 @@ class BestelStap4View(TemplateView):
         speld_prijs_khsn = Decimal(settings.SPELD_PRIJS_KHSN)
         speld_prijs_khsn_str = format_bedrag_euro(speld_prijs_khsn, gratis=True)
 
+        minimaal_een_te_bestellen = False
+        nieuwe_spelden = list()
+
         for optie in opties:
             # print('{optie khsn} %s' % optie)
             optie.opmerking = '?'
@@ -198,6 +201,7 @@ class BestelStap4View(TemplateView):
                 optie.ok_score = score >= optie.benodigde_score  # toon in groen
                 if optie.ok_score:
                     self.aantal_bestelbaar += 1
+                    minimaal_een_te_bestellen = True
                     optie.opmerking = "Deze speld kan je bestellen"
                     optie.mag_besteld_worden = True
                     optie.prijs_str = speld_prijs_khsn_str
@@ -205,13 +209,18 @@ class BestelStap4View(TemplateView):
                 else:
                     optie.opmerking = "Score niet hoog genoeg"
 
-            self.mogelijke_spelden.append(optie)
+            nieuwe_spelden.append(optie)
         # for
+
+        if minimaal_een_te_bestellen:
+            self.mogelijke_spelden.extend(nieuwe_spelden)
 
     def _analyseer_opties_meesterspelden(self, opties3):
         speld_prijs_khsn = Decimal(settings.SPELD_PRIJS_KHSN)
         speld_prijs_khsn_str = format_bedrag_euro(speld_prijs_khsn, gratis=True)
 
+        minimaal_een_te_bestellen = False
+        nieuwe_spelden = list()
         for optie in opties3:
             # print('{optie meesterspeld} %s' % optie)
             optie.opmerking = '?'
@@ -237,14 +246,18 @@ class BestelStap4View(TemplateView):
                 optie.nok_score = not optie.ok_score
                 if optie.ok_score:
                     self.aantal_bestelbaar += 1
+                    minimaal_een_te_bestellen = True
                     optie.opmerking = "Deze speld kan je bestellen"
                     optie.prijs_str = speld_prijs_khsn_str
                     self.totale_prijs += speld_prijs_khsn
                 else:
                     optie.opmerking = "Je hebt %s van de %s spelden %s " % (optie.heeft_aantal, optie.heeft_nodig, optie.graadspeld_soort)
 
-            self.mogelijke_spelden.append(optie)
+            nieuwe_spelden.append(optie)
         # for
+
+        if minimaal_een_te_bestellen:
+            self.mogelijke_spelden.extend(nieuwe_spelden)
 
     def _prep_pagina(self, context):
         context['sporter_str'] = self.prep.voor_sporter.lid_nr_en_volledige_naam()
