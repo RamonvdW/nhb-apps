@@ -137,7 +137,7 @@ class TestDataApiCli(E2EHelpers, TestCase):
     def test_kwaliteit(self):
         f1, f2 = self.run_management_command(CLI_CHECK_DATA_KWALITEIT)
         # print('\nf1: %s\nf2: %s' % (f1.getvalue(), f2.getvalue()))
-        self.assertTrue("[ERROR] Vereniging 1001 is afgemeld per 2022-12-31 maar heeft nog 1 lidmaatschappen:" in f2.getvalue())
+        self.assertTrue("[WARNING] Vereniging 1001 is afgemeld per 2022-12-31 maar heeft nog 1 lidmaatschappen:" in f2.getvalue())
         self.assertTrue("[WARNING] Vereniging 1001 is afgemeld per 2022-12-31 maar 1 lidmaatschappen lopen langer door:"  in f2.getvalue())
         self.assertTrue("[ERROR] Lid 100002 heeft meerdere actieve lms:" in f2.getvalue())
         self.assertTrue("[WARNING] Niet standaard postcode '1234' (land NL) voor Lid 100002" in f2.getvalue())
