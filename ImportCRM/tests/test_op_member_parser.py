@@ -66,6 +66,7 @@ class TestImportCRMOpMemberParser(E2EHelpers, TestCase):
             'location': '',
             'wa_id': None,
             'email': '',
+            'member_from': '',
         }
 
         sporter = Sporter()
@@ -107,9 +108,11 @@ class TestImportCRMOpMemberParser(E2EHelpers, TestCase):
             'location': '',
             'wa_id': '1234',
             'email': 'user#test.not',           # bad
+            'member_from': '2000-01-01',
         }
 
         sporter = Sporter.objects.create(lid_nr=1, geboorte_datum='1900-01-01', sinds_datum='1900-01-01')
+        sporter.refresh_from_db()       # datums strings omgezet naar echte datums
         is_nieuw = False
         parser = MemberParser(
                     member, sporter, lidmaatschap_jaar, is_nieuw,
@@ -125,6 +128,7 @@ class TestImportCRMOpMemberParser(E2EHelpers, TestCase):
         self.assertTrue("] Lid 1 para_classificatie: '' --> 'test'" in self.stdout.getvalue())
         self.assertTrue("] Lid 1 wa_id '' --> '1234'" in self.stdout.getvalue())
         self.assertTrue("] Lid 1 in NL heeft slechte postcode: ''" in self.stdout.getvalue())
+        self.assertTrue("] Lid 1 sinds_datum 1900-01-01 --> 2000-01-01" in self.stdout.getvalue())
         self.stdout = OutputBuffer()
 
         self.assertFalse(parser.moet_blokkeren)
@@ -156,6 +160,7 @@ class TestImportCRMOpMemberParser(E2EHelpers, TestCase):
             'location': '',
             'wa_id': '1234',
             'email': 'user1@test.not',
+            'member_from': '2000-01-01',
         }
 
         SporterVoorkeuren.objects.create(sporter=sporter)
@@ -210,6 +215,7 @@ class TestImportCRMOpMemberParser(E2EHelpers, TestCase):
             'location': 'Boogstad',
             'wa_id': '12345',                   # mutatie
             'email': 'user@test.not',           # mutatie
+            'member_from': '2000-01-01',
         }
 
         is_nieuw = True
@@ -251,6 +257,7 @@ class TestImportCRMOpMemberParser(E2EHelpers, TestCase):
             'location': 'Boogstad',
             'wa_id': '12345',                   # mutatie
             'email': 'user@test.not',
+            'member_from': '2000-01-01',
         }
 
         is_nieuw = False
@@ -289,6 +296,7 @@ class TestImportCRMOpMemberParser(E2EHelpers, TestCase):
             'location': 'Boogstad',
             'wa_id': '12345',
             'email': 'user@test.not',
+            'member_from': '2000-01-01',
         }
 
         is_nieuw = False
@@ -466,7 +474,6 @@ class TestImportCRMOpMemberParser(E2EHelpers, TestCase):
         parser.bepaal_soort_lid()
         self.assertEqual(parser.soort_lid, SoortLid.ACTIEF_LID)
 
-        self.assertTrue("] Lid 100000 sinds_datum 2000-01-02 --> 2000-01-01" in self.stdout.getvalue())
         self.stdout = OutputBuffer()
 
         # geen aanmelddatum

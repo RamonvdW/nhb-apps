@@ -605,16 +605,18 @@ class MemberParser:
         self.soort_lid = SoortLid.ACTIEF_LID
 
     def verwerk(self):
-        self._verwerk_naam_en_erelid()
-        self._verwerk_geslacht()
-        self._verwerk_telefoonnummer()
-        self._verwerk_geboorteplaats()
-        self._verwerk_geboortedatum()
-        self._verwerk_para_code()
-        self._verwerk_adres()
-        self._verwerk_wa_id()
-        self._verwerk_email()
-        self._verwerk_lid_sinds()
-
+        try:
+            self._verwerk_naam_en_erelid()
+            self._verwerk_geslacht()
+            self._verwerk_telefoonnummer()
+            self._verwerk_geboorteplaats()
+            self._verwerk_geboortedatum()
+            self._verwerk_para_code()
+            self._verwerk_adres()
+            self._verwerk_wa_id()
+            self._verwerk_email()
+            self._verwerk_lid_sinds()
+        except KeyError as exc:
+            raise KeyError('%s (in member data voor lid %s)' % (str(exc), self.sporter.lid_nr))
 
 # end of file

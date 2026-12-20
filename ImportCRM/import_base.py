@@ -4,6 +4,9 @@
 #  All rights reserved.
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
+from Logboek.operations import schrijf_in_logboek
+
+
 class ImportCrmBase:
 
     """ Basis klasse waar alle importeer helpers van afgeleid worden
@@ -30,8 +33,10 @@ class ImportCrmBase:
 
     def out_error(self, msg: str):
         assert msg[0] != '['
-        self.stdout.write('[ERROR] %s' % msg)
+        msg = '[ERROR] %s' % msg
+        self.stdout.write(msg)
         self.count_errors += 1
+        schrijf_in_logboek(None, 'CRM-import', msg)
 
     def out_info(self, msg: str):
         assert msg[0] != '['

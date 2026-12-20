@@ -23,10 +23,10 @@ EXPECTED_MEMBER_KEYS = ('member_number',
                         'gender', 'para_code', 'email', 'wa_id',
                         'address', 'postal_code', 'location_name', 'iso_abbr',
                         'phone_business', 'phone_mobile', 'phone_private',
-                        'latitude', 'longitude')
+                        'latitude', 'longitude', 'member_from')
 OPTIONAL_MEMBER_KEYS = ('skill_levels',                     # voor import_spelden
                         'educations',                       # voor import opleidingen
-                        'member_from', 'member_until',      # obsolete
+                        'member_until',                     # obsolete
                         'club_prev_number', 'member_club_prev_from', 'member_club_prev_until')  # voor DataApi
 
 

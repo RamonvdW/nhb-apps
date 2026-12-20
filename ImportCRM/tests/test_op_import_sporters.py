@@ -50,7 +50,7 @@ class TestImportCRMOpImportSporters(E2EHelpers, TestCase):
         l.zet_refs(self.ref_ver)
         l.importeer(data_members)
         # print(stdout.getvalue())
-        self.assertEqual(stdout.getvalue().count('[ERROR] [FATAL] Verplichte sleutel'), 24)
+        self.assertEqual(stdout.getvalue().count('[ERROR] [FATAL] Verplichte sleutel'), 25)
 
         now = timezone.now()
         next_year = now.year + 1
@@ -83,6 +83,7 @@ class TestImportCRMOpImportSporters(E2EHelpers, TestCase):
                 "longitude": "2",
                 "wa_id": "",
                 "date_of_death": None,
+                "member_from": "2000-01-01",
             },
             {
                 # toekomstig lid
@@ -170,6 +171,7 @@ class TestImportCRMOpImportSporters(E2EHelpers, TestCase):
                 "latitude": "1",
                 "longitude": "2",
                 "wa_id": "1234",
+                "member_from": "2000-01-01",
             },
             {
                 # actief lid zonder vanaf datum
@@ -214,6 +216,7 @@ class TestImportCRMOpImportSporters(E2EHelpers, TestCase):
                 "latitude": "1",
                 "longitude": "2",
                 "wa_id": "",
+                "member_from": "2000-01-01",
             },
         ]
         stdout = OutputBuffer()
@@ -283,6 +286,7 @@ class TestImportCRMOpImportSporters(E2EHelpers, TestCase):
                 "longitude": "2",
                 "wa_id": "",
                 "date_of_death": None,
+                "member_from": "2020-01-01",
             },
         ]
         stdout = OutputBuffer()
@@ -290,6 +294,7 @@ class TestImportCRMOpImportSporters(E2EHelpers, TestCase):
         l.zet_refs(self.ref_ver)
         l.importeer(data_members)
         # print(stdout.getvalue())
+        self.assertFalse('[ERROR]' in stdout.getvalue())
         self.assertTrue("[INFO] Lid 100009 sinds_datum 2000-01-01 --> 2020-01-01" in stdout.getvalue())
         self.assertTrue("[WARNING] Lid 100009 heeft geen valide e-mail ()" in stdout.getvalue())
 
@@ -347,6 +352,7 @@ class TestImportCRMOpImportSporters(E2EHelpers, TestCase):
                 "longitude": "2",
                 "wa_id": "",
                 "date_of_death": None,
+                "member_from": "2020-01-01",
             },
         ]
 
@@ -412,6 +418,7 @@ class TestImportCRMOpImportSporters(E2EHelpers, TestCase):
                 "longitude": "2",
                 "wa_id": "",
                 "date_of_death": None,
+                "member_from": "2020-01-01",
             },
         ]
 
@@ -477,6 +484,7 @@ class TestImportCRMOpImportSporters(E2EHelpers, TestCase):
                 "longitude": "2",
                 "wa_id": "",
                 "date_of_death": None,
+                "member_from": "2020-01-01",
             },
         ]
 
@@ -615,6 +623,7 @@ class TestImportCRMOpImportSporters(E2EHelpers, TestCase):
                 "longitude": "2",
                 "wa_id": "",
                 "date_of_death": None,
+                "member_from": "2020-01-01",
             },
         ]
 
@@ -631,7 +640,6 @@ class TestImportCRMOpImportSporters(E2EHelpers, TestCase):
         l.zet_refs(self.ref_ver)
         l.importeer(data_members)
         # print(stdout.getvalue())
-
         self.assertTrue("[INFO] Lid 100009   [V, 1972] wordt nu verwijderd" in stdout.getvalue())
         self.assertTrue("[ERROR] Onverwachte fout bij het verwijderen van het Account:" in stdout.getvalue())
         self.assertTrue("[ERROR] Onverwachte fout bij het verwijderen van de Sporter:" in stdout.getvalue())
