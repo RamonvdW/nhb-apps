@@ -8,7 +8,7 @@ from django.http import JsonResponse, HttpResponse
 from django.views import View
 from django.db.models import Q
 from DataApi.models import DataApiVereniging, DataApiLidmaatschap
-from DataApi.view_helpers import datum_n_jaar_geleden, is_auth_token_ok, log_api_gebruik
+from DataApi.view_api_helpers import datum_n_jaar_geleden, is_auth_token_ok, log_api_gebruik
 
 
 def _get_ver_nrs_in_use():

@@ -45,9 +45,9 @@ class Command(BaseCommand):
         # for
 
         if ver.afmeld_datum != '' and len(lms_actief):
-            self.stdout.write('[ERROR] Vereniging %s is afgemeld per %s maar heeft nog %s lidmaatschappen:' %
+            self.stdout.write('[WARNING] Vereniging %s is afgemeld per %s maar heeft nog %s lidmaatschappen:' %
                                     (ver.ver_nr, ver.afmeld_datum, len(lms_actief)))
-            self.count_errors += 1
+            self.count_warnings += 1
             for lms in lms_actief:
                 self.stdout.write('        %s' % lms)
             # for

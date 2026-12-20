@@ -7,7 +7,7 @@
 from django.http import JsonResponse, HttpResponse
 from django.views import View
 from DataApi.models import DataApiLidmaatschap
-from DataApi.view_helpers import datum_n_jaar_geleden, is_auth_token_ok, log_api_gebruik
+from DataApi.view_api_helpers import datum_n_jaar_geleden, is_auth_token_ok, log_api_gebruik
 import datetime
 import hashlib
 

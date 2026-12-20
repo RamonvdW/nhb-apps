@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-#  Copyright (c) 2020-2025 Ramon van der Winkel.
+#  Copyright (c) 2020-2026 Ramon van der Winkel.
 #  All rights reserved.
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
@@ -179,35 +179,35 @@ class TestOverigActiviteit(E2EHelpers, TestCase):
         self.assert_template_used(resp, ('overig/activiteit.dtl', 'design/site_layout.dtl'))
 
         # zoek op naam, 1 hit
-        with self.assert_max_queries(20):
+        with self.assert_max_queries(22):
             resp = self.client.get(self.url_activiteit, {'zoekterm': 'norm'})
         self.assertEqual(resp.status_code, 200)  # 200 = OK
         self.assert_html_ok(resp)
         self.assert_template_used(resp, ('overig/activiteit.dtl', 'design/site_layout.dtl'))
 
         # zoek op naam, 1 hit
-        with self.assert_max_queries(20):
+        with self.assert_max_queries(22):
             resp = self.client.get(self.url_activiteit, {'zoekterm': 'norm'})
         self.assertEqual(resp.status_code, 200)  # 200 = OK
         self.assert_html_ok(resp)
         self.assert_template_used(resp, ('overig/activiteit.dtl', 'design/site_layout.dtl'))
 
         # zoek op naam --> 2 hits
-        with self.assert_max_queries(20):
+        with self.assert_max_queries(23):
             resp = self.client.get(self.url_activiteit, {'zoekterm': 'sporter'})
         self.assertEqual(resp.status_code, 200)  # 200 = OK
         self.assert_html_ok(resp)
         self.assert_template_used(resp, ('overig/activiteit.dtl', 'design/site_layout.dtl'))
 
         # status: actief vanaf
-        with self.assert_max_queries(20):
+        with self.assert_max_queries(22):
             resp = self.client.get(self.url_activiteit, {'zoekterm': '100003'})
         self.assertEqual(resp.status_code, 200)  # 200 = OK
         self.assert_html_ok(resp)
         self.assert_template_used(resp, ('overig/activiteit.dtl', 'design/site_layout.dtl'))
 
         # status: verlopen
-        with self.assert_max_queries(20):
+        with self.assert_max_queries(22):
             resp = self.client.get(self.url_activiteit, {'zoekterm': '100004'})
         self.assertEqual(resp.status_code, 200)  # 200 = OK
         self.assert_html_ok(resp)
@@ -216,7 +216,7 @@ class TestOverigActiviteit(E2EHelpers, TestCase):
         self.assertNotIn(self.url_bondspas % '100004', urls)
 
         # gast-account (geen bondspas)
-        with self.assert_max_queries(20):
+        with self.assert_max_queries(22):
             resp = self.client.get(self.url_activiteit, {'zoekterm': '100005'})
         self.assertEqual(resp.status_code, 200)  # 200 = OK
         self.assert_html_ok(resp)
@@ -237,7 +237,7 @@ class TestOverigActiviteit(E2EHelpers, TestCase):
         account.save(update_fields=['otp_is_actief', 'last_login'])
 
         # zoek op bondsnummer  --> geen functies, dus geen 2FA nodig
-        with self.assert_max_queries(20):
+        with self.assert_max_queries(22):
             resp = self.client.get(self.url_activiteit, {'zoekterm': '100001'})
         self.assertEqual(resp.status_code, 200)  # 200 = OK
         self.assert_html_ok(resp)
@@ -248,7 +248,7 @@ class TestOverigActiviteit(E2EHelpers, TestCase):
         functie.accounts.add(self.account_100001)
 
         # zoek op bondsnummer --> wel functie, dus wel 2FA nodig
-        with self.assert_max_queries(23):
+        with self.assert_max_queries(26):
             resp = self.client.get(self.url_activiteit, {'zoekterm': '100001'})
         self.assertEqual(resp.status_code, 200)  # 200 = OK
         self.assert_html_ok(resp)
@@ -259,7 +259,7 @@ class TestOverigActiviteit(E2EHelpers, TestCase):
         vhpg.save()
 
         # zoek op naam, 2 hits --> VHPG verlopen
-        with self.assert_max_queries(25):
+        with self.assert_max_queries(27):
             resp = self.client.get(self.url_activiteit, {'zoekterm': 'sporter'})
         self.assertEqual(resp.status_code, 200)  # 200 = OK
         self.assert_html_ok(resp)
@@ -269,7 +269,7 @@ class TestOverigActiviteit(E2EHelpers, TestCase):
         vhpg.delete()
 
         # zoek op bondsnummer --> geen VHPG record
-        with self.assert_max_queries(23):
+        with self.assert_max_queries(26):
             resp = self.client.get(self.url_activiteit, {'zoekterm': '100001'})
         self.assertEqual(resp.status_code, 200)  # 200 = OK
         self.assert_html_ok(resp)
@@ -295,7 +295,7 @@ class TestOverigActiviteit(E2EHelpers, TestCase):
         self.account_100001.otp_is_actief = False
         self.account_100001.save()
 
-        with self.assert_max_queries(20):
+        with self.assert_max_queries(22):
             resp = self.client.get(self.url_activiteit)
         self.assertEqual(resp.status_code, 200)  # 200 = OK
         self.assert_html_ok(resp)
@@ -357,7 +357,7 @@ class TestOverigActiviteit(E2EHelpers, TestCase):
         self.account_100001.otp_is_actief = False
         self.account_100001.save()
 
-        with self.assert_max_queries(20):
+        with self.assert_max_queries(22):
             resp = self.client.get(self.url_activiteit)
         self.assertEqual(resp.status_code, 200)  # 200 = OK
         self.assert_html_ok(resp)

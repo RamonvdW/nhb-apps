@@ -14,6 +14,7 @@ from django.utils.formats import date_format
 from django.db.models import F, Count
 from Account.models import Account, AccountSessions, get_account
 from Account.operations import otp_loskoppelen, otp_stuur_email_losgekoppeld
+from DataApi.models import DataApiVereniging, DataApiLidmaatschap
 from Functie.definities import Rol
 from Functie.models import Functie, VerklaringHanterenPersoonsgegevens
 from Functie.rol import rol_get_huidige
@@ -38,6 +39,7 @@ class ActiviteitView(UserPassesTestMixin, TemplateView):
         super().__init__(**kwargs)
         self.rol_nu = Rol.ROL_NONE
         self.sort_level = {'MO': 20000, 'CS': 20001, 'BKO': 10000, 'RKO': 500, 'RCL': 40, 'SEC': 3, 'HWL': 2, 'WL': 1}
+        self.actieve_accounts = list()
 
     def test_func(self):
         """ called by the UserPassesTestMixin to verify the user has permissions to use this view """
@@ -68,10 +70,7 @@ class ActiviteitView(UserPassesTestMixin, TemplateView):
         count = Account.objects.filter(last_login__gte=een_jaar_geleden).count()
         return count
 
-    def get_context_data(self, **kwargs):
-        """ called by the template system to get the context data for the template """
-        context = super().get_context_data(**kwargs)
-
+    def _vul_nieuwe_accounts(self, context):
         context['nieuwe_accounts'] = (Account
                                       .objects
                                       .order_by('-date_joined')[:50])
@@ -81,6 +80,7 @@ class ActiviteitView(UserPassesTestMixin, TemplateView):
         maand = nieuwste.date_joined.month
 
         deze_maand = make_aware(datetime.datetime(year=jaar, month=maand, day=1))
+        context['deze_maand'] = deze_maand
 
         context['deze_maand_count'] = (Account
                                        .objects
@@ -93,29 +93,16 @@ class ActiviteitView(UserPassesTestMixin, TemplateView):
                                             .filter(date_joined__gte=deze_maand,
                                                     is_gast=True)
                                             .count())
-        context['deze_maand'] = deze_maand
 
         context['totaal'] = Account.objects.count()
         context['totaal_gast'] = Account.objects.filter(is_gast=True).count()
 
-        actieve_accounts = self._actieve_accounts_maand()
-        context['aantal_actieve_gebruikers_maand'] = len(actieve_accounts)
+        self.actieve_accounts = self._actieve_accounts_maand()
+        context['aantal_actieve_gebruikers_maand'] = len(self.actieve_accounts)
 
         context['aantal_actieve_gebruikers_jaar'] = self._aantal_actieve_accounts_jaar()
 
-        context['recente_activiteit'] = (Account
-                                         .objects
-                                         .filter(last_login__isnull=False)
-                                         .order_by('-last_login')[:50])
-
-        context['inlog_pogingen'] = (Account
-                                     .objects
-                                     .filter(laatste_inlog_poging__isnull=False)
-                                     .filter(last_login__lt=F('laatste_inlog_poging'))
-                                     .order_by('-laatste_inlog_poging')[:50])
-
-        # hulp nodig
-        now = timezone.now()
+    def _vul_hulp_nodig(self, context):
         account_pks = list()
         for functie in (Functie
                         .objects
@@ -162,6 +149,23 @@ class ActiviteitView(UserPassesTestMixin, TemplateView):
         hulp.sort(reverse=True)
         context['hulp'] = [tup[2] for tup in hulp]
 
+    @staticmethod
+    def _vul_recente_activiteit(context):
+        context['recente_activiteit'] = (Account
+                                         .objects
+                                         .filter(last_login__isnull=False)
+                                         .order_by('-last_login')[:50])
+
+
+    @staticmethod
+    def _vul_inlog_pogingen(context):
+        context['inlog_pogingen'] = (Account
+                                     .objects
+                                     .filter(laatste_inlog_poging__isnull=False)
+                                     .filter(last_login__lt=F('laatste_inlog_poging'))
+                                     .order_by('-laatste_inlog_poging')[:50])
+
+    def _vul_zoekformulier_en_resultaten(self, context):
         # zoekformulier
         context['zoek_url'] = reverse('Overig:activiteit')
         context['zoekform'] = form = ZoekAccountForm(self.request.GET)
@@ -196,10 +200,11 @@ class ActiviteitView(UserPassesTestMixin, TemplateView):
                             .filter(unaccented_naam__icontains=zoekterm)
                             .order_by('unaccented_naam'))[:50]
 
-        to_tz = get_default_timezone()
+        now = timezone.now()
         current_year_str = ' %s' % now.year
 
         now_date = now.date()
+        to_tz = get_default_timezone()
 
         context['zoek_leden'] = list(sporters)
         for sporter in sporters:
@@ -286,6 +291,7 @@ class ActiviteitView(UserPassesTestMixin, TemplateView):
 
         context['url_reset_tweede_factor'] = reverse('Overig:otp-loskoppelen')
 
+    def _vul_leeftijden_bakjes(self, context):
         age_group_counts = dict()       # [groep] = aantal
         for leeftijd in (1, 10, 20, 30, 40, 50, 60, 70, 80):
             group = int(leeftijd / 10)
@@ -296,7 +302,7 @@ class ActiviteitView(UserPassesTestMixin, TemplateView):
         total = 0
         for geboorte_datum in (Sporter
                                .objects
-                               .filter(account__username__in=actieve_accounts)
+                               .filter(account__username__in=self.actieve_accounts)
                                .values_list('geboorte_datum', flat=True)):
             leeftijd = jaar - geboorte_datum.year
             leeftijd = min(leeftijd, 89)        # groep "80 en ouder"
@@ -318,6 +324,24 @@ class ActiviteitView(UserPassesTestMixin, TemplateView):
             # aantal apart doorgeven omdat deze af kan wijken van context['aantal_actieve_gebruikers']
             # dit komt voor bij gast-accounts die nog niet afgerond zijn
             context['age_groups_total'] = total
+
+    @staticmethod
+    def _vul_stats_data_api(context: dict):
+        context['data_api_lms_actief'] = DataApiLidmaatschap.objects.filter(afmeld_datum='').count()
+        context['data_api_lms_afgemeld'] = DataApiLidmaatschap.objects.exclude(afmeld_datum='').count()
+        context['data_api_ver_actief'] = DataApiVereniging.objects.filter(afmeld_datum='').count()
+
+    def get_context_data(self, **kwargs):
+        """ called by the template system to get the context data for the template """
+        context = super().get_context_data(**kwargs)
+
+        self._vul_nieuwe_accounts(context)
+        self._vul_recente_activiteit(context)
+        self._vul_inlog_pogingen(context)
+        self._vul_hulp_nodig(context)
+        self._vul_zoekformulier_en_resultaten(context)
+        self._vul_leeftijden_bakjes(context)
+        self._vul_stats_data_api(context)
 
         context['kruimels'] = (
             (None, 'Account activiteit'),
