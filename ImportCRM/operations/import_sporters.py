@@ -69,7 +69,7 @@ class ImportCrmSporters(ImportCrmBase):
         self.count_blocked = 0
         self.count_actief = 0
         self.count_afgemeld = 0
-        self.count_lang_ex_lid = 0
+        self.count_langer_afgemeld = 0
         self.count_recordhouders = 0
         self.count_lid_no_email = 0
 
@@ -257,12 +257,14 @@ class ImportCrmSporters(ImportCrmBase):
                 # KAN_NIET_BEPALEN, GEBLOKKEERD_LID, TOEKOMSTIG_LID, AFGEMELD_LID, LANG_AFGEMELD_LID
                 if parser.soort_lid == SoortLid.GEBLOKKEERD_LID:
                     self.count_blocked += 1
-                elif parser.soort_lid == SoortLid.LANG_AFGEMELD_LID:
-                    self.count_lang_ex_lid += 1
-                    if sporter.bij_vereniging:
-                        self.out_error('is lang ex-lid maar heeft vereniging %s' % sporter.bij_vereniging)
+
                 elif parser.soort_lid == SoortLid.AFGEMELD_LID:
                     self.count_afgemeld += 1
+
+                elif parser.soort_lid == SoortLid.LANG_AFGEMELD_LID:
+                    self.count_langer_afgemeld += 1
+                    if sporter.bij_vereniging:
+                        self.out_error('is langer afgemeld maar heeft vereniging %s' % sporter.bij_vereniging)
 
                 if is_nieuw:
                     moet_opslaan = False
@@ -332,7 +334,7 @@ class ImportCrmSporters(ImportCrmBase):
             else:
                 # is afgemeld
 
-                # bereken hoe lang als ex-lid
+                # bereken hoe lang al afgemeld
                 dagen_geen_lid = (self.date_now - lid_tot).days
 
                 # meer dan 2 jaar geen lid meer?

@@ -417,6 +417,26 @@ class MemberParser:
             self.count_wijzigingen += 1
             self.moet_opslaan = True
 
+    def _verwerk_lid_sinds(self):
+        datum_str = self.member['member_from']
+        if not datum_str:
+            self.out_warning_lid('is actief maar heeft geen member_from')
+            return
+
+        try:
+            lid_sinds = datetime.datetime.strptime(datum_str, "%Y-%m-%d").date()  # YYYY-MM-DD
+        except (ValueError, TypeError):
+            self.out_error_lid('heeft geen valide member_from: %s' % repr(datum_str))
+            return
+
+        if self.sporter.sinds_datum != lid_sinds:
+            if not self.is_nieuw:
+                self.out_info_lid('sinds_datum %s --> %s' % (self.sporter.sinds_datum.strftime('%Y-%m-%d'),
+                                                             lid_sinds.strftime('%Y-%m-%d')))
+            self.sporter.sinds_datum = lid_sinds
+            self.count_wijzigingen += 1
+            self.moet_opslaan = True
+
     def verwerk_vereniging(self):
         # bepaal de vereniging
         lid_ver_nr = self.member['club_number']
@@ -547,7 +567,7 @@ class MemberParser:
             else:
                 # is afgemeld
 
-                # bereken hoe lang als ex-lid
+                # bereken hoe lang al afgemeld
                 dagen_geen_lid = (self.date_now - lid_tot).days
 
                 # meer dan 2 jaar geen lid meer?
@@ -582,14 +602,6 @@ class MemberParser:
             self.soort_lid =SoortLid.TOEKOMSTIG_LID
             return
 
-        if self.sporter.sinds_datum != lid_sinds:
-            if not self.is_nieuw:
-                self.out_info_lid('sinds_datum %s --> %s' % (self.sporter.sinds_datum.strftime('%Y-%m-%d'),
-                                                             lid_sinds.strftime('%Y-%m-%d')))
-            self.sporter.sinds_datum = lid_sinds
-            self.count_wijzigingen += 1
-            self.moet_opslaan = True
-
         self.soort_lid = SoortLid.ACTIEF_LID
 
     def verwerk(self):
@@ -602,6 +614,7 @@ class MemberParser:
         self._verwerk_adres()
         self._verwerk_wa_id()
         self._verwerk_email()
+        self._verwerk_lid_sinds()
 
 
 # end of file

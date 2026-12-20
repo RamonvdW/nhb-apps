@@ -222,9 +222,10 @@ class ActiviteitView(UserPassesTestMixin, TemplateView):
                 sporter.status_str = 'Actief voor heel %s' % sporter.lid_tot_einde_jaar
             else:
                 if sporter.sinds_datum > now_date:
+                    # in de toekomst pas lid
                     sporter.status_str = 'Actief vanaf %s' % sporter.sinds_datum
                 else:
-                    sporter.status_str = 'Verlopen'
+                    sporter.status_str = 'Afgemeld'
 
             if sporter.account:                     # pragma: no branch
                 account = sporter.account
