@@ -365,7 +365,7 @@ class TestOverigActiviteit(E2EHelpers, TestCase):
 
     def test_loskoppelen(self):
         self.account_normaal.otp_is_actief = True
-        self.account_normaal.otp_code = "ABCDEFGHIJKLMNOP"       # noqa
+        self.account_normaal.otp_code = 2*"ABCDEFGHIJKLMNOP"       # noqa
         self.account_normaal.save()
 
         self.e2e_login_and_pass_otp(self.account_normaal)

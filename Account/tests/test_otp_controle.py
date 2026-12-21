@@ -76,7 +76,7 @@ class TestAccountOtpControle(E2EHelpers, TestCase):
 
     def test_controle(self):
         self.testdata.account_admin.otp_is_actief = True
-        self.testdata.account_admin.otp_code = "ABCDEFGHIJKLMNOP"   # noqa
+        self.testdata.account_admin.otp_code = 2*"ABCDEFGHIJKLMNOP"   # noqa
         self.testdata.account_admin.save()
 
         self.e2e_login(self.testdata.account_admin)
@@ -143,7 +143,7 @@ class TestAccountOtpControle(E2EHelpers, TestCase):
     def test_herhaal(self):
         # OTP controle moet worden herhaald na settings.HERHAAL_INTERVAL_OTP dagen
         self.testdata.account_admin.otp_is_actief = True
-        self.testdata.account_admin.otp_code = "ABCDEFGHIJKLMNOP"   # noqa
+        self.testdata.account_admin.otp_code = 2*"ABCDEFGHIJKLMNOP"   # noqa
         self.testdata.account_admin.save()
 
         self.e2e_login(self.testdata.account_admin)
