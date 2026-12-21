@@ -151,7 +151,7 @@ class ImportHistCrmVerenigingen(ImportCrmBase):
                 self.count_gestopt += 1
 
         if len(updated) > 0:
-            self.out_debug('updated: %s' % repr(updated))
+            # self.out_debug('updated: %s' % repr(updated))
             self.count_wijzigingen += len(updated)
             if not self.dryrun:
                 ver.save(update_fields=updated)
