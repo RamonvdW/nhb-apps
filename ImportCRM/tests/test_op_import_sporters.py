@@ -641,8 +641,8 @@ class TestImportCRMOpImportSporters(E2EHelpers, TestCase):
         l.importeer(data_members)
         # print(stdout.getvalue())
         self.assertTrue("[INFO] Lid 100009   [V, 1972] wordt nu verwijderd" in stdout.getvalue())
-        self.assertTrue("[ERROR] Onverwachte fout bij het verwijderen van het Account:" in stdout.getvalue())
-        self.assertTrue("[ERROR] Onverwachte fout bij het verwijderen van de Sporter:" in stdout.getvalue())
+        self.assertTrue("[ERROR] Onverwachte fout bij het verwijderen van het Account" in stdout.getvalue())
+        self.assertTrue("[ERROR] Onverwachte fout bij het verwijderen van Sporter" in stdout.getvalue())
 
         # verwijder de evenementinschrijving, dan kan het verwijderen wel
         inschrijving.delete()
