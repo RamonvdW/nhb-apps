@@ -61,23 +61,6 @@ class ImportHistCrmLidmaatschappen(ImportCrmBase):
         # for
         return None
 
-    def _vind_lidmaatschap(self, lid_nr: int, aanmeld_datum: str) -> DataApiLidmaatschap | None:
-        lms_lijst = self._cache_lms.get(lid_nr, [])
-        if len(lms_lijst) == 0:
-            # helemaal niets gevonden voor dit lid
-            return None
-
-        # fallback = meest recente
-        laatste_lms = lms_lijst[-1]
-
-        # probeer een exacte match te vinden op de aanmelddatum
-        for lms in lms_lijst:
-            if lms.afmeld_datum == '' and lms.aanmeld_datum == aanmeld_datum:
-                laatste_lms = lms
-        # for
-
-        return laatste_lms
-
     def _maak_lms(self,
                   lid_nr: int, ver_nr: int, geslacht: str,
                   geboorte_datum: str, aanmeld_datum: str,
@@ -201,7 +184,12 @@ class ImportHistCrmLidmaatschappen(ImportCrmBase):
                             lid_nr, prev_ver_nr, aanmeld_datum, afmeld_datum, repr(lms_gekozen)))
         return None
 
-    def _store_wijzigingen(self, lms: DataApiLidmaatschap, geboorte_datum: str, geslacht: str, postcode: str, land_iso: str):
+    def _store_wijzigingen(self,
+                           lms: DataApiLidmaatschap,
+                           geboorte_datum: str, geslacht: str,
+                           postcode: str, land_iso: str,
+                           aanmeld_datum: str):
+
         # wijzigingen doorvoeren
         updated = list()
 
@@ -250,6 +238,11 @@ class ImportHistCrmLidmaatschappen(ImportCrmBase):
                     lms2.save(update_fields=['land_iso'])
             # for
 
+        if lms.aanmeld_datum != aanmeld_datum:
+            self.out_info('Correctie aanmelddatum naar %s (was %s)' % (aanmeld_datum, lms))
+            lms.aanmeld_datum = aanmeld_datum
+            updated.append('aanmeld_datum')
+
         if len(updated) > 0:
             self.count_wijzigingen += len(updated)
             if not self.dryrun:
@@ -259,14 +252,15 @@ class ImportHistCrmLidmaatschappen(ImportCrmBase):
                    lid_nr: int, ver_nr: int,
                    geslacht: str, geboorte_datum: date,
                    land_iso: str, postcode: str,
-                   lid_sinds: date):
+                   datum_from: date):
 
         """ sla het actieve lidmaatschap op
             garantie: ver_nr > 0
         """
 
+        # lms werkt met strings
         geboorte_datum = geboorte_datum.strftime('%Y-%m-%d')
-        aanmeld_datum = lid_sinds.strftime('%Y-%m-%d')          # dit is de historische aanmelddatum
+        aanmeld_datum = datum_from.strftime('%Y-%m-%d')
 
         lms = self._zoek_actief_lms(lid_nr)
         if lms is None:
@@ -275,7 +269,7 @@ class ImportHistCrmLidmaatschappen(ImportCrmBase):
             self.out_info('Nieuw lms: %s' % lms)
             return
 
-        self._store_wijzigingen(lms, geboorte_datum, geslacht, postcode, land_iso)
+        self._store_wijzigingen(lms, geboorte_datum, geslacht, postcode, land_iso, aanmeld_datum)
 
     def _parse_datum(self, lid_nr: int, veld_naam: str, datum_str: str|None) -> date|None:
         if datum_str is None:
@@ -419,8 +413,8 @@ class ImportHistCrmLidmaatschappen(ImportCrmBase):
                                                      lid_geslacht, lid_geboorte_datum, land_iso, lid_postcode,
                                                      used_lms)
                 else:
-                    self.out_error('Lid %s prev ver %s: ontbreekt prev datum %s, %s' % (lid_nr, lid_prev_ver_nr,
-                                                                                        datum_from, datum_until))
+                    self.out_error('Lid %s prev ver %s: prev datums niet compleet: %s, %s' % (lid_nr, lid_prev_ver_nr,
+                                                                                              datum_from, datum_until))
 
             if lid_ver_nr != 0:
                 datum_from, datum_until = from_until_1
