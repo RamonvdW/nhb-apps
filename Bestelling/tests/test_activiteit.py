@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-#  Copyright (c) 2022-2025 Ramon van der Winkel.
+#  Copyright (c) 2022-2026 Ramon van der Winkel.
 #  All rights reserved.
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
@@ -9,7 +9,8 @@ from django.conf import settings
 from django.utils import timezone
 from Bestelling.definities import (BESTELLING_STATUS_BETALING_ACTIEF, BESTELLING_REGEL_CODE_WEBWINKEL,
                                    BESTELLING_REGEL_CODE_WEDSTRIJD, BESTELLING_REGEL_CODE_WEDSTRIJD_KORTING,
-                                   BESTELLING_REGEL_CODE_OPLEIDING, BESTELLING_REGEL_CODE_EVENEMENT)
+                                   BESTELLING_REGEL_CODE_OPLEIDING, BESTELLING_REGEL_CODE_EVENEMENT,
+                                   BESTELLING_REGEL_CODE_SPELD)
 from Bestelling.models import Bestelling, BestellingRegel
 from Betaal.definities import TRANSACTIE_TYPE_MOLLIE_PAYMENT
 from Betaal.models import BetaalInstellingenVereniging, BetaalTransactie
@@ -96,6 +97,7 @@ class TestBestellingActiviteit(E2EHelpers, TestCase):
         bestelling.save()
         self.bestelling = bestelling
 
+        # webwinkel
         regel = BestellingRegel(
                         korte_beschrijving='webwinkel',
                         bedrag_euro=Decimal(1.23),
@@ -103,6 +105,7 @@ class TestBestellingActiviteit(E2EHelpers, TestCase):
         regel.save()
         bestelling.regels.add(regel)
 
+        # evenement
         regel = BestellingRegel(
                         korte_beschrijving='evenement',
                         bedrag_euro=Decimal('1.23'),
@@ -110,6 +113,7 @@ class TestBestellingActiviteit(E2EHelpers, TestCase):
         regel.save()
         bestelling.regels.add(regel)
 
+        # opleiding
         regel = BestellingRegel(
                         korte_beschrijving='opleiding',
                         bedrag_euro=Decimal('50.00'),
@@ -117,10 +121,19 @@ class TestBestellingActiviteit(E2EHelpers, TestCase):
         regel.save()
         bestelling.regels.add(regel)
 
+        # wedstrijd
         regel = BestellingRegel(
                         korte_beschrijving='wedstrijd',
                         bedrag_euro=Decimal('14.34'),
                         code=BESTELLING_REGEL_CODE_WEDSTRIJD)
+        regel.save()
+        bestelling.regels.add(regel)
+
+        # prestatiespeld
+        regel = BestellingRegel(
+                        korte_beschrijving='meesterspeld',
+                        bedrag_euro=Decimal('5.0'),
+                        code=BESTELLING_REGEL_CODE_SPELD)
         regel.save()
         bestelling.regels.add(regel)
 
@@ -225,6 +238,13 @@ class TestBestellingActiviteit(E2EHelpers, TestCase):
         # lege zoekterm, opleidingen filter
         with self.assert_max_queries(20):
             resp = self.client.get(self.url_activiteit + '?zoekterm=&opleidingen=on')
+        self.assertEqual(resp.status_code, 200)     # 200 = OK
+        self.assert_html_ok(resp)
+        self.assert_template_used(resp, ('bestelling/activiteit.dtl', 'design/site_layout.dtl'))
+
+        # lege zoekterm, prestatiespelden filter
+        with self.assert_max_queries(20):
+            resp = self.client.get(self.url_activiteit + '?zoekterm=&spelden=on')
         self.assertEqual(resp.status_code, 200)     # 200 = OK
         self.assert_html_ok(resp)
         self.assert_template_used(resp, ('bestelling/activiteit.dtl', 'design/site_layout.dtl'))
