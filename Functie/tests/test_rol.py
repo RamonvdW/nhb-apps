@@ -76,6 +76,8 @@ class TestFunctieRol(E2EHelpers, TestCase):
         self.assert_consistent_email_html_text(mail)
 
         # dubbel koppelen wordt voorkomen
+        added = koppel_account_aan_functie_sec(self.ver1, self.account_normaal, dryrun=True)
+        self.assertFalse(added)
         added = koppel_account_aan_functie_sec(self.ver1, self.account_normaal)
         self.assertFalse(added)
         self.assertEqual(self.functie_sec.accounts.count(), 1)

@@ -64,50 +64,50 @@ class WijzigStatusRkDeelnemerView(UserPassesTestMixin, TemplateView):
 
             raise PermissionDenied('Geen toegang tot deze competitie')
 
-        if self.rol_nu == Rol.ROL_HWL:
-            if deelnemer.bij_vereniging == self.functie_nu.vereniging:
-                # HWL van vereniging van de sporter
+        # self.rol_nu == Rol.ROL_HWL
+        if deelnemer.bij_vereniging == self.functie_nu.vereniging:
+            # HWL van vereniging van de sporter
 
-                # afmelden tijdens de wedstrijden (fase L) niet toestaan
-                if comp.fase_indiv not in ('J', 'K'):
-                    raise Http404('Mag niet wijzigen')
+            # afmelden tijdens de wedstrijden (fase L) niet toestaan
+            if comp.fase_indiv not in ('J', 'K'):
+                raise Http404('Mag niet wijzigen')
 
-                self.url_next = reverse('CompLaagRayon:lijst-rk-ver',
-                                        kwargs={'deelkamp_pk': deelnemer.kamp.pk})
+            self.url_next = reverse('CompLaagRayon:lijst-rk-ver',
+                                    kwargs={'deelkamp_pk': deelnemer.kamp.pk})
 
-                url_overzicht = reverse('Vereniging:overzicht')
-                anker = '#competitie_%s' % comp.pk
+            url_overzicht = reverse('Vereniging:overzicht')
+            anker = '#competitie_%s' % comp.pk
+            self.kruimels = (
+                (url_overzicht, 'Beheer vereniging'),
+                (url_overzicht + anker, comp.beschrijving.replace(' competitie', '')),
+                (self.url_next, 'Deelnemers RK'),
+                (None, 'Wijzig sporter status')
+            )
+
+            return
+
+        # kijk of dit de HWL is van de vereniging die de RK wedstrijd organiseert
+        for match in (deelnemer
+                      .kamp
+                      .matches
+                      .filter(vereniging=self.functie_nu.vereniging)
+                      .prefetch_related('indiv_klassen')
+                      .all()):
+            if deelnemer.indiv_klasse in match.indiv_klassen.all():
+                # deze klasse is onderdeel van de RK-wedstrijd bij deze vereniging
+
+                self.url_next = reverse('CompLaagRayon:download-formulier', kwargs={'match_pk': match.pk})
+
                 self.kruimels = (
-                    (url_overzicht, 'Beheer vereniging'),
-                    (url_overzicht + anker, comp.beschrijving.replace(' competitie', '')),
-                    (self.url_next, 'Deelnemers RK'),
+                    (reverse('Vereniging:overzicht'), 'Beheer vereniging'),
+                    (reverse('CompScores:wedstrijden'), 'Competitiewedstrijden'),
+                    (self.url_next, 'RK programma'),
                     (None, 'Wijzig sporter status')
                 )
-
                 return
+        # for
 
-            # kijk of dit de HWL is van de vereniging die de RK wedstrijd organiseert
-            for match in (deelnemer
-                          .kamp
-                          .matches
-                          .filter(vereniging=self.functie_nu.vereniging)
-                          .prefetch_related('indiv_klassen')
-                          .all()):
-                if deelnemer.indiv_klasse in match.indiv_klassen.all():
-                    # deze klasse is onderdeel van de RK-wedstrijd bij deze vereniging
-
-                    self.url_next = reverse('CompLaagRayon:download-formulier', kwargs={'match_pk': match.pk})
-
-                    self.kruimels = (
-                        (reverse('Vereniging:overzicht'), 'Beheer vereniging'),
-                        (reverse('CompScores:wedstrijden'), 'Competitiewedstrijden'),
-                        (self.url_next, 'RK programma'),
-                        (None, 'Wijzig sporter status')
-                    )
-                    return
-            # for
-
-            raise PermissionDenied('Geen sporter van jouw vereniging')
+        raise PermissionDenied('Geen sporter van jouw vereniging')
 
     def get_context_data(self, **kwargs):
         """ called by the template system to get the context data for the template """

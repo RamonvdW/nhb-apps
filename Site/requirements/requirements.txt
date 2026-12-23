@@ -69,7 +69,7 @@ oauthlib==4.0.1
     # via requests-oauthlib
 openpyxl==3.1.5
     # via -r requirements.in
-#opentelemetry-api==1.46.1
+#opentelemetry-api==1.46.2
     # via google-api-core
 pillow==13.0.0
     # via -r requirements.in
@@ -78,7 +78,7 @@ proto-plus==1.29.0
     #   google-api-core
     #   google-geo-type
     #   google-maps-routing
-protobuf==7.37.0
+protobuf==7.37.1
     # via
     #   google-api-core
     #   google-geo-type
@@ -86,7 +86,7 @@ protobuf==7.37.0
     #   googleapis-common-protos
     #   grpcio-status
     #   proto-plus
-psycopg==3.3.10
+psycopg==3.3.11
     # via -r requirements.in
 pyasn1==0.6.5
     # via
@@ -98,9 +98,9 @@ pyotp==2.12.5
     # via -r requirements.in
 pyparsing==3.3.4
     # via httplib2
-pypdf==7.4.0
+pypdf==7.4.2
     # via -r requirements.in
-qrcode==8.3
+qrcode==8.3.1
     # via -r requirements.in
 requests==2.34.2
     # via

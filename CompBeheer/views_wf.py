@@ -116,11 +116,11 @@ class AanmakenView(UserPassesTestMixin, TemplateView):
         begin_jaar = self._get_begin_jaar_or_404()
 
         comp18 = Competitie.objects.filter(begin_jaar=begin_jaar, afstand=18).first()
-        if comp18:
+        if comp18:      # pragma: no branch
             maak_mutatie_wedstrijdformulieren_aanmaken(comp18, door_str)
 
         comp25 = Competitie.objects.filter(begin_jaar=begin_jaar, afstand=25).first()
-        if comp25:
+        if comp25:      # pragma: no branch
             maak_mutatie_wedstrijdformulieren_aanmaken(comp25, door_str)
 
         return HttpResponseRedirect(reverse('Competitie:kies'))

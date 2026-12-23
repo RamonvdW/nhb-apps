@@ -125,9 +125,7 @@ class ProductView(TemplateView):
         context['js_fotos'] = [(foto.volgorde, foto.id_thumb, foto.id_img)
                                for foto in fotos]
 
-        if not self.request.user.is_authenticated:
-            context['moet_inloggen'] = True
-        else:
+        if self.request.user.is_authenticated:
             context['url_toevoegen'] = reverse('Webwinkel:product', kwargs={'product_pk': product.pk})
             context['menu_toon_mandje'] = True
 

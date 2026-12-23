@@ -9,6 +9,9 @@ SCRIPT_DIR=$(realpath "$0")             # volg links naar het echte script
 SCRIPT_DIR=$(dirname "$SCRIPT_DIR")     # directory van het script
 cd "$SCRIPT_DIR" || exit 1
 
+# suppress license warnings (that we cannot fix)
+export PYTHONWARNINGS="ignore"
+
 for req in requirements requirements_dev
 do
     OUT="$req.txt"

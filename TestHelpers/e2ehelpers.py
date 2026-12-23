@@ -123,8 +123,8 @@ class E2EHelpers(MyTestAsserts, MyMgmtCommandHelper, TestCase):
     def e2e_wisselnaarrol_sporter(self):
         self._wissel_naar_rol('sporter', '/plein/')
 
-    def e2e_wisselnaarrol_gebruiker(self):
-        self._wissel_naar_rol('geen', '/functie/wissel-van-rol/')
+    # def e2e_wisselnaarrol_gebruiker(self):
+    #     self._wissel_naar_rol('geen', '/functie/wissel-van-rol/')
 
     WISSEL_VAN_ROL_EXPECTED_URL = {
         'SEC': '/vereniging/',
