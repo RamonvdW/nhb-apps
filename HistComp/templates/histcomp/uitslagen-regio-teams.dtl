@@ -104,7 +104,7 @@
                     {% comment %}
                     <!-- forceer gelijkmatige layout in de Scores kolommen -->
                     <tr class="sv-table-hide-row">
-                        <td class="sv-table-zijrand"></td>
+                        <td class="sv-table-zijrand-links"></td>
                         <td colspan="3"><!-- rank, ver, team --></td>
                         <td class="right-align smal"><span class="hide-on-med-and-down">888</span></td>
                         <td class="left-align smal"><span class="hide-on-med-and-down">/ 10</span></td>
@@ -122,7 +122,7 @@
                         <td class="left-align smal"><span class="hide-on-med-and-down">/ 10</span></td>
                         <td class="right-align">8888</td>    <!-- score -->
                         <td class="right-align">88</td>                         <!-- punten -->
-                        <td class="sv-table-zijrand"></td>
+                        <td class="sv-table-zijrand-rechts"></td>
                     </tr>
                     {% endcomment %}
                 {% endif %}
@@ -140,14 +140,14 @@
                         </td>
                     </tr>
                     <tr class="sv-table-header">
-                        <td class="sv-table-zijrand" rowspan="{{ team.aantal_in_groep }}"></td>
+                        <td class="sv-table-zijrand-links" rowspan="{{ team.aantal_in_groep }}"></td>
                         <th><!-- rank --></th>
                         <th>Vereniging</th>
                         <th class="center">Team</th>
                         <th class="center" colspan="14"><span class="hide-on-med-and-down">Scores / Punten</span></th>
                         <th class="right-align">Score</th>
                         <th class="right-align">Punten</th>
-                        <td class="sv-table-zijrand" rowspan="{{ team.aantal_in_groep }}"></td>
+                        <td class="sv-table-zijrand-rechts" rowspan="{{ team.aantal_in_groep }}"></td>
                     </tr>
                 {% endif %}
 

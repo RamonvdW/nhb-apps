@@ -146,7 +146,7 @@
                     </tr>
 
                     <tr class="sv-table-header">
-                        <td rowspan="{{ obj.aantal_regels }}" class="sv-table-zijrand"></td>
+                        <td rowspan="{{ obj.aantal_regels }}" class="sv-table-zijrand-links"></td>
 
                         {% if obj.toon_uitslag %}
 
@@ -166,7 +166,7 @@
                             <th colspan="2">BK scores</th>
 
                         {% endif %}
-                        <td rowspan="{{ obj.aantal_regels }}" class="sv-table-zijrand"></td>
+                        <td rowspan="{{ obj.aantal_regels }}" class="sv-table-zijrand-rechts"></td>
                     </tr>
                 {% endif %}
 

@@ -58,12 +58,12 @@
 
     <table class="sv-kader-tabel">
         <tr class="sv-table-header">
-            <td rowspan="{{ aantal_regels }}" class="sv-table-zijrand"></td>
+            <td rowspan="{{ aantal_regels }}" class="sv-table-zijrand-links"></td>
             <th>Vereniging</th>
             <th>Sporter</th>
             <th>Boog</th>
             <th>Score</th>
-            <td rowspan="{{ aantal_regels }}" class="sv-table-zijrand"></td>
+            <td rowspan="{{ aantal_regels }}" class="sv-table-zijrand-rechts"></td>
         </tr>
 
         {% for score in scores %}

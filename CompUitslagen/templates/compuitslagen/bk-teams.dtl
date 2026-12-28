@@ -118,7 +118,7 @@
                     </tr>
 
                     <tr class="sv-table-header">
-                        <td rowspan="{{ team.aantal_regels }}" class="sv-table-zijrand"></td>
+                        <td rowspan="{{ team.aantal_regels }}" class="sv-table-zijrand-links"></td>
                         <th></th>   <!-- rank -->
                         <th>
                             <span class="hide-on-med-and-up">Ver</span>
@@ -129,7 +129,7 @@
                         <th class="center hide-on-small-only">{% if not team.klasse_heeft_uitslag %}RK resultaat{% endif %}</th>
                         <th class="center">BK score</th>
                         <th class="hide-on-small-only"></th>       <!-- label -->
-                        <td rowspan="{{ team.aantal_regels }}" class="sv-table-zijrand"></td>
+                        <td rowspan="{{ team.aantal_regels }}" class="sv-table-zijrand-rechts"></td>
                     </tr>
                 {% endif %}
 

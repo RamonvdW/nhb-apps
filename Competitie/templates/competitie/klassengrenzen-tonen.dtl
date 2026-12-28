@@ -37,7 +37,7 @@
 
         <table class="sv-kader-tabel">
             <tr class="row-sv-blauw">
-                <td class="sv-table-zijrand" rowspan="{{ aantal_indiv_regels }}"></td>
+                <td class="sv-table-zijrand-links" rowspan="{{ aantal_indiv_regels }}"></td>
                 <th>Materiaalklasse</th>
                 <th class="center">Minimaal aanvangs<wbr>gemiddelde</th>
                 {% if toon_aantal %}
@@ -45,7 +45,7 @@
                 {% endif %}
                 <th class="hide-on-small-only">Blazoen regio</th>
                 <th class="hide-on-small-only">Blazoen RK/BK</th>
-                <td class="sv-table-zijrand" rowspan="{{ aantal_indiv_regels }}"></td>
+                <td class="sv-table-zijrand-rechts" rowspan="{{ aantal_indiv_regels }}"></td>
             </tr>
 
             {% for klasse in indiv_klassen %}
@@ -85,7 +85,7 @@
 
         <table class="sv-kader-tabel">
             <tr class="row-sv-blauw">
-                <td class="sv-table-zijrand" rowspan="{{ aantal_team_regels }}"></td>
+                <td class="sv-table-zijrand-links" rowspan="{{ aantal_team_regels }}"></td>
                 <th>Materiaalklasse</th>
                 <th class="center">Minimale team<wbr>sterkte</th>
                 {% if toon_aantal %}
@@ -93,7 +93,7 @@
                 {% endif %}
                 <th class="hide-on-small-only">Blazoen regio</th>
                 <th class="hide-on-small-only">Blazoen RK/BK</th>
-                <td class="sv-table-zijrand" rowspan="{{ aantal_team_regels }}"></td>
+                <td class="sv-table-zijrand-rechts" rowspan="{{ aantal_team_regels }}"></td>
             </tr>
 
             {% for klasse in team_klassen %}
@@ -138,7 +138,7 @@
 
         <table class="sv-kader-tabel">
             <tr class="row-sv-blauw">
-                <td class="sv-table-zijrand" rowspan="{{ aantal_team_rk_bk_regels }}"></td>
+                <td class="sv-table-zijrand-links" rowspan="{{ aantal_team_rk_bk_regels }}"></td>
                 <th>Materiaalklasse</th>
                 <th class="center">Minimale team<wbr>sterkte</th>
                 {% if toon_aantal %}
@@ -146,7 +146,7 @@
                 {% endif %}
                 <th class="hide-on-small-only"></th>
                 <th class="hide-on-small-only">Blazoen RK/BK</th>
-                <td class="sv-table-zijrand" rowspan="{{ aantal_team_rk_bk_regels }}"></td>
+                <td class="sv-table-zijrand-rechts" rowspan="{{ aantal_team_rk_bk_regels }}"></td>
             </tr>
 
             {% for klasse in team_klassen %}

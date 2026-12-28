@@ -68,7 +68,9 @@ rm "$OUT"/materialize-new*.css
 OUTFILE="$OUT/materialize-new-$NEW_NR.css"
 
 # run the compiler
-sass --no-source-map $MINIFY "$INFILE" "$OUTFILE"
+SD="--silence-deprecation"
+SILENCE="$SD=slash-div $SD=color-functions $SD=global-builtin $SD=import"
+sass --no-source-map $SILENCE $MINIFY "$INFILE" "$OUTFILE"
 if [ $? -ne 0 ]
 then
     echo "[ERROR] Detected compilation error - keeping current file"

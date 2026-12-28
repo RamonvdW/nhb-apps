@@ -48,12 +48,12 @@
     <table class="sv-kader-tabel">
 
         <tr class="sv-table-header">
-            <td rowspan="{{ aantal_regels }}" class="sv-table-zijrand"></td>
+            <td rowspan="{{ aantal_regels }}" class="sv-table-zijrand-links"></td>
             <th>Wanneer</th>
             <th class="hide-on-med-and-down">Bij vereniging</th>
             <th>Beschrijving</th>
             <th class="center">Uitslag</th>
-            <td rowspan="{{ aantal_regels }}" class="sv-table-zijrand"></td>
+            <td rowspan="{{ aantal_regels }}" class="sv-table-zijrand-rechts"></td>
         </tr>
 
         {% for obj in wedstrijden %}
