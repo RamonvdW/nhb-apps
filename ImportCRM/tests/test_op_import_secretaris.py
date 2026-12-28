@@ -10,7 +10,8 @@ from Geo.models import Regio
 from ImportCRM.operations import ImportCrmSecretaris, ImportCrmVerenigingen, ImportCrmFuncties, ImportCrmSporters
 from Sporter.models import Sporter
 from TestHelpers.e2ehelpers import E2EHelpers, OutputBuffer
-from Vereniging.models import Vereniging, Secretaris
+from Secretaris.models import Secretaris
+from Vereniging.models import Vereniging
 
 
 class TestImportCRMOpImportVerenigingen(E2EHelpers, TestCase):

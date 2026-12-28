@@ -8,7 +8,8 @@ from django.conf import settings
 from Account.models import Account
 from Functie.operations import koppel_account_aan_functie_sec
 from ImportCRM.import_base import ImportCrmBase
-from Vereniging.models import Vereniging, Secretaris
+from Secretaris.models import Secretaris
+from Vereniging.models import Vereniging
 # from .import_functies import ImportCrmFuncties        # circular import
 # from .import_sporters import ImportCrmSporters        # circular import
 

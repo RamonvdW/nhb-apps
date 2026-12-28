@@ -5,6 +5,22 @@
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
 from django.db import migrations, models
+from django.conf import settings
+
+
+def maak_sec_ver_extern(apps, _):
+    """ maak de secretaris aan voor de vereniging voor externe leden (gastaccounts) """
+
+    # haal de klassen op die van toepassing zijn tijdens deze migratie
+    ver_klas = apps.get_model('Vereniging', 'Vereniging')
+    sec_klas = apps.get_model('Secretaris', 'Secretaris')
+
+    # maak de vereniging voor externe leden aan
+    ver = ver_klas.objects.get(ver_nr=settings.EXTERN_VER_NR)
+
+    # maak de Secretaris administratie aan voor deze vereniging
+    sec_klas(vereniging=ver).save()
+
 
 
 class Migration(migrations.Migration):
@@ -17,6 +33,7 @@ class Migration(migrations.Migration):
     # volgorde afdwingen
     dependencies = [
         ('Sporter', 'm0037_squashed'),
+        ('Registreer', 'm0005_squashed'),       # maakt vereniging 8000 aan
         ('Vereniging', 'm0006_squashed1'),
     ]
 
@@ -30,10 +47,11 @@ class Migration(migrations.Migration):
                 ('vereniging', models.ForeignKey(on_delete=models.deletion.CASCADE, to='Vereniging.vereniging')),
             ],
             options={
-                'verbose_name': 'Secretaris Vereniging',
-                'verbose_name_plural': 'Secretaris Vereniging',
+                'verbose_name': 'Secretaris',
+                'verbose_name_plural': 'Secretaris',
             },
         ),
+        migrations.RunPython(maak_sec_ver_extern),
     ]
 
 # end of file

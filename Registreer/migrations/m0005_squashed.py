@@ -26,11 +26,12 @@ def init_gast_lid_nr(apps, _):
 def maak_vereniging_extern(apps, _):
     """ maak de vereniging voor gast sporters """
 
+    # LET OP: Secretaris voor deze vereniging wordt aangemaakt in Secretaris/migrations/m0001_initial.py
+
     ver_nr = settings.EXTERN_VER_NR
 
     # haal de klassen op die van toepassing zijn tijdens deze migratie
     ver_klas = apps.get_model('Vereniging', 'Vereniging')
-    sec_klas = apps.get_model('Secretaris', 'Secretaris')
     regio_klas = apps.get_model('Geo', 'Regio')
     functie_klas = apps.get_model('Functie', 'Functie')
 
@@ -47,9 +48,6 @@ def maak_vereniging_extern(apps, _):
                 geen_wedstrijden=False,
                 contact_email=settings.EMAIL_BONDSBUREAU)
     ver.save()
-
-    # maak de Secretaris administratie aan voor deze vereniging
-    sec_klas(vereniging=ver).save()
 
     # maak de beheerders rol aan
     functie_klas(rol='SEC', beschrijving='Secretaris %s' % ver_nr, vereniging=ver).save()
@@ -68,7 +66,6 @@ class Migration(migrations.Migration):
         ('Account', 'm0034_squashed'),
         ('Functie', 'm0030_squashed'),
         ('Geo', 'm0002_squashed'),
-        #('Secretaris', 'm0001_initial'),
         ('Sporter', 'm0037_squashed'),
         ('Vereniging', 'm0006_squashed1'),
     ]
