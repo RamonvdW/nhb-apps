@@ -107,6 +107,7 @@ INSTALLED_APPS = [
     'Registreer',
     'Score',
     'Scheidsrechter',
+    'Secretaris',
     'SiteMap',
     'Spelden',
     'Sporter',

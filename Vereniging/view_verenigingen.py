@@ -14,7 +14,8 @@ from Functie.definities import Rol
 from Functie.rol import rol_get_huidige, rol_get_huidige_functie, rol_get_beschrijving
 from Functie.models import Functie
 from Locatie.definities import BAAN_TYPE_BUITEN, BAAN_TYPE_EXTERN, BAANTYPE2STR
-from Vereniging.models import Vereniging, Secretaris
+from Secretaris.models import Secretaris
+from Vereniging.models import Vereniging
 
 TEMPLATE_LIJST = 'vereniging/lijst.dtl'
 TEMPLATE_LIJST_DETAILS = 'vereniging/lijst-details.dtl'

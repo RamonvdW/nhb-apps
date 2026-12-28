@@ -17,7 +17,8 @@ from Locatie.definities import BAAN_TYPE_BUITEN, BAAN_TYPE_EXTERN, BAANTYPE2STR
 from Locatie.forms import AccommodatieDetailsForm
 from Locatie.models import WedstrijdLocatie
 from Logboek.operations import schrijf_in_logboek
-from Vereniging.models import Vereniging, Secretaris
+from Secretaris.models import Secretaris
+from Vereniging.models import Vereniging
 
 
 TEMPLATE_ACCOMMODATIE_DETAILS = 'locatie/accommodatie-details.dtl'

@@ -24,7 +24,7 @@ class Migration(migrations.Migration):
         ('CompLaagRayon', 'm0005_squashed'),
         ('Functie', 'm0030_squashed'),
         ('Sporter', 'm0037_squashed'),
-        ('Vereniging', 'm0007_squashed'),
+        ('Vereniging', 'm0011_squashed'),
     ]
 
     # migratie functies

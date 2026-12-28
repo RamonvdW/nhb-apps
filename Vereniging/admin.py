@@ -6,44 +6,7 @@
 
 from django.contrib import admin
 from Geo.models import Cluster
-from Sporter.models import Sporter
-from Vereniging.models import Vereniging, Secretaris, ExterneScores
-
-
-class SecretarisAdmin(admin.ModelAdmin):
-    """ Admin configuratie voor Secretaris """
-
-    search_fields = ('vereniging__ver_nr',
-                     'vereniging__naam',)
-
-    list_filter = ('vereniging',)
-
-    list_select_related = ('vereniging',)
-
-    filter_horizontal = ('sporters',)
-
-    def __init__(self, model, admin_site):
-        super().__init__(model, admin_site)
-        self.obj = None
-
-    def get_form(self, request, obj=None, **kwargs):                    # pragma: no cover
-        """ initialisatie van het admin formulier
-            hier "vangen" we het database object waar we mee bezig gaan
-        """
-        if obj:
-            self.obj = obj
-        return super().get_form(request, obj, **kwargs)
-
-    def formfield_for_foreignkey(self, db_field, request, **kwargs):    # pragma: no cover
-        """ bepaal de relevante keuzemogelijkheden voor specifieke velden
-        """
-        if db_field.name == 'sporters' and self.obj:
-            kwargs['queryset'] = (Sporter
-                                  .objects
-                                  .filter(bij_vereniging=self.obj.vereniging)
-                                  .order_by('unaccented_naam'))
-
-        return super().formfield_for_foreignkey(db_field, request, **kwargs)
+from Vereniging.models import Vereniging, ExterneScores
 
 
 class VerenigingAdmin(admin.ModelAdmin):
@@ -66,6 +29,7 @@ class VerenigingAdmin(admin.ModelAdmin):
     def get_object(self, request, object_id, from_field=None):          # pragma: no cover
         obj = super().get_object(request, object_id, from_field)
         if obj:
+            assert isinstance(obj, Vereniging)
             self._ver_regio = obj.regio
         return obj
 
@@ -81,7 +45,6 @@ class VerenigingAdmin(admin.ModelAdmin):
 
 
 admin.site.register(Vereniging, VerenigingAdmin)
-admin.site.register(Secretaris, SecretarisAdmin)
 admin.site.register(ExterneScores)
 
 # end of file

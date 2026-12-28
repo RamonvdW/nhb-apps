@@ -38,8 +38,8 @@ class Migration(migrations.Migration):
         ('Geo', 'm0002_squashed'),
         ('Score', 'm0021_squashed'),
         ('Sporter', 'm0037_squashed'),
-        ('Vereniging', 'm0007_squashed'),
-        ('Wedstrijden', 'm0063_squashed'),
+        ('Vereniging', 'm0011_squashed'),
+        ('Wedstrijden', 'm0068_squashed'),
     ]
 
     # migratie functies

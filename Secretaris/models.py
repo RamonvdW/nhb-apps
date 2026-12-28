@@ -17,9 +17,6 @@ class Secretaris(models.Model):
         Let op: Secretaris bestaat ook als de beheerder nog geen account aangemaakt heeft
                 Functie is voor de uitvoer: is gekoppeld aan bestaande accounts
                 Functie wordt bij inlog aangepast aan de hand van Secretaris
-
-        deze aparte tabel voorkomt een circulaire afhankelijkheid tussen Sporter (lid bij vereniging)
-        en de secretaris van een vereniging (is een sporter)
     """
 
     # van welke vereniging

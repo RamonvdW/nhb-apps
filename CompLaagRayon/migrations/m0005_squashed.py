@@ -27,7 +27,7 @@ class Migration(migrations.Migration):
         ('Functie', 'm0030_squashed'),
         ('Geo', 'm0002_squashed'),
         ('Sporter', 'm0037_squashed'),
-        ('Vereniging', 'm0007_squashed'),
+        ('Vereniging', 'm0011_squashed'),
     ]
 
     operations = [

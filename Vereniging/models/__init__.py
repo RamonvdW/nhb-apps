@@ -5,12 +5,10 @@
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
 from .vereniging import Vereniging
-from .secretaris import Secretaris
 from .externe_scores import ExterneScores
 
 __all__ = [
     'Vereniging',
-    'Secretaris',
     'ExterneScores',
 ]
 
