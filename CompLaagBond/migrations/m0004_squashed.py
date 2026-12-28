@@ -22,8 +22,8 @@ class Migration(migrations.Migration):
     dependencies = [
         ('BasisTypen', 'm0064_squashed'),
         ('CompLaagRayon', 'm0005_squashed'),
-        ('Functie', 'm0028_squashed'),
-        ('Sporter', 'm0033_squashed'),
+        ('Functie', 'm0030_squashed'),
+        ('Sporter', 'm0037_squashed'),
         ('Vereniging', 'm0007_squashed'),
     ]
 

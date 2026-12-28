@@ -20,7 +20,7 @@ class Migration(migrations.Migration):
     # volgorde afdwingen
     dependencies = [
         ('Account', 'm0034_squashed'),
-        ('Functie', 'm0028_squashed'),
+        ('Functie', 'm0030_squashed'),
         ('Registreer', 'm0005_squashed'),
     ]
 

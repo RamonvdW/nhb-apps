@@ -12,8 +12,10 @@ class Migration(migrations.Migration):
 
     """ Migratie class voor dit deel van de applicatie """
 
-    replaces = [('Sporter', 'm0031_squashed'),
-                ('Sporter', 'm0032_email_blank')]
+    replaces = [('Sporter', 'm0033_squashed'),
+                ('Sporter', 'm0034_sr0'),
+                ('Sporter', 'm0035_delete_speelsterkte'),
+                ('Sporter', 'm0036_constraint')]
 
     # dit is de eerste
     initial = True
@@ -57,7 +59,8 @@ class Migration(migrations.Migration):
                                                      to='Vereniging.vereniging')),
                 ('scheids', models.CharField(blank=True, choices=[('N', 'Niet'), ('B', 'Bondsscheidsrechter'),
                                                                   ('V', 'Verenigingsscheidsrechter'),
-                                                                  ('I', 'Internationaal Scheidsrechter')],
+                                                                  ('I', 'Internationaal Scheidsrechter'),
+                                                                  ('O', 'Scheidsrechter in opleiding')],
                                              default='N', max_length=2)),
                 ('adres_lat', models.CharField(blank=True, default='', max_length=10)),
                 ('adres_lon', models.CharField(blank=True, default='', max_length=10)),
@@ -81,22 +84,6 @@ class Migration(migrations.Migration):
                 'unique_together': {('sporter', 'boogtype')},
                 'ordering': ['sporter__lid_nr', 'boogtype__volgorde'],
                 'indexes': [models.Index(fields=['voor_wedstrijd'], name='Sporter_spo_voor_we_c6b357_idx')],
-            },
-        ),
-        migrations.CreateModel(
-            name='Speelsterkte',
-            fields=[
-                ('id', models.AutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('datum', models.DateField()),
-                ('beschrijving', models.CharField(max_length=50)),
-                ('discipline', models.CharField(max_length=50)),
-                ('category', models.CharField(max_length=50)),
-                ('volgorde', models.PositiveSmallIntegerField()),
-                ('sporter', models.ForeignKey(on_delete=models.deletion.CASCADE, to='Sporter.sporter')),
-                ('pas_code', models.CharField(blank=True, default='', max_length=10)),
-            ],
-            options={
-                'verbose_name': 'Speelsterkte',
             },
         ),
         migrations.CreateModel(
@@ -126,6 +113,8 @@ class Migration(migrations.Migration):
             options={
                 'verbose_name': 'Sporter voorkeuren',
                 'verbose_name_plural': 'Sporter voorkeuren',
+                'constraints': [models.UniqueConstraint(fields=('id', 'sporter'),
+                                                        name='Geen dubbele voorkeuren')],
             },
         ),
     ]

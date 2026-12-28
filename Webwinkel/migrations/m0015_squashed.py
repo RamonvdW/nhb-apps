@@ -24,10 +24,8 @@ class Migration(migrations.Migration):
 
     """ Migratie class voor dit deel van de applicatie """
 
-    replaces = [('Webwinkel', 'm0009_squashed'),
-                ('Webwinkel', 'm0010_bestelling'),
-                ('Webwinkel', 'm0011_remove_bedragen'),
-                ('Webwinkel', 'm0012_verzendopties')]
+    replaces = [('Webwinkel', 'm0013_squashed'),
+                ('Webwinkel', 'm0014_rename')]
 
     # dit is de eerste
     initial = True
@@ -35,7 +33,7 @@ class Migration(migrations.Migration):
     # volgorde afdwingen
     dependencies = [
         ('Account', 'm0034_squashed'),
-        ('Functie', 'm0028_squashed'),
+        ('Functie', 'm0030_squashed'),
         ('Vereniging', 'm0007_squashed'),
     ]
 
@@ -96,12 +94,13 @@ class Migration(migrations.Migration):
                 ('id', models.AutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('wanneer', models.DateTimeField()),
                 ('status', models.CharField(choices=[('M', 'Reservering'), ('B', 'Besteld'), ('BO', 'Betaald'),
-                                                     ('A', 'Geannuleerd')], default='M', max_length=2)),
+                                                     ('A', 'Geannuleerd')],
+                                            default='M', max_length=2)),
                 ('aantal', models.PositiveSmallIntegerField(default=1)),
                 ('log', models.TextField(blank=True)),
                 ('product', models.ForeignKey(on_delete=models.deletion.PROTECT, to='Webwinkel.webwinkelproduct')),
-                ('bestelling', models.ForeignKey(null=True, on_delete=models.deletion.PROTECT,
-                                                 to='Bestelling.bestellingregel')),
+                ('bestelling_regel', models.ForeignKey(null=True, on_delete=models.deletion.PROTECT,
+                                                       to='Bestelling.bestellingregel')),
             ],
         ),
         migrations.CreateModel(
@@ -125,7 +124,7 @@ class Migration(migrations.Migration):
                 'verbose_name': 'Verzend optie',
             },
         ),
-        migrations.RunPython(maak_functie_mww, reverse_code=migrations.RunPython.noop),
+        migrations.RunPython(maak_functie_mww),
     ]
 
 # end of file

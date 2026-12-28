@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-#  Copyright (c) 2020-2024 Ramon van der Winkel.
+#  Copyright (c) 2020-2026 Ramon van der Winkel.
 #  All rights reserved.
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
@@ -11,8 +11,9 @@ class Migration(migrations.Migration):
 
     """ Migratie class voor dit deel van de applicatie """
 
-    replaces = [('HistComp', 'm0015_squashed'),
-                ('HistComp', 'm0016_counts')]
+    replaces = [('HistComp', 'm0017_squashed'),
+                ('HistComp', 'm0018_nieuwe_teams_format'),
+                ('HistComp', 'm0019_teams_score_shootoff')]
 
     # dit is de eerste
     initial = True
@@ -37,6 +38,7 @@ class Migration(migrations.Migration):
                 ('heeft_uitslag_bk_teams', models.BooleanField(default=False)),
                 ('indiv_bogen', models.CharField(max_length=20)),
                 ('team_typen', models.CharField(max_length=20)),
+                ('head_to_head_teams_format', models.BooleanField(default=False)),
             ],
             options={
                 'verbose_name': 'Hist seizoen',
@@ -197,6 +199,8 @@ class Migration(migrations.Migration):
                 ('titel_code', models.CharField(choices=[(' ', 'None'), ('R', 'RK'), ('B', 'BK'), ('N', 'NK')],
                                                 default=' ', max_length=1)),
                 ('team_score_counts', models.CharField(blank=True, default='', max_length=20)),
+                ('team_score_is_blanco', models.BooleanField(default=False)),
+                ('team_score_shootoff_str', models.CharField(blank=True, default='', max_length=20)),
             ],
             options={
                 'verbose_name': 'Hist RK/BK teams',

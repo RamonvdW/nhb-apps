@@ -19,12 +19,11 @@ class Migration(migrations.Migration):
 
     """ Migratie class voor dit deel van de applicatie """
 
-    replaces = [('Wedstrijden', 'm0057_squashed'),
-                ('Wedstrijden', 'm0058_allow_blank'),
-                ('Wedstrijden', 'm0059_langere_titel'),
-                ('Wedstrijden', 'm0060_bestelling'),
-                ('Wedstrijden', 'm0061_afmelden_sessie'),
-                ('Wedstrijden', 'm0062_urls')]
+    replaces = [('Wedstrijden', 'm0063_squashed'),
+                ('Wedstrijden', 'm0064_afgemeld'),
+                ('Wedstrijden', 'm0065_rename'),
+                ('Wedstrijden', 'm0066_sessie_beschrijving_blank_true'),
+                ('Wedstrijden', 'm0067_kwalificatiescore_uitslag')]
 
     # dit is de eerste
     initial = True
@@ -33,10 +32,11 @@ class Migration(migrations.Migration):
     dependencies = [
         ('Account', 'm0034_squashed'),
         ('BasisTypen', 'm0064_squashed'),
-        ('Functie', 'm0028_squashed'),
+        ('Bestelling', 'm0013_squashed'),
+        ('Functie', 'm0030_squashed'),
         ('Locatie', 'm0009_squashed'),
         ('Score', 'm0021_squashed'),
-        ('Sporter', 'm0033_squashed'),
+        ('Sporter', 'm0037_squashed'),
         ('Vereniging', 'm0007_squashed'),
     ]
 
@@ -52,7 +52,7 @@ class Migration(migrations.Migration):
                 ('max_sporters', models.PositiveSmallIntegerField(default=1)),
                 ('aantal_inschrijvingen', models.PositiveSmallIntegerField(default=0)),
                 ('wedstrijdklassen', models.ManyToManyField(blank=True, to='BasisTypen.kalenderwedstrijdklasse')),
-                ('beschrijving', models.CharField(default='', max_length=50)),
+                ('beschrijving', models.CharField(blank=True, default='', max_length=50)),
             ],
             options={
                 'verbose_name': 'Wedstrijd sessie',
@@ -73,12 +73,13 @@ class Migration(migrations.Migration):
                                                          ('G', 'Regio'), ('V', 'Vereniging')],
                                                 default='W', max_length=1)),
                 ('organisatie', models.CharField(choices=[('W', 'World Archery'), ('N', 'KHSN'), ('F', 'IFAA'),
-                                                          ('S', 'WA strikt')], default='W', max_length=1)),
+                                                          ('S', 'WA strikt')],
+                                                 default='W', max_length=1)),
                 ('discipline', models.CharField(choices=[('OD', 'Outdoor'), ('IN', 'Indoor'), ('25', '25m 1pijl'),
                                                          ('CL', 'Clout'), ('VE', 'Veld'), ('RA', 'Run Archery'),
-                                                         ('3D', '3D')], default='OD', max_length=2)),
-                ('wa_status', models.CharField(choices=[('A', 'A-status'), ('B', 'B-status')],
-                                               default='B', max_length=1)),
+                                                         ('3D', '3D')],
+                                                default='OD', max_length=2)),
+                ('wa_status', models.CharField(choices=[('A', 'A-status'), ('B', 'B-status')], default='B', max_length=1)),
                 ('contact_naam', models.CharField(blank=True, default='', max_length=50)),
                 ('contact_email', models.CharField(blank=True, default='', max_length=150)),
                 ('contact_website', models.CharField(blank=True, default='', max_length=100)),
@@ -131,8 +132,7 @@ class Migration(migrations.Migration):
                 ('soort', models.CharField(choices=[('s', 'Sporter'), ('v', 'Vereniging'), ('c', 'Combi')],
                                            default='v', max_length=1)),
                 ('uitgegeven_door', models.ForeignKey(blank=True, null=True, on_delete=models.deletion.PROTECT,
-                                                      related_name='wedstrijd_korting_uitgever',
-                                                      to='Vereniging.vereniging')),
+                                                      related_name='wedstrijd_korting_uitgever', to='Vereniging.vereniging')),
                 ('voor_sporter', models.ForeignKey(blank=True, null=True, on_delete=models.deletion.SET_NULL,
                                                    to='Sporter.sporter')),
                 ('voor_wedstrijden', models.ManyToManyField(to='Wedstrijden.wedstrijd')),
@@ -147,8 +147,7 @@ class Migration(migrations.Migration):
             fields=[
                 ('id', models.AutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('wanneer', models.DateTimeField()),
-                ('status', models.CharField(choices=[('R', 'Reservering'), ('B', 'Besteld'), ('D', 'Definitief'),
-                                                     ('A', 'Afgemeld'), ('V', 'Verwijderd')],
+                ('status', models.CharField(choices=[('R', 'Reservering'), ('B', 'Besteld'), ('D', 'Definitief')],
                                             default='R', max_length=2)),
                 ('ontvangen_euro', models.DecimalField(decimal_places=2, default=Decimal('0'), max_digits=5)),
                 ('retour_euro', models.DecimalField(decimal_places=2, default=Decimal('0'), max_digits=5)),
@@ -162,14 +161,40 @@ class Migration(migrations.Migration):
                 ('log', models.TextField(blank=True)),
                 ('wedstrijdklasse', models.ForeignKey(on_delete=models.deletion.PROTECT,
                                                       to='BasisTypen.kalenderwedstrijdklasse')),
-                ('bestelling', models.ForeignKey(null=True, on_delete=models.deletion.PROTECT,
-                                                 to='Bestelling.bestellingregel')),
+                ('bestelling_regel', models.ForeignKey(null=True, on_delete=models.deletion.PROTECT,
+                                                       to='Bestelling.bestellingregel')),
             ],
             options={
                 'verbose_name': 'Wedstrijd inschrijving',
                 'verbose_name_plural': 'Wedstrijd inschrijvingen',
                 'constraints': [models.UniqueConstraint(fields=('sessie', 'sporterboog'),
                                                         name='Geen dubbele wedstrijd inschrijving')],
+            },
+        ),
+        migrations.CreateModel(
+            name='WedstrijdAfgemeld',
+            fields=[
+                ('id', models.AutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('wanneer_inschrijving', models.DateTimeField()),
+                ('reserveringsnummer', models.BigIntegerField()),
+                ('wanneer_afgemeld', models.DateTimeField()),
+                ('sessie', models.CharField(default='', max_length=100)),
+                ('bedrag_ontvangen', models.DecimalField(decimal_places=2, default=Decimal('0'), max_digits=5)),
+                ('bedrag_retour', models.DecimalField(decimal_places=2, default=Decimal('0'), max_digits=5)),
+                ('log', models.TextField(blank=True)),
+                ('bestelling_regel', models.ForeignKey(null=True, on_delete=models.deletion.PROTECT,
+                                                       to='Bestelling.bestellingregel')),
+                ('koper', models.ForeignKey(on_delete=models.deletion.PROTECT, to='Account.account')),
+                ('korting', models.ForeignKey(blank=True, null=True, on_delete=models.deletion.SET_NULL,
+                                              to='Wedstrijden.wedstrijdkorting')),
+                ('sporterboog', models.ForeignKey(on_delete=models.deletion.PROTECT, to='Sporter.sporterboog')),
+                ('wedstrijd', models.ForeignKey(on_delete=models.deletion.PROTECT, to='Wedstrijden.wedstrijd')),
+                ('wedstrijdklasse', models.ForeignKey(on_delete=models.deletion.PROTECT,
+                                                      to='BasisTypen.kalenderwedstrijdklasse')),
+            ],
+            options={
+                'verbose_name': 'Wedstrijd afmelding',
+                'verbose_name_plural': 'Wedstrijd afmeldingen',
             },
         ),
         migrations.CreateModel(
@@ -185,6 +210,7 @@ class Migration(migrations.Migration):
                 ('check_status', models.CharField(choices=[('A', 'Afgekeurd'), ('N', 'Nog doen'), ('G', 'Goed')],
                                                   default='N', max_length=1)),
                 ('log', models.TextField(default='')),
+                ('uitslag', models.CharField(blank=True, default='', max_length=250)),
             ],
         ),
         migrations.RunPython(maak_functie_mwz),

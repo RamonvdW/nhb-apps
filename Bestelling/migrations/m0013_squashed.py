@@ -44,7 +44,7 @@ class Migration(migrations.Migration):
         ('Account', 'm0034_squashed'),
         ('BasisTypen', 'm0064_squashed'),
         ('Betaal', 'm0026_squashed'),
-        ('Sporter', 'm0033_squashed'),
+        ('Sporter', 'm0037_squashed'),
     ]
 
     # migratie functies

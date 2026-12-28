@@ -541,7 +541,7 @@ class Migration(migrations.Migration):
         ('Account', 'm0034_squashed'),
         ('BasisTypen', 'm0064_squashed'),
         ('Spelden', 'm0006_squashed'),
-        ('Sporter', 'm0033_squashed'),
+        ('Sporter', 'm0037_squashed'),
         ('Wedstrijden', 'm0063_squashed'),
     ]
 

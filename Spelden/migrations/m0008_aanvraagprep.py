@@ -1301,7 +1301,7 @@ class Migration(migrations.Migration):
     # volgorde afdwingen
     dependencies = [
         ('Spelden', 'm0007_nieuwe_spelden'),
-        ('Sporter', 'm0033_squashed'),
+        ('Sporter', 'm0037_squashed'),
     ]
 
     # migratie functies

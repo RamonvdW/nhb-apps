@@ -69,6 +69,15 @@ def maak_functie_sup(apps, _):
     functie_klas(rol='SUP', beschrijving='Support').save()
 
 
+def maak_functie_mps(apps, _):
+    """ maak de functie voor de Manager Prestatiespelden """
+
+    # haal de klassen op die van toepassing zijn op het moment van migratie
+    functie_klas = apps.get_model('Functie', 'Functie')
+
+    functie_klas(rol='MPS', beschrijving='Manager Prestatiespelden').save()
+
+
 def maak_functie_mla(apps, _):
     """ maak rol aan voor de Manager Ledenadministratie """
 
@@ -102,9 +111,8 @@ class Migration(migrations.Migration):
 
     """ Migratie class voor dit deel van de applicatie """
 
-    replaces = [('Functie', 'm0025_squashed'),
-                ('Functie', 'm0026_rol_mla'),
-                ('Functie', 'm0027_rol_la')]
+    replaces = [('Functie', 'm0028_squashed'),
+                ('Functie', 'm0029_mps')]
 
     # dit is de eerste
     initial = True
@@ -154,9 +162,10 @@ class Migration(migrations.Migration):
             ],
         ),
         migrations.RunPython(maak_functie_sup),
-        migrations.RunPython(maak_functies_bondscompetitie_2019),
+        migrations.RunPython(maak_functie_mps),
         migrations.RunPython(maak_functie_mla),
         migrations.RunPython(maak_functie_la),
+        migrations.RunPython(maak_functies_bondscompetitie_2019),
     ]
 
 # end of file

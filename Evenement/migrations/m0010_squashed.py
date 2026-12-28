@@ -1,3 +1,4 @@
+
 # -*- coding: utf-8 -*-
 
 #  Copyright (c) 2024-2026 Ramon van der Winkel.
@@ -12,12 +13,9 @@ class Migration(migrations.Migration):
 
     """ Migratie class voor dit deel van de applicatie """
 
-    replaces = [('Evenement', 'm0001_initial'),
-                ('Evenement', 'm0002_bedragen'),
-                ('Evenement', 'm0003_bestelling'),
-                ('Evenement', 'm0004_afgemeld'),
-                ('Evenement', 'm0005_workshops'),
-                ('Evenement', 'm0006_prijs_gast')]
+    replaces = [('Evenement', 'm0007_squashed'),
+                ('Evenement', 'm0008_admin'),
+                ('Evenement', 'm0009_rename')]
 
     # dit is de eerste
     initial = True
@@ -25,8 +23,9 @@ class Migration(migrations.Migration):
     # volgorde afdwingen
     dependencies = [
         ('Account', 'm0034_squashed'),
+        ('Bestelling', 'm0013_squashed'),
         ('Locatie', 'm0009_squashed'),
-        ('Sporter', 'm0033_squashed'),
+        ('Sporter', 'm0037_squashed'),
         ('Vereniging', 'm0007_squashed'),
     ]
 
@@ -51,7 +50,8 @@ class Migration(migrations.Migration):
                 ('beschrijving', models.TextField(blank=True, default='', max_length=1000)),
                 ('prijs_euro_normaal', models.DecimalField(decimal_places=2, default=Decimal('0'), max_digits=5)),
                 ('prijs_euro_onder18', models.DecimalField(decimal_places=2, default=Decimal('0'), max_digits=5)),
-                ('locatie', models.ForeignKey(on_delete=models.deletion.PROTECT, to='Locatie.evenementlocatie')),
+                ('locatie', models.ForeignKey(on_delete=models.deletion.PROTECT,
+                                              to='Locatie.evenementlocatie')),
                 ('organiserende_vereniging', models.ForeignKey(on_delete=models.deletion.PROTECT,
                                                                to='Vereniging.vereniging')),
                 ('workshop_opties', models.TextField(blank=True, default='')),
@@ -76,8 +76,8 @@ class Migration(migrations.Migration):
                 ('evenement', models.ForeignKey(on_delete=models.deletion.PROTECT, to='Evenement.evenement')),
                 ('koper', models.ForeignKey(on_delete=models.deletion.PROTECT, to='Account.account')),
                 ('sporter', models.ForeignKey(on_delete=models.deletion.PROTECT, to='Sporter.sporter')),
-                ('bestelling', models.ForeignKey(null=True, on_delete=models.deletion.PROTECT,
-                                                 to='Bestelling.bestellingregel')),
+                ('bestelling_regel', models.ForeignKey(null=True, on_delete=models.deletion.PROTECT,
+                                                       to='Bestelling.bestellingregel')),
             ],
             options={
                 'verbose_name': 'Evenement afmelding',
@@ -97,8 +97,8 @@ class Migration(migrations.Migration):
                 ('evenement', models.ForeignKey(on_delete=models.deletion.PROTECT, to='Evenement.evenement')),
                 ('koper', models.ForeignKey(on_delete=models.deletion.PROTECT, to='Account.account')),
                 ('sporter', models.ForeignKey(on_delete=models.deletion.PROTECT, to='Sporter.sporter')),
-                ('bestelling', models.ForeignKey(null=True, on_delete=models.deletion.PROTECT,
-                                                 to='Bestelling.bestellingregel')),
+                ('bestelling_regel', models.ForeignKey(blank=True, null=True, on_delete=models.deletion.PROTECT,
+                                                       to='Bestelling.bestellingregel')),
                 ('gekozen_workshops', models.CharField(blank=True, default='', max_length=50)),
             ],
             options={

@@ -21,12 +21,9 @@ class Migration(migrations.Migration):
 
     """ Migratie class voor dit deel van de applicatie """
 
-    replaces = [('Opleiding', 'm0006_squashed'),
-                ('Opleiding', 'm0007_moment'),
-                ('Opleiding', 'm0008_bestelling'),
-                ('Opleiding', 'm0009_afgemeld'),
-                ('Opleiding', 'm0010_remove_auto_now'),
-                ('Opleiding', 'm0011_timezone')]
+    replaces = [('Opleiding', 'm0012_squashed'),
+                ('Opleiding', 'm0013_remove_datum_einde'),
+                ('Opleiding', 'm0014_rename')]
 
     # dit is de eerste
     initial = True
@@ -34,9 +31,9 @@ class Migration(migrations.Migration):
     # volgorde afdwingen
     dependencies = [
         ('Account', 'm0034_squashed'),
-        ('Functie', 'm0028_squashed'),
+        ('Functie', 'm0030_squashed'),
         ('Locatie', 'm0009_squashed'),
-        ('Sporter', 'm0033_squashed'),
+        ('Sporter', 'm0037_squashed'),
     ]
 
     # migratie functies
@@ -49,7 +46,6 @@ class Migration(migrations.Migration):
                 ('beschrijving', models.CharField(default='', max_length=50)),
                 ('toon_op_pas', models.BooleanField(default=False)),
                 ('datum_begin', models.DateField(default='1990-01-01')),
-                ('datum_einde', models.DateField(default='9999-12-31')),
                 ('sporter', models.ForeignKey(on_delete=models.deletion.CASCADE, to='Sporter.sporter')),
             ],
             options={
@@ -121,8 +117,8 @@ class Migration(migrations.Migration):
                                                      ('D', 'Definitief'), ('A', 'Afgemeld')],
                                             default='I', max_length=2)),
                 ('log', models.TextField(blank=True)),
-                ('bestelling', models.ForeignKey(null=True, on_delete=models.deletion.PROTECT,
-                                                 to='Bestelling.bestellingregel')),
+                ('bestelling_regel', models.ForeignKey(null=True, on_delete=models.deletion.PROTECT,
+                                                       to='Bestelling.bestellingregel')),
             ],
             options={
                 'verbose_name': 'Opleiding inschrijving',
@@ -148,8 +144,8 @@ class Migration(migrations.Migration):
                                             to='Account.account')),
                 ('opleiding', models.ForeignKey(on_delete=models.deletion.PROTECT, to='Opleiding.opleiding')),
                 ('sporter', models.ForeignKey(on_delete=models.deletion.PROTECT, to='Sporter.sporter')),
-                ('bestelling', models.ForeignKey(null=True, on_delete=models.deletion.PROTECT,
-                                                 to='Bestelling.bestellingregel')),
+                ('bestelling_regel', models.ForeignKey(null=True, on_delete=models.deletion.PROTECT,
+                                                       to='Bestelling.bestellingregel')),
             ],
             options={
                 'verbose_name': 'Opleiding afmelding',
@@ -158,5 +154,3 @@ class Migration(migrations.Migration):
         ),
         migrations.RunPython(maak_functie_mo),
     ]
-
-# end of file
