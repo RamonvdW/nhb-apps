@@ -37,7 +37,7 @@ class Migration(migrations.Migration):
         ('Locatie', 'm0009_squashed'),
         ('Score', 'm0021_squashed'),
         ('Sporter', 'm0037_squashed'),
-        ('Vereniging', 'm0011_squashed'),
+        ('Vereniging', 'm0006_squashed1'),
     ]
 
     # migratie functies

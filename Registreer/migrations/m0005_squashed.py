@@ -30,7 +30,7 @@ def maak_vereniging_extern(apps, _):
 
     # haal de klassen op die van toepassing zijn tijdens deze migratie
     ver_klas = apps.get_model('Vereniging', 'Vereniging')
-    sec_klas = apps.get_model('Vereniging', 'Secretaris')
+    sec_klas = apps.get_model('Secretaris', 'Secretaris')
     regio_klas = apps.get_model('Geo', 'Regio')
     functie_klas = apps.get_model('Functie', 'Functie')
 
@@ -68,8 +68,9 @@ class Migration(migrations.Migration):
         ('Account', 'm0034_squashed'),
         ('Functie', 'm0030_squashed'),
         ('Geo', 'm0002_squashed'),
+        #('Secretaris', 'm0001_initial'),
         ('Sporter', 'm0037_squashed'),
-        ('Vereniging', 'm0011_squashed'),
+        ('Vereniging', 'm0006_squashed1'),
     ]
 
     # migratie functies

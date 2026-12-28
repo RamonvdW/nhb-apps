@@ -121,7 +121,7 @@ class Migration(migrations.Migration):
     dependencies = [
         ('Account', 'm0034_squashed'),
         ('Geo', 'm0002_squashed'),
-        ('Vereniging', 'm0011_squashed'),
+        ('Vereniging', 'm0006_squashed1'),
     ]
 
     # migratie functies
