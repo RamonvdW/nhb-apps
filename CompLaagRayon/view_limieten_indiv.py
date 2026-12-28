@@ -13,7 +13,7 @@ from django.contrib.auth.mixins import UserPassesTestMixin
 from Account.models import get_account
 from Competitie.models import CompetitieIndivKlasse
 from CompLaagRayon.models import KampRK, CutRK
-from CompLaagRayon.operations import maak_mutatie_kamp_rk_wijzig_indiv_cut
+from CompMutaties.operations import maak_mutatie_kamp_rk_wijzig_indiv_cut
 from Functie.definities import Rol
 from Functie.rol import rol_get_huidige_functie
 from Logboek.operations import schrijf_in_logboek

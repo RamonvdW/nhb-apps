@@ -7,13 +7,14 @@
 from django.test import TestCase
 from BasisTypen.models import BoogType, TeamType
 from Competitie.definities import TEAM_PUNTEN_MODEL_TWEE, TEAM_PUNTEN_MODEL_FORMULE1, TEAM_PUNTEN_MODEL_SOM_SCORES
-from Competitie.models import Competitie, CompetitieIndivKlasse, CompetitieTeamKlasse, CompetitieMutatie
+from Competitie.models import Competitie, CompetitieIndivKlasse, CompetitieTeamKlasse
 from Competitie.operations import competities_aanmaken
 from Competitie.test_utils.tijdlijn import (zet_competitie_fase_rk_wedstrijden, zet_competitie_fase_regio_inschrijven,
                                             zet_competitie_fase_regio_afsluiten)
 from CompLaagBond.models import KampBK
 from CompLaagRayon.models import KampRK
 from CompLaagRegio.models import RegioComp, RegioDeelnemer, RegioTeam, RegioPoule, RegioRondeTeam
+from CompMutaties.models import MutatieVerzoek
 from Functie.tests.helpers import maak_functie
 from Geo.models import Rayon, Regio, Cluster
 from Locatie.models import WedstrijdLocatie
@@ -819,7 +820,7 @@ class TestCompLaagRegioTeamsRCL(E2EHelpers, TestCase):
         # zet fase G waarin we geen taken meer aanmaken
         zet_competitie_fase_regio_afsluiten(self.comp_18)
 
-        CompetitieMutatie.objects.all().delete()
+        MutatieVerzoek.objects.all().delete()
         Taak.objects.all().delete()
 
         with self.assert_max_queries(20):
@@ -846,8 +847,8 @@ class TestCompLaagRegioTeamsRCL(E2EHelpers, TestCase):
         self.assert_is_redirect(resp, self.url_overzicht_beheer % self.deelcomp_regio112_18.competitie.pk)
 
         # laat de laatste mutatie (doorzetten ronde 7) nog een keer verwerken
-        self.assertEqual(1, CompetitieMutatie.objects.count())
-        mutatie = CompetitieMutatie.objects.first()
+        self.assertEqual(1, MutatieVerzoek.objects.count())
+        mutatie = MutatieVerzoek.objects.first()
         mutatie.is_verwerkt = False
         mutatie.save(update_fields=['is_verwerkt'])
         # laat deze herstelde mutatie verwerken

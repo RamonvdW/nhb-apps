@@ -4,12 +4,10 @@
 #  All rights reserved.
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
-from Competitie.definities import DEELNAME_JA, DEELNAME_NEE, DEELNAME_ONBEKEND, KAMP_RANK_BLANCO
-from Competitie.models import Competitie, CompetitieMutatie, CompetitieTeamKlasse
-from CompKampioenschap.operations import VerwerkCompKampMutaties
-from CompKampioenschap.operations import maak_mutatie_update_dirty_wedstrijdformulieren, zet_dirty
-from CompLaagBond.models import KampBK, DeelnemerBK, TeamBK
-from CompLaagRayon.models import DeelnemerRK, TeamRK
+from Competitie.definities import DEELNAME_JA, DEELNAME_ONBEKEND
+from Competitie.models import Competitie, CompetitieTeamKlasse
+from CompLaagBond.models import KampBK, TeamBK
+from CompLaagRayon.models import TeamRK
 
 
 def maak_deelnemerslijst_bk_teams(stdout, comp: Competitie):

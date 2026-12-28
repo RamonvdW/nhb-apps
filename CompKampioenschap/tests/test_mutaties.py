@@ -6,15 +6,16 @@
 
 from django.test import TestCase
 from BasisTypen.models import BoogType, TeamType
-from Competitie.definities import MUTATIE_UPDATE_DIRTY_WEDSTRIJDFORMULIEREN, DEELNAME_NEE
-from Competitie.models import (CompetitieMutatie, Competitie, CompetitieMatch,
-                               CompetitieIndivKlasse, CompetitieTeamKlasse)
-from CompKampioenschap.operations import (aanmaken_wedstrijdformulieren_is_pending,
-                                          maak_mutatie_wedstrijdformulieren_aanmaken,
-                                          maak_mutatie_update_dirty_wedstrijdformulieren,
-                                          VerwerkCompKampMutaties)
+from Competitie.definities import DEELNAME_NEE
+from Competitie.models import Competitie, CompetitieMatch, CompetitieIndivKlasse, CompetitieTeamKlasse
+from CompMutaties.operations import (aanmaken_wedstrijdformulieren_is_pending,
+                                     maak_mutatie_wedstrijdformulieren_aanmaken,
+                                     maak_mutatie_update_dirty_wedstrijdformulieren)
+from CompKampioenschap.operations import VerwerkCompKampMutaties
 from CompLaagBond.models import KampBK, DeelnemerBK, TeamBK
 from CompLaagRayon.models import KampRK, DeelnemerRK
+from CompMutaties.definities import MUTATIE_UPDATE_DIRTY_WEDSTRIJDFORMULIEREN
+from CompMutaties.models import MutatieVerzoek
 from Functie.tests.helpers import maak_functie
 from Geo.models import Regio, Rayon
 from GoogleDrive.models import Bestand
@@ -298,12 +299,12 @@ class TestCompKampioenschapMutaties(E2EHelpers, TestCase):
         verwerk.verwerk_in_achtergrond()
 
     def test_wf_aanmaken(self):
-        self.assertEqual(CompetitieMutatie.objects.count(), 0)
+        self.assertEqual(MutatieVerzoek.objects.count(), 0)
 
         self.assertFalse(aanmaken_wedstrijdformulieren_is_pending())
 
         maak_mutatie_wedstrijdformulieren_aanmaken(self.comp_18, door="test")
-        self.assertEqual(CompetitieMutatie.objects.count(), 1)
+        self.assertEqual(MutatieVerzoek.objects.count(), 1)
 
         self.assertTrue(aanmaken_wedstrijdformulieren_is_pending())
 
@@ -314,7 +315,7 @@ class TestCompKampioenschapMutaties(E2EHelpers, TestCase):
         self.assertTrue('No token' in f2.getvalue())
 
         # hergebruik de mutatie
-        mutatie = CompetitieMutatie.objects.first()
+        mutatie = MutatieVerzoek.objects.first()
         mutatie.is_verwerkt = False
         mutatie.save(update_fields=['is_verwerkt'])
 
@@ -334,7 +335,7 @@ class TestCompKampioenschapMutaties(E2EHelpers, TestCase):
             # [INFO] Maak bk-programma_teams_team-1
 
     def test_update_dirty_18(self):
-        self.assertEqual(CompetitieMutatie.objects.count(), 0)
+        self.assertEqual(MutatieVerzoek.objects.count(), 0)
 
         Bestand.objects.create(
                         begin_jaar=self.comp_18.begin_jaar,
@@ -386,7 +387,7 @@ class TestCompKampioenschapMutaties(E2EHelpers, TestCase):
                         fname='rk_teams_1',
                         file_id='rk_teams')
 
-        CompetitieMutatie.objects.create(
+        MutatieVerzoek.objects.create(
                             mutatie=MUTATIE_UPDATE_DIRTY_WEDSTRIJDFORMULIEREN,
                             competitie=self.comp_18)      # alleen nodig voor begin_jaar
 
@@ -396,7 +397,7 @@ class TestCompKampioenschapMutaties(E2EHelpers, TestCase):
                 _, f2, = self.verwerk_competitie_mutaties()
 
     def test_update_dirty_25(self):
-        self.assertEqual(CompetitieMutatie.objects.count(), 0)
+        self.assertEqual(MutatieVerzoek.objects.count(), 0)
 
         Bestand.objects.create(
                         begin_jaar=self.comp_25.begin_jaar,
@@ -418,7 +419,7 @@ class TestCompKampioenschapMutaties(E2EHelpers, TestCase):
                         fname='bk_teams_1',
                         file_id='bk_teams')
 
-        CompetitieMutatie.objects.create(
+        MutatieVerzoek.objects.create(
                             mutatie=MUTATIE_UPDATE_DIRTY_WEDSTRIJDFORMULIEREN,
                             competitie=self.comp_25)      # alleen nodig voor begin_jaar
 
@@ -433,8 +434,8 @@ class TestCompKampioenschapMutaties(E2EHelpers, TestCase):
         stdout = OutputBuffer()
         verwerk = VerwerkCompKampMutaties(stdout)
 
-        for mutatie in CompetitieMutatie.objects.all():
+        for mutatie in MutatieVerzoek.objects.all():
             verwerk.verwerk(mutatie)
         # print(stdout.getvalue())
 
-        # end of file
+# end of file

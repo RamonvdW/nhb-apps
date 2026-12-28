@@ -6,11 +6,12 @@
 
 from django.test import TestCase
 from BasisTypen.models import BoogType
-from Competitie.models import Competitie, CompetitieIndivKlasse, CompetitieTeamKlasse, CompetitieMutatie
+from Competitie.models import Competitie, CompetitieIndivKlasse, CompetitieTeamKlasse
 from Competitie.operations import competities_aanmaken
 from Competitie.test_utils.tijdlijn import (evaluatie_datum, zet_competitie_fase_rk_prep,
                                             zet_competitie_fase_bk_prep)
 from CompLaagRayon.models import KampRK, DeelnemerRK, CutRK, CutTeamRK
+from CompMutaties.models import MutatieVerzoek
 from Geo.models import Rayon, Regio
 from Sporter.models import Sporter, SporterBoog
 from TestHelpers.e2ehelpers import E2EHelpers
@@ -273,12 +274,12 @@ class TestCompLaagRayonLimieten(E2EHelpers, TestCase):
                                              indiv_klasse=self.klasse_r)
         deelnemer.save()
 
-        aantal = CompetitieMutatie.objects.count()
+        aantal = MutatieVerzoek.objects.count()
         with self.assert_max_queries(20):
             resp = self.client.post(url, {isel: 4, 'snel': 1})
         self.assert_is_redirect_not_plein(resp)  # check for success
         self.verwerk_competitie_mutaties()
-        self.assertGreater(CompetitieMutatie.objects.count(), aantal)
+        self.assertGreater(MutatieVerzoek.objects.count(), aantal)
 
     def test_wijzig_team(self):
         # RKO

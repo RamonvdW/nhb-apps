@@ -5,11 +5,11 @@
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
 from django.test import TestCase
-from Competitie.definities import MUTATIE_KAMP_RK_REINIT_TEST
-from Competitie.models import (Competitie, CompetitieMutatie, CompetitieMatch,
-                               CompetitieIndivKlasse, CompetitieTeamKlasse)
+from Competitie.models import Competitie, CompetitieMatch, CompetitieIndivKlasse, CompetitieTeamKlasse
 from Competitie.test_utils.tijdlijn import zet_competitie_fase_rk_prep
 from CompLaagRayon.models import KampRK, DeelnemerRK, TeamRK, CutRK
+from CompMutaties.definities import MUTATIE_KAMP_RK_REINIT_TEST
+from CompMutaties.models import MutatieVerzoek
 from Functie.models import Functie
 from Mailer.models import MailQueue
 from TestHelpers.e2ehelpers import E2EHelpers
@@ -76,8 +76,9 @@ class TestCompLaagRayonCliOverig(E2EHelpers, TestCase):
         pass
 
     def test_check_rk(self):
-        CompetitieMutatie(mutatie=MUTATIE_KAMP_RK_REINIT_TEST,
-                          kamp_rk=self.testdata.deelkamp18_rk[self.rayon_nr]).save()
+        MutatieVerzoek.objects.create(
+                    mutatie=MUTATIE_KAMP_RK_REINIT_TEST,
+                    kamp_rk=self.testdata.deelkamp18_rk[self.rayon_nr])
         self.verwerk_competitie_mutaties()
 
         # verpruts een ranking/volgorde

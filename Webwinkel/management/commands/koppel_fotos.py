@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-#  Copyright (c) 2022-2024 Ramon van der Winkel.
+#  Copyright (c) 2022-2026 Ramon van der Winkel.
 #  All rights reserved.
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
@@ -16,7 +16,7 @@ import os
 
 
 class Command(BaseCommand):
-    help = "Koppel de foto's aan een webwinkel product"
+    help = "Koppel de foto's aan een webwinkel product en make the thumbnails"
     verbose = False
 
     def add_arguments(self, parser):

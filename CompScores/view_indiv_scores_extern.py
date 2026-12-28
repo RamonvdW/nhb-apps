@@ -10,7 +10,7 @@ from django.views.generic import View
 from django.core.exceptions import PermissionDenied
 from django.contrib.auth.mixins import UserPassesTestMixin
 from Account.models import get_account
-from CompLaagRegio.operations.maak_mutatie_regio import maak_mutatie_scores_extern_ophalen
+from CompMutaties.operations import maak_mutatie_scores_extern_ophalen
 from CompScores.helpers import (mag_deelcomp_wedstrijd_wijzigen, bepaal_match_en_deelcomp_of_404,
                                 vereniging_heeft_externe_scores)
 from Functie.definities import Rol

@@ -5,23 +5,24 @@
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
 """ achtergrondtaak om mutaties te verwerken zodat concurrency voorkomen kan worden
-    deze komen binnen via CompetitieMutatie
+    deze komen binnen via MutatieVerzoek
 """
 
-from Competitie.definities import (MUTATIE_COMPETITIE_OPSTARTEN, MUTATIE_AG_VASTSTELLEN,
-                                   MUTATIE_DOORZETTEN_REGIO_NAAR_RK,
-                                   MUTATIE_KAMP_INDIV_DOORZETTEN_NAAR_BK, MUTATIE_KAMP_TEAMS_DOORZETTEN_NAAR_BK,
-                                   MUTATIE_KAMP_INDIV_AFSLUITEN, MUTATIE_KAMP_TEAMS_AFSLUITEN)
-from Competitie.models import Competitie, CompetitieMutatie
+from Competitie.models import Competitie
 from Competitie.operations import (competities_aanmaken,
                                    bepaal_startjaar_nieuwe_competitie,
                                    aanvangsgemiddelden_vaststellen_voor_afstand,
                                    uitslag_regio_indiv_naar_histcomp, uitslag_regio_teams_naar_histcomp,
                                    uitslag_rk_indiv_naar_histcomp, uitslag_rk_teams_naar_histcomp,
                                    uitslag_bk_indiv_naar_histcomp, uitslag_bk_teams_naar_histcomp)
-from CompKampioenschap.operations import maak_mutatie_update_dirty_wedstrijdformulieren
 from CompLaagBond.operations import maak_deelnemerslijst_bk_indiv, maak_deelnemerslijst_bk_teams
 from CompLaagRayon.operations import bepaal_deelnemers_rk_indiv, converteer_rk_teams_tijdelijke_deelnemers_regio
+from CompMutaties.definities import (MUTATIE_COMPETITIE_OPSTARTEN, MUTATIE_AG_VASTSTELLEN,
+                                     MUTATIE_DOORZETTEN_REGIO_NAAR_RK,
+                                     MUTATIE_KAMP_INDIV_DOORZETTEN_NAAR_BK, MUTATIE_KAMP_TEAMS_DOORZETTEN_NAAR_BK,
+                                     MUTATIE_KAMP_INDIV_AFSLUITEN, MUTATIE_KAMP_TEAMS_AFSLUITEN)
+from CompMutaties.operations import maak_mutatie_update_dirty_wedstrijdformulieren
+from CompMutaties.models import MutatieVerzoek
 
 
 # TODO: meer zaken in het logboek schrijven
@@ -37,20 +38,20 @@ class VerwerkCompBeheerMutaties:
         self.stdout = stdout
         self.my_logger = logger
 
-    def _verwerk_mutatie_competitie_opstarten(self, mutatie: CompetitieMutatie):
+    def _verwerk_mutatie_competitie_opstarten(self, mutatie: MutatieVerzoek):
         self.stdout.write('[INFO] Verwerk mutatie %s: Competitie opstarten' % mutatie.pk)
         jaar = bepaal_startjaar_nieuwe_competitie()
         # beveiliging tegen dubbel aanmaken
         if Competitie.objects.filter(begin_jaar=jaar).count() == 0:
             competities_aanmaken(jaar)
 
-    def _verwerk_mutatie_ag_vaststellen(self, mutatie: CompetitieMutatie):
+    def _verwerk_mutatie_ag_vaststellen(self, mutatie: MutatieVerzoek):
         comp = mutatie.competitie
         afstand = int(comp.afstand)
         self.stdout.write('[INFO] Verwerk mutatie %s: AG vaststellen %dm' % (mutatie.pk, afstand))
         aanvangsgemiddelden_vaststellen_voor_afstand(afstand)
 
-    def _verwerk_mutatie_regio_naar_rk(self, mutatie: CompetitieMutatie):
+    def _verwerk_mutatie_regio_naar_rk(self, mutatie: MutatieVerzoek):
         """ de BKO heeft gevraagd de regiocompetitie af te sluiten en alles klaar te maken voor het RK """
         self.stdout.write('[INFO] Verwerk mutatie %s: afsluiten regiocompetitie' % mutatie.pk)
         comp = mutatie.competitie
@@ -80,7 +81,7 @@ class VerwerkCompBeheerMutaties:
 
             # FUTURE: versturen e-mails uitnodigingen naar de deelnemers gebeurt tijdens opstarten elk uur
 
-    def _verwerk_mutatie_opstarten_bk_indiv(self, mutatie: CompetitieMutatie):
+    def _verwerk_mutatie_opstarten_bk_indiv(self, mutatie: MutatieVerzoek):
         """ de BKO heeft gevraagd alles klaar te maken voor het BK individueel """
 
         self.stdout.write('[INFO] Verwerk mutatie %s: indiv doorzetten van RK naar BK' % mutatie.pk)
@@ -100,7 +101,7 @@ class VerwerkCompBeheerMutaties:
 
             maak_mutatie_update_dirty_wedstrijdformulieren(comp)
 
-    def _verwerk_mutatie_opstarten_bk_teams(self, mutatie: CompetitieMutatie):
+    def _verwerk_mutatie_opstarten_bk_teams(self, mutatie: MutatieVerzoek):
         """ de BKO heeft gevraagd alles klaar te maken voor het BK teams """
 
         self.stdout.write('[INFO] Verwerk mutatie %s: teams doorzetten van RK naar BK' % mutatie.pk)
@@ -120,7 +121,7 @@ class VerwerkCompBeheerMutaties:
 
             maak_mutatie_update_dirty_wedstrijdformulieren(comp)
 
-    def _verwerk_mutatie_afsluiten_bk_indiv(self, mutatie: CompetitieMutatie):
+    def _verwerk_mutatie_afsluiten_bk_indiv(self, mutatie: MutatieVerzoek):
         """ BK individueel afsluiten """
 
         self.stdout.write('[INFO] Verwerk mutatie %s: afsluiten BK indiv' % mutatie.pk)
@@ -135,7 +136,7 @@ class VerwerkCompBeheerMutaties:
             comp.bk_indiv_afgesloten = True
             comp.save(update_fields=['bk_indiv_afgesloten'])
 
-    def _verwerk_mutatie_afsluiten_bk_teams(self, mutatie: CompetitieMutatie):
+    def _verwerk_mutatie_afsluiten_bk_teams(self, mutatie: MutatieVerzoek):
         """ BK teams afsluiten"""
 
         self.stdout.write('[INFO] Verwerk mutatie %s: afsluiten BK teams' % mutatie.pk)
@@ -160,7 +161,7 @@ class VerwerkCompBeheerMutaties:
         MUTATIE_KAMP_TEAMS_AFSLUITEN: _verwerk_mutatie_afsluiten_bk_teams,
     }
 
-    def verwerk(self, mutatie: CompetitieMutatie) -> bool:
+    def verwerk(self, mutatie: MutatieVerzoek) -> bool:
         """ Verwerk een mutatie die via de database tabel ontvangen is """
 
         code = mutatie.mutatie

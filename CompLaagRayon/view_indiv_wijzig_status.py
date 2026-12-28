@@ -11,8 +11,8 @@ from django.core.exceptions import PermissionDenied
 from django.utils.safestring import mark_safe
 from django.contrib.auth.mixins import UserPassesTestMixin
 from Account.models import get_account
-from CompLaagRayon.operations import maak_mutatie_kamp_aanmelden_rk_indiv, maak_mutatie_kamp_afmelden_rk_indiv
 from CompLaagRayon.models import DeelnemerRK
+from CompMutaties.operations import maak_mutatie_kamp_aanmelden_rk_indiv, maak_mutatie_kamp_afmelden_rk_indiv
 from Functie.definities import Rol
 from Functie.rol import rol_get_huidige_functie, rol_get_huidige, rol_get_beschrijving
 from Sporter.operations import get_sporter

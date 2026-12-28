@@ -58,7 +58,6 @@ BEHEER_URLS = (
     '/beheer/Competitie/competitie/',
     '/beheer/Competitie/competitieindivklasse/',
     '/beheer/Competitie/competitiematch/',
-    '/beheer/Competitie/competitiemutatie/',
     '/beheer/Competitie/competitieteamklasse/',
     '/beheer/DataApi/dataapilidmaatschap/',
     '/beheer/DataApi/dataapivereniging/',

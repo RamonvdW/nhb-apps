@@ -5,17 +5,17 @@
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
 from django.utils import timezone
-from Competitie.definities import (DEELNAME_JA, DEELNAME_NEE, MUTATIE_KAMP_RK_REINIT_TEST,
-                                   MUTATIE_KAMP_RK_WIJZIG_INDIV_CUT, MUTATIE_KAMP_RK_WIJZIG_TEAMS_CUT,
-                                   MUTATIE_KAMP_AANMELDEN_RK_INDIV, MUTATIE_KAMP_AFMELDEN_RK_INDIV,
-                                   MUTATIE_EXTRA_RK_DEELNEMER, MUTATIE_KAMP_RK_TEAMS_NUMMEREN)
-from Competitie.models import CompetitieMutatie
-from CompKampioenschap.operations import (VerwerkCompKampMutaties, bepaal_kamp_indiv_deelnemerslijst,
-                                          kamp_deelnemer_afmelden, kamp_deelnemer_opnieuw_aanmelden,
-                                          _indiv_verlaag_cut, _indiv_verhoog_cut,
-                                          maak_mutatie_update_dirty_wedstrijdformulieren, zet_dirty)
+from Competitie.definities import DEELNAME_JA, DEELNAME_NEE
+from CompKampioenschap.operations import (bepaal_kamp_indiv_deelnemerslijst, kamp_deelnemer_afmelden, zet_dirty,
+                                          kamp_deelnemer_opnieuw_aanmelden, _indiv_verlaag_cut, _indiv_verhoog_cut)
 from CompLaagRayon.models import KampRK, DeelnemerRK, TeamRK, CutRK, CutTeamRK
 from CompLaagRegio.models import RegioDeelnemer
+from CompMutaties.definities import (MUTATIE_KAMP_RK_REINIT_TEST,
+                                     MUTATIE_KAMP_RK_WIJZIG_INDIV_CUT, MUTATIE_KAMP_RK_WIJZIG_TEAMS_CUT,
+                                     MUTATIE_KAMP_AANMELDEN_RK_INDIV, MUTATIE_KAMP_AFMELDEN_RK_INDIV,
+                                     MUTATIE_EXTRA_RK_DEELNEMER, MUTATIE_KAMP_RK_TEAMS_NUMMEREN)
+from CompMutaties.models import MutatieVerzoek
+from CompMutaties.operations import maak_mutatie_update_dirty_wedstrijdformulieren
 
 
 class VerwerkMutatiesRayon:
@@ -126,7 +126,7 @@ class VerwerkMutatiesRayon:
 
         # FUTURE: maak een taak aan voor de HWL's om de RK teams te herzien (eerst functionaliteit voor HWL maken)
 
-    def _verwerk_mutatie_rk_teams_opnieuw_nummeren(self, mutatie: CompetitieMutatie):
+    def _verwerk_mutatie_rk_teams_opnieuw_nummeren(self, mutatie: MutatieVerzoek):
         self.stdout.write('[INFO] Verwerk mutatie %s: RK teams opnieuw nummeren' % mutatie.pk)
         deelkamp = mutatie.kamp_rk
         team_klasse = mutatie.team_klasse
@@ -157,7 +157,7 @@ class VerwerkMutatiesRayon:
         # zorg dat het google sheet bijgewerkt worden
         self._zet_dirty(deelkamp, team_klasse.pk, is_team=True)
 
-    def _verwerk_mutatie_extra_rk_deelnemer(self, mutatie: CompetitieMutatie):
+    def _verwerk_mutatie_extra_rk_deelnemer(self, mutatie: MutatieVerzoek):
         self.stdout.write('[INFO] Verwerk mutatie %s: extra RK deelnemer' % mutatie.pk)
         deelnemer = mutatie.deelnemer_rk
 
@@ -167,7 +167,7 @@ class VerwerkMutatiesRayon:
         # zorg dat het google sheet bijgewerkt worden
         self._zet_dirty(deelnemer.kamp, deelnemer.indiv_klasse.pk, is_team=False)
 
-    def _verwerk_mutatie_kamp_aanmelden_rk_indiv(self, mutatie: CompetitieMutatie):
+    def _verwerk_mutatie_kamp_aanmelden_rk_indiv(self, mutatie: MutatieVerzoek):
         self.stdout.write('[INFO] Verwerk mutatie %s: aanmelden RK' % mutatie.pk)
 
         now = timezone.now()
@@ -192,7 +192,7 @@ class VerwerkMutatiesRayon:
             # zorg dat het google sheet bijgewerkt worden
             self._zet_dirty(deelnemer.kamp, deelnemer.indiv_klasse.pk, is_team=False)
 
-    def _verwerk_mutatie_kamp_afmelden_rk_indiv(self, mutatie: CompetitieMutatie):
+    def _verwerk_mutatie_kamp_afmelden_rk_indiv(self, mutatie: MutatieVerzoek):
         self.stdout.write('[INFO] Verwerk mutatie %s: afmelden RK' % mutatie.pk)
         deelnemer_rk = mutatie.deelnemer_rk
 
@@ -201,7 +201,7 @@ class VerwerkMutatiesRayon:
         # zorg dat het google sheet bijgewerkt worden
         self._zet_dirty(deelnemer_rk.kamp, deelnemer_rk.indiv_klasse.pk, is_team=False)
 
-    def _verwerk_mutatie_kamp_rk_reinit_test(self, mutatie: CompetitieMutatie):
+    def _verwerk_mutatie_kamp_rk_reinit_test(self, mutatie: MutatieVerzoek):
         self.stdout.write('[INFO] Verwerk mutatie %s: kamp rk (re-)init test' % mutatie.pk)
 
         # Let op: wordt alleen gebruik vanuit test code
@@ -218,7 +218,7 @@ class VerwerkMutatiesRayon:
             bepaal_kamp_indiv_deelnemerslijst(deelkamp, deelnemer.indiv_klasse, zet_boven_cut_op_ja=False)
         # for
 
-    def _verwerk_mutatie_kamp_rk_wijzig_indiv_cut(self, mutatie: CompetitieMutatie):
+    def _verwerk_mutatie_kamp_rk_wijzig_indiv_cut(self, mutatie: MutatieVerzoek):
         self.stdout.write('[INFO] Verwerk mutatie %s: aangepaste indiv cut' % mutatie.pk)
 
         cut_oud = mutatie.cut_oud
@@ -264,7 +264,7 @@ class VerwerkMutatiesRayon:
         # else: cut_oud == cut_nieuw --> doe niets
         #   (dit kan voorkomen als 2 gebruikers tegelijkertijd de cut veranderen)
 
-    def _verwerk_mutatie_kamp_rk_wijzig_teams_cut(self, mutatie: CompetitieMutatie):
+    def _verwerk_mutatie_kamp_rk_wijzig_teams_cut(self, mutatie: MutatieVerzoek):
         self.stdout.write('[INFO] Verwerk mutatie %s: RK teams cut aanpassen' % mutatie.pk)
 
         limiet, _ = CutTeamRK.objects.get_or_create(kamp=mutatie.kamp_rk, team_klasse=mutatie.team_klasse)
@@ -286,7 +286,7 @@ class VerwerkMutatiesRayon:
         MUTATIE_KAMP_RK_REINIT_TEST: _verwerk_mutatie_kamp_rk_reinit_test,
     }
 
-    def verwerk(self, mutatie: CompetitieMutatie) -> bool:
+    def verwerk(self, mutatie: MutatieVerzoek) -> bool:
         """ Verwerk een mutatie die via de database tabel ontvangen is """
 
         code = mutatie.mutatie

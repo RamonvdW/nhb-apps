@@ -7,13 +7,14 @@
 from django.test import TestCase
 from django.core import management
 from BasisTypen.models import BoogType
-from Competitie.definities import (MUTATIE_KAMP_RK_REINIT_TEST, MUTATIE_COMPETITIE_OPSTARTEN, MUTATIE_AG_VASTSTELLEN,
-                                   MUTATIE_KAMP_RK_WIJZIG_INDIV_CUT, MUTATIE_KAMP_AFMELDEN_RK_INDIV,
-                                   DEELNAME_ONBEKEND, DEELNAME_JA, DEELNAME_NEE)
-from Competitie.models import Competitie, CompetitieIndivKlasse, CompetitieMutatie
+from Competitie.definities import DEELNAME_ONBEKEND, DEELNAME_JA, DEELNAME_NEE
+from Competitie.models import Competitie, CompetitieIndivKlasse
 from Competitie.test_utils.tijdlijn import (zet_competitie_fases, zet_competitie_fase_regio_wedstrijden,
                                             zet_competitie_fase_rk_prep, zet_competitie_fase_rk_wedstrijden)
 from CompLaagRayon.models import DeelnemerRK, CutRK
+from CompMutaties.definities import (MUTATIE_KAMP_RK_REINIT_TEST, MUTATIE_COMPETITIE_OPSTARTEN, MUTATIE_AG_VASTSTELLEN,
+                                     MUTATIE_KAMP_RK_WIJZIG_INDIV_CUT, MUTATIE_KAMP_AFMELDEN_RK_INDIV)
+from CompMutaties.models import MutatieVerzoek
 from Sporter.models import SporterVoorkeuren
 from TestHelpers.e2ehelpers import E2EHelpers
 from TestHelpers import testdata
@@ -229,8 +230,9 @@ class TestCompLaagRayonMutatiesRK(E2EHelpers, TestCase):
         self.verwerk_competitie_mutaties()
         # self._dump_deelnemers()
 
-        CompetitieMutatie(mutatie=MUTATIE_KAMP_RK_REINIT_TEST,
-                          kamp_rk=self.deelkamp_rk).save()
+        MutatieVerzoek.objects.create(
+                mutatie=MUTATIE_KAMP_RK_REINIT_TEST,
+                kamp_rk=self.deelkamp_rk)
         self.verwerk_competitie_mutaties()
         # self._dump_deelnemers()
         self._check_volgorde_en_rank()
@@ -246,8 +248,9 @@ class TestCompLaagRayonMutatiesRK(E2EHelpers, TestCase):
             deelnemer.save(update_fields=['kampioen_label'])
         # for
 
-        CompetitieMutatie(mutatie=MUTATIE_KAMP_RK_REINIT_TEST,
-                          kamp_rk=self.deelkamp_rk).save()
+        MutatieVerzoek.objects.create(
+                mutatie=MUTATIE_KAMP_RK_REINIT_TEST,
+                kamp_rk=self.deelkamp_rk)
         self.verwerk_competitie_mutaties()
         # self._dump_deelnemers()
 
@@ -892,10 +895,10 @@ class TestCompLaagRayonMutatiesRK(E2EHelpers, TestCase):
         self.assertTrue(DeelnemerRK.objects.count() > 0)
 
         # slechte mutatie code
-        mutatie = CompetitieMutatie(mutatie=0,
-                                    deelnemer_rk=DeelnemerRK.objects.first(),
-                                    door='Tester')
-        mutatie.save()
+        mutatie = MutatieVerzoek.objects.create(
+                        mutatie=0,
+                        deelnemer_rk=DeelnemerRK.objects.first(),
+                        door='Tester')
 
         self.assertTrue("???" in str(mutatie))  # geen beschrijving beschikbaar
         mutatie.mutatie = MUTATIE_KAMP_RK_REINIT_TEST
@@ -911,33 +914,37 @@ class TestCompLaagRayonMutatiesRK(E2EHelpers, TestCase):
         self.assertTrue(str(mutatie) != "")     # wel een beschrijving
 
         # mutatie die al verwerkt is
-        CompetitieMutatie(mutatie=0,
-                          is_verwerkt=True,
-                          deelnemer_rk=DeelnemerRK.objects.first(),
-                          door='Tester').save()
+        MutatieVerzoek.objects.create(
+                mutatie=0,
+                is_verwerkt=True,
+                deelnemer_rk=DeelnemerRK.objects.first(),
+                door='Tester')
 
         # mutatie nieuw record van 24 wordt niet opgeslagen
-        CompetitieMutatie(mutatie=MUTATIE_KAMP_RK_WIJZIG_INDIV_CUT,
-                          kamp_rk=self.deelkamp_rk,
-                          indiv_klasse=self.klasse,
-                          cut_oud=23,
-                          cut_nieuw=24,  # verwijder oude record
-                          door='Tester').save()
+        MutatieVerzoek.objects.create(
+                mutatie=MUTATIE_KAMP_RK_WIJZIG_INDIV_CUT,
+                kamp_rk=self.deelkamp_rk,
+                indiv_klasse=self.klasse,
+                cut_oud=23,
+                cut_nieuw=24,  # verwijder oude record
+                door='Tester')
 
-        CompetitieMutatie(mutatie=MUTATIE_KAMP_RK_WIJZIG_INDIV_CUT,
-                          kamp_rk=self.deelkamp_rk,
-                          indiv_klasse=self.klasse,
-                          cut_oud=23,
-                          cut_nieuw=24,
-                          door='Tester').save()
+        MutatieVerzoek.objects.create(
+                mutatie=MUTATIE_KAMP_RK_WIJZIG_INDIV_CUT,
+                kamp_rk=self.deelkamp_rk,
+                indiv_klasse=self.klasse,
+                cut_oud=23,
+                cut_nieuw=24,
+                door='Tester')
 
         # mutatie die geen wijziging is
-        CompetitieMutatie(mutatie=MUTATIE_KAMP_RK_WIJZIG_INDIV_CUT,
-                          kamp_rk=self.deelkamp_rk,
-                          indiv_klasse=self.klasse,
-                          cut_oud=24,
-                          cut_nieuw=24,
-                          door='Tester').save()
+        MutatieVerzoek.objects.create(
+                mutatie=MUTATIE_KAMP_RK_WIJZIG_INDIV_CUT,
+                kamp_rk=self.deelkamp_rk,
+                indiv_klasse=self.klasse,
+                cut_oud=24,
+                cut_nieuw=24,
+                door='Tester')
 
         self.verwerk_competitie_mutaties(ignore_errors=True)
 
@@ -952,18 +959,20 @@ class TestCompLaagRayonMutatiesRK(E2EHelpers, TestCase):
 
     def test_competitie(self):
         # competitie opstarten
-        CompetitieMutatie(mutatie=MUTATIE_COMPETITIE_OPSTARTEN,
-                          door='Tester').save()
-        CompetitieMutatie(mutatie=MUTATIE_COMPETITIE_OPSTARTEN,  # triggered "al opgestart" pad
-                          door='Tester').save()
+        MutatieVerzoek.objects.create(
+                mutatie=MUTATIE_COMPETITIE_OPSTARTEN,
+                door='Tester')
+        MutatieVerzoek.objects.create(
+                mutatie=MUTATIE_COMPETITIE_OPSTARTEN,  # triggered "al opgestart" pad
+                door='Tester')
         self.verwerk_competitie_mutaties()
 
         # AG vaststellen
         for comp in Competitie.objects.all():
-            CompetitieMutatie.objects.create(
-                                mutatie=MUTATIE_AG_VASTSTELLEN,
-                                competitie=comp,
-                                door='Tester')
+            MutatieVerzoek.objects.create(
+                    mutatie=MUTATIE_AG_VASTSTELLEN,
+                    competitie=comp,
+                    door='Tester')
         # for
         self.verwerk_competitie_mutaties()
 

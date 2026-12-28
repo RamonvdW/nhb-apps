@@ -16,7 +16,7 @@ class Migration(migrations.Migration):
 
     # volgorde afdwingen
     dependencies = [
-        ('Competitie', 'm0125_mutatie_match'),
+        ('Competitie', 'm0126_squashed'),
     ]
 
     # migratie functies

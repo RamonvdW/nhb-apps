@@ -10,8 +10,6 @@ from .iter_wedstrijdformulieren import iter_indiv_wedstrijdformulieren, iter_tea
 from .importeer_uitslag_indiv import importeer_sheet_uitslag_indiv
 from .importeer_uitslag_teams_excel import ImporteerUitslagTeamsExcel
 from .lees_teams_excel import LeesTeamsExcel
-from .maak_mutatie_kamp import (maak_mutatie_wedstrijdformulieren_aanmaken,
-                                aanmaken_wedstrijdformulieren_is_pending, maak_mutatie_update_dirty_wedstrijdformulieren)
 from .maak_teams_excel import MaakTeamsExcel
 from .storage_wedstrijdformulieren import (StorageWedstrijdformulieren, StorageError,
                                            aantal_ontbrekende_wedstrijdformulieren_rk_bk,
@@ -27,8 +25,6 @@ __all__ = ['bepaal_kamp_indiv_deelnemerslijst', 'kamp_deelnemer_afmelden', 'kamp
            'iter_indiv_wedstrijdformulieren', 'iter_teams_wedstrijdformulieren',
            'importeer_sheet_uitslag_indiv', 'ImporteerUitslagTeamsExcel',
            'LeesTeamsExcel',
-           'maak_mutatie_wedstrijdformulieren_aanmaken',
-           'aanmaken_wedstrijdformulieren_is_pending', 'maak_mutatie_update_dirty_wedstrijdformulieren',
            'StorageWedstrijdformulieren', 'StorageError', 'aantal_ontbrekende_wedstrijdformulieren_rk_bk',
            'get_url_wedstrijdformulier', 'zet_dirty', 'iter_dirty_wedstrijdformulieren',
            'VerwerkCompKampMutaties',

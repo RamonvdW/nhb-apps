@@ -7,9 +7,9 @@
 from django.test import TestCase
 from django.utils import timezone
 from Competitie.definities import DEELNAME_ONBEKEND
-from Competitie.models import CompetitieMutatie
 from Competitie.test_utils.tijdlijn import zet_competitie_fase_bk_wedstrijden, zet_competitie_fase_rk_wedstrijden
 from CompLaagBond.models import DeelnemerBK, CutBK
+from CompMutaties.models import MutatieVerzoek
 from TestHelpers.e2ehelpers import E2EHelpers
 from TestHelpers import testdata
 
@@ -202,20 +202,20 @@ class TestCompLaagBondIndiv(E2EHelpers, TestCase):
         self.assert_is_redirect_not_plein(resp)
 
         # bevestig
-        self.assertEqual(0, CompetitieMutatie.objects.count())
+        self.assertEqual(0, MutatieVerzoek.objects.count())
         resp = self.client.post(self.url_wijzig_status % deelnemer.pk, {'snel': 1, 'bevestig': '1'})
         self.assert_is_redirect_not_plein(resp)
-        self.assertEqual(1, CompetitieMutatie.objects.count())
+        self.assertEqual(1, MutatieVerzoek.objects.count())
 
         # deelnemer zonder vereniging
         resp = self.client.post(self.url_wijzig_status % self.deelnemers_no_ver[0].pk, {'bevestig': '1'})
         self.assert404(resp, 'Sporter moet lid zijn bij een vereniging')
-        self.assertEqual(1, CompetitieMutatie.objects.count())
+        self.assertEqual(1, MutatieVerzoek.objects.count())
 
         # afmelden
         resp = self.client.post(self.url_wijzig_status % deelnemer.pk, {'snel': 1, 'afmelden': '1'})
         self.assert_is_redirect_not_plein(resp)
-        self.assertEqual(2, CompetitieMutatie.objects.count())
+        self.assertEqual(2, MutatieVerzoek.objects.count())
 
         # verkeerde competitie fase
         zet_competitie_fase_rk_wedstrijden(self.testdata.comp18)
@@ -241,19 +241,19 @@ class TestCompLaagBondIndiv(E2EHelpers, TestCase):
 
         resp = self.client.post(self.url_wijzig_status_sporter, data={'deelnemer': self.deelnemer.pk})
         self.assert_is_redirect(resp, '/sporter/')
-        self.assertEqual(CompetitieMutatie.objects.count(), 0)
+        self.assertEqual(MutatieVerzoek.objects.count(), 0)
 
         resp = self.client.post(self.url_wijzig_status_sporter, data={'deelnemer': self.deelnemer.pk,
                                                                       'snel': 1,
                                                                       'keuze': 'J'})
         self.assert_is_redirect(resp, '/sporter/')
-        self.assertEqual(CompetitieMutatie.objects.count(), 1)
+        self.assertEqual(MutatieVerzoek.objects.count(), 1)
 
         resp = self.client.post(self.url_wijzig_status_sporter, data={'deelnemer': self.deelnemer.pk,
                                                                       'snel': 1,
                                                                       'keuze': 'N'})
         self.assert_is_redirect(resp, '/sporter/')
-        self.assertEqual(CompetitieMutatie.objects.count(), 2)
+        self.assertEqual(MutatieVerzoek.objects.count(), 2)
 
         # maak de sporter niet meer lid bij een vereniging
         self.deelnemer.refresh_from_db()
@@ -264,7 +264,7 @@ class TestCompLaagBondIndiv(E2EHelpers, TestCase):
                                                                       'snel': 1,
                                                                       'keuze': 'J'})
         self.assert404(resp, 'Je moet lid zijn bij een vereniging')
-        self.assertEqual(CompetitieMutatie.objects.count(), 2)
+        self.assertEqual(MutatieVerzoek.objects.count(), 2)
 
         # zet de competitie door, zodat aanmelden/afmelden niet meer mag
         comp = self.deelnemer.kamp.competitie

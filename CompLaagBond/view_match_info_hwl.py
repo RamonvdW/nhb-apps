@@ -12,7 +12,7 @@ from django.contrib.auth.mixins import UserPassesTestMixin
 from Competitie.definities import DEELNAME_JA, DEELNAME_NEE
 from Competitie.models import CompetitieMatch
 from CompKampioenschap.operations import get_url_wedstrijdformulier
-from CompLaagBond.models import KampBK, DeelnemerBK, TeamBK
+from CompLaagBond.models import DeelnemerBK, TeamBK
 from Functie.definities import Rol
 from Functie.rol import rol_get_huidige_functie
 from Scheidsrechter.models import MatchScheidsrechters

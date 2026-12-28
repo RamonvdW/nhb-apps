@@ -7,9 +7,9 @@
 from django.utils import timezone
 from BasisTypen.definities import ORGANISATIE_KHSN
 from BasisTypen.operations import get_organisatie_teamtypen
-from Competitie.definities import MUTATIE_REGIO_TEAM_RONDE, MUTATIE_REGIO_EXTERN_SCORES_OPHALEN
-from Competitie.models import CompetitieMutatie
 from CompLaagRegio.models import RegioDeelnemer, RegioTeam, RegioRondeTeam
+from CompMutaties.definities import MUTATIE_REGIO_TEAM_RONDE, MUTATIE_REGIO_EXTERN_SCORES_OPHALEN
+from CompMutaties.models import MutatieVerzoek
 from CompScores.operations.uitslag_extern_ophalen import comp_scores_uitslag_extern_ophalen
 from Functie.models import Functie
 from Taken.operations import maak_taak
@@ -93,7 +93,7 @@ class VerwerkMutatiesRegio:
                       log=taak_log)
         # for
 
-    def _verwerk_mutatie_regio_team_ronde(self, mutatie: CompetitieMutatie):
+    def _verwerk_mutatie_regio_team_ronde(self, mutatie: MutatieVerzoek):
         deelcomp = mutatie.regiocomp
         self.stdout.write('[INFO] Verwerk mutatie %s: team ronde %s' % (mutatie.pk, deelcomp))
 
@@ -248,7 +248,7 @@ class VerwerkMutatiesRegio:
         # geef de HWL's een taak om de invallers te koppelen
         self._geef_hwl_taak_team_ronde(deelcomp.competitie, ronde_nr, taak_ver)
 
-    def _verwerk_mutatie_scores_extern_ophalen(self, mutatie: CompetitieMutatie):
+    def _verwerk_mutatie_scores_extern_ophalen(self, mutatie: MutatieVerzoek):
         match = mutatie.match
         ver = match.vereniging
         self.stdout.write('[INFO] Verwerk mutatie %s: scores extern ophalen voor match %s' % (mutatie.pk, match))
@@ -260,7 +260,7 @@ class VerwerkMutatiesRegio:
         MUTATIE_REGIO_EXTERN_SCORES_OPHALEN: _verwerk_mutatie_scores_extern_ophalen,
     }
 
-    def verwerk(self, mutatie: CompetitieMutatie) -> bool:
+    def verwerk(self, mutatie: MutatieVerzoek) -> bool:
         """ Verwerk een mutatie die via de database tabel ontvangen is """
 
         code = mutatie.mutatie

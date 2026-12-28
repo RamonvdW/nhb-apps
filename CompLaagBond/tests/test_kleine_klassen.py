@@ -6,9 +6,10 @@
 
 from django.test import TestCase
 from django.utils import timezone
-from Competitie.models import CompetitieIndivKlasse, CompetitieMutatie
+from Competitie.models import CompetitieIndivKlasse
 from Competitie.test_utils.tijdlijn import zet_competitie_fase_bk_klein, zet_competitie_fase_rk_wedstrijden
 from CompLaagBond.models import DeelnemerBK
+from CompMutaties.models import MutatieVerzoek
 from TestHelpers.e2ehelpers import E2EHelpers
 from TestHelpers import testdata
 import json
@@ -136,14 +137,14 @@ class TestCompLaagBondKleineKlassen(E2EHelpers, TestCase):
         self.assert404(resp, 'Klasse niet gevonden')
 
         # goed
-        self.assertEqual(0, CompetitieMutatie.objects.count())
+        self.assertEqual(0, MutatieVerzoek.objects.count())
         json_data = {'deelnemer': self.testdata.comp18_bk_deelnemers[0].pk,
                      'klasse': self.klasse1.pk}
         resp = self.client.post(self.url_verplaats,
                                 json.dumps(json_data),
                                 content_type='application/json')
         self.assert200_json(resp)
-        self.assertEqual(1, CompetitieMutatie.objects.count())
+        self.assertEqual(1, MutatieVerzoek.objects.count())
 
         # verkeerde competitie fase
         zet_competitie_fase_rk_wedstrijden(self.testdata.comp18)

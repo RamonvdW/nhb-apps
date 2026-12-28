@@ -13,7 +13,7 @@ class Migration(migrations.Migration):
 
     # volgorde afdwingen
     dependencies = [
-        ('Account', 'm0032_squashed'),
+        ('Account', 'm0034_squashed'),
         ('Bestelling', 'm0014_rename'),
         ('Spelden', 'm0010_aanvraagprep_wedstrijd'),
     ]

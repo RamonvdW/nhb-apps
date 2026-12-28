@@ -9,8 +9,8 @@ from django.views.generic import TemplateView
 from django.contrib.auth.mixins import UserPassesTestMixin
 from Account.models import get_account
 from Competitie.models import Competitie
-from CompKampioenschap.operations import (maak_mutatie_wedstrijdformulieren_aanmaken,
-                                          aantal_ontbrekende_wedstrijdformulieren_rk_bk)
+from CompKampioenschap.operations import aantal_ontbrekende_wedstrijdformulieren_rk_bk
+from CompMutaties.operations import maak_mutatie_wedstrijdformulieren_aanmaken
 from Functie.definities import Rol
 from Functie.rol import rol_get_huidige
 from GoogleDrive.operations import check_heeft_toestemming, get_authorization_url

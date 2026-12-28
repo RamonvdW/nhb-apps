@@ -5,9 +5,9 @@
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
 from django.test import TestCase
-from Competitie.models import CompetitieMutatie
 from Competitie.test_utils.tijdlijn import zet_competitie_fase_rk_prep, zet_competitie_fase_rk_wedstrijden
 from CompLaagRayon.models import DeelnemerRK
+from CompMutaties.models import MutatieVerzoek
 from TestHelpers.e2ehelpers import E2EHelpers
 from TestHelpers import testdata
 
@@ -77,19 +77,19 @@ class TestCompLaagRayonSporter(E2EHelpers, TestCase):
 
         resp = self.client.post(self.url_wijzig_status_sporter, data={'deelnemer': self.deelnemer.pk})
         self.assert_is_redirect(resp, '/sporter/')
-        self.assertEqual(CompetitieMutatie.objects.count(), 0)
+        self.assertEqual(MutatieVerzoek.objects.count(), 0)
 
         resp = self.client.post(self.url_wijzig_status_sporter, data={'deelnemer': self.deelnemer.pk,
                                                                       'snel': 1,
                                                                       'keuze': 'J'})
         self.assert_is_redirect(resp, '/sporter/')
-        self.assertEqual(CompetitieMutatie.objects.count(), 1)
+        self.assertEqual(MutatieVerzoek.objects.count(), 1)
 
         resp = self.client.post(self.url_wijzig_status_sporter, data={'deelnemer': self.deelnemer.pk,
                                                                       'snel': 1,
                                                                       'keuze': 'N'})
         self.assert_is_redirect(resp, '/sporter/')
-        self.assertEqual(CompetitieMutatie.objects.count(), 2)
+        self.assertEqual(MutatieVerzoek.objects.count(), 2)
 
         # maak de sporter niet meer lid bij een vereniging
         self.deelnemer.refresh_from_db()
@@ -100,7 +100,7 @@ class TestCompLaagRayonSporter(E2EHelpers, TestCase):
                                                                       'snel': 1,
                                                                       'keuze': 'J'})
         self.assert404(resp, 'Je moet lid zijn bij een vereniging')
-        self.assertEqual(CompetitieMutatie.objects.count(), 2)
+        self.assertEqual(MutatieVerzoek.objects.count(), 2)
 
         # zet de competitie door, zodat aanmelden/afmelden niet meer mag
         comp = self.deelnemer.kamp.competitie

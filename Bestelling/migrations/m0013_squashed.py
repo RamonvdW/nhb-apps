@@ -41,18 +41,10 @@ class Migration(migrations.Migration):
 
     # volgorde afdwingen
     dependencies = [
-        ('Account', 'm0032_squashed'),
-        ('BasisTypen', 'm0062_squashed'),
+        ('Account', 'm0034_squashed'),
+        ('BasisTypen', 'm0064_squashed'),
         ('Betaal', 'm0026_squashed'),
-        #('Evenement', 'm0002_bedragen'),
-        #('Evenement', 'm0003_bestelling'),
-        #('Opleiding', 'm0006_squashed'),
-        #('Opleiding', 'm0008_bestelling'),
         ('Sporter', 'm0033_squashed'),
-        #('Webwinkel', 'm0009_squashed'),
-        #('Webwinkel', 'm0010_bestelling'),
-        #('Wedstrijden', 'm0057_squashed'),
-        #('Wedstrijden', 'm0060_bestelling'),
     ]
 
     # migratie functies

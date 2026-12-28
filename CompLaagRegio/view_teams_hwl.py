@@ -14,9 +14,10 @@ from django.utils.safestring import mark_safe
 from django.contrib.auth.mixins import UserPassesTestMixin
 from Account.models import get_account
 from BasisTypen.models import TeamType
-from Competitie.models import CompetitieTeamKlasse, update_uitslag_teamcompetitie
+from Competitie.models import CompetitieTeamKlasse
 from Competitie.tijdlijn import maak_comp_fase_beschrijvingen
 from CompLaagRegio.models import RegioComp, RegioDeelnemer, RegioTeam, RegioRondeTeam
+from CompLaagRegio.operations.uitslag import update_uitslag_teamcompetitie
 from Functie.definities import Rol
 from Functie.rol import rol_get_huidige_functie
 from Score.definities import AG_NUL, AG_DOEL_TEAM

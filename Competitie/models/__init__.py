@@ -7,13 +7,11 @@
 from .competitie import Competitie, get_competitie_boog_typen
 from .klassen import CompetitieIndivKlasse, CompetitieTeamKlasse, get_competitie_indiv_leeftijdsklassen
 from .match import CompetitieMatch
-from .mutatie import CompetitieMutatie, CompetitieTaken, update_uitslag_teamcompetitie
 
 
 __all__ = [
     'Competitie', 'CompetitieIndivKlasse', 'CompetitieTeamKlasse', 'CompetitieMatch',
     'get_competitie_boog_typen', 'get_competitie_indiv_leeftijdsklassen',
-    'CompetitieMutatie', 'CompetitieTaken', 'update_uitslag_teamcompetitie'
 ]
 
 

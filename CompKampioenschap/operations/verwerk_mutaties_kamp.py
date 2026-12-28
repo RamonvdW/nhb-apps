@@ -6,9 +6,7 @@
 
 from django.conf import settings
 from django.utils import timezone
-from Competitie.definities import MUTATIE_MAAK_WEDSTRIJDFORMULIEREN, MUTATIE_UPDATE_DIRTY_WEDSTRIJDFORMULIEREN
-from Competitie.models import Competitie, CompetitieMatch, CompetitieMutatie
-from CompKampioenschap.operations import maak_mutatie_update_dirty_wedstrijdformulieren
+from Competitie.models import Competitie, CompetitieMatch
 from CompKampioenschap.operations import iter_indiv_wedstrijdformulieren, iter_teams_wedstrijdformulieren
 from CompKampioenschap.operations.wedstrijdformulieren_indiv_update import UpdateIndivWedstrijdFormulier
 from CompKampioenschap.operations.wedstrijdformulieren_teams import UpdateTeamsWedstrijdFormulier
@@ -17,6 +15,9 @@ from CompKampioenschap.operations.storage_wedstrijdformulieren import (StorageWe
 from CompKampioenschap.operations.monitor_wedstrijdformulieren import MonitorGoogleSheetsWedstrijdformulieren
 from CompLaagBond.models import KampBK
 from CompLaagRayon.models import KampRK
+from CompMutaties.definities import MUTATIE_MAAK_WEDSTRIJDFORMULIEREN, MUTATIE_UPDATE_DIRTY_WEDSTRIJDFORMULIEREN
+from CompMutaties.models import MutatieVerzoek
+from CompMutaties.operations import maak_mutatie_update_dirty_wedstrijdformulieren
 from GoogleDrive.operations import StorageGoogleSheet, StorageError
 import time
 
@@ -34,7 +35,7 @@ class VerwerkCompKampMutaties:
         self.stdout = stdout
         self._achtergrond_monitor = None
 
-    def _verwerk_mutatie_maak_wedstrijdformulieren(self, mutatie):
+    def _verwerk_mutatie_maak_wedstrijdformulieren(self, mutatie: MutatieVerzoek):
         """ maak alle Google Sheet wedstrijdformulieren aan in de gedeelde Google Drive folders
             deze mutatie wordt opgestart zodra de toestemming binnen is.
         """
@@ -65,7 +66,7 @@ class VerwerkCompKampMutaties:
             msg += '   %s\n' % str(err)
             self.stdout.write('[ERROR] {CompKampioenschap.verwerk_mutaties} ' + msg)
 
-    def _verwerk_mutatie_update_dirty_wedstrijdformulieren(self, mutatie):
+    def _verwerk_mutatie_update_dirty_wedstrijdformulieren(self, mutatie: MutatieVerzoek):
         begin_jaar = mutatie.competitie.begin_jaar
         self.stdout.write('[INFO] Update dirty wedstrijdformulieren')
         sheet = None
@@ -166,7 +167,7 @@ class VerwerkCompKampMutaties:
         MUTATIE_UPDATE_DIRTY_WEDSTRIJDFORMULIEREN: _verwerk_mutatie_update_dirty_wedstrijdformulieren,
     }
 
-    def verwerk(self, mutatie: CompetitieMutatie) -> bool:
+    def verwerk(self, mutatie: MutatieVerzoek) -> bool:
         """ Verwerk een mutatie die via de database tabel ontvangen is """
 
         code = mutatie.mutatie

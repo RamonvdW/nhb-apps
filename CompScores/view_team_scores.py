@@ -10,8 +10,9 @@ from django.views.generic import TemplateView
 from django.core.exceptions import PermissionDenied
 from django.utils.safestring import mark_safe
 from django.contrib.auth.mixins import UserPassesTestMixin
-from Competitie.models import Competitie, CompetitieMatch, update_uitslag_teamcompetitie
+from Competitie.models import Competitie, CompetitieMatch
 from CompLaagRegio.models import RegioComp, RegioRonde, RegioDeelnemer, RegioRondeTeam, RegioPoule
+from CompLaagRegio.operations.uitslag import update_uitslag_teamcompetitie
 from Functie.definities import Rol
 from Functie.rol import rol_get_huidige, rol_get_huidige_functie
 from Score.definities import SCORE_WAARDE_VERWIJDERD, SCORE_TYPE_SCORE, SCORE_TYPE_GEEN

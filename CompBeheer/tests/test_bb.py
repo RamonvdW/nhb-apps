@@ -7,12 +7,13 @@
 from django.test import TestCase
 from BasisTypen.models import BoogType
 from Competitie.definities import INSCHRIJF_METHODE_1, INSCHRIJF_METHODE_2, INSCHRIJF_METHODE_3, DAGDEEL_AFKORTINGEN
-from Competitie.models import Competitie, CompetitieIndivKlasse, CompetitieTeamKlasse, CompetitieMutatie
+from Competitie.models import Competitie, CompetitieIndivKlasse, CompetitieTeamKlasse
 from Competitie.operations import competities_aanmaken, aanvangsgemiddelden_vaststellen_voor_afstand
 from Competitie.test_utils.tijdlijn import zet_competitie_fase_regio_prep, zet_competitie_fase_afsluiten
 from CompLaagBond.models import KampBK
 from CompLaagRayon.models import KampRK
 from CompLaagRegio.models import RegioComp
+from CompMutaties.models import MutatieVerzoek
 from Functie.tests.helpers import maak_functie
 from Geo.models import Regio
 from HistComp.definities import HISTCOMP_TYPE_18, HIST_BOGEN_DEFAULT
@@ -353,11 +354,11 @@ class TestCompBeheerBB(E2EHelpers, TestCase):
         # geen parameters nodig
         self.assertEqual(Competitie.objects.count(), 0)
         self.assertEqual(RegioComp.objects.count(), 0)
-        self.assertEqual(0, CompetitieMutatie.objects.count())
+        self.assertEqual(0, MutatieVerzoek.objects.count())
         with self.assert_max_queries(20):
             resp = self.client.post(self.url_aanmaken, {'snel': 1})
         self.assert_is_redirect(resp, self.url_kies)
-        self.assertEqual(1, CompetitieMutatie.objects.count())       # voor achtergrondtaak
+        self.assertEqual(1, MutatieVerzoek.objects.count())       # voor achtergrondtaak
 
     def test_dubbel_aanmaken(self):
         self.e2e_login_and_pass_otp(self.testdata.account_bb)

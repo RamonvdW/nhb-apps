@@ -6,19 +6,12 @@
 
 from .maak_deelnemerslijst_indiv import maak_deelnemerslijst_bk_indiv
 from .maak_deelnemerslijst_teams import maak_deelnemerslijst_bk_teams
-from .maak_mutaties_bk import (maak_mutatie_kamp_aanmelden_bk_indiv, maak_mutatie_kamp_afmelden_bk_indiv,
-                               maak_mutatie_kamp_bk_wijzig_cut, maak_mutatie_verplaats_bk_deelnemer_kleine_klasse,
-                               maak_mutatie_kamp_bk_teams_nummeren)
 from .verwerk_mutaties_bk import VerwerkMutatiesBond
 
-__all__ = ['VerwerkMutatiesBond',
-           'maak_deelnemerslijst_bk_indiv',
-           'maak_deelnemerslijst_bk_teams',
-           'maak_mutatie_kamp_aanmelden_bk_indiv',
-           'maak_mutatie_kamp_afmelden_bk_indiv',
-           'maak_mutatie_kamp_bk_wijzig_cut',
-           'maak_mutatie_verplaats_bk_deelnemer_kleine_klasse',
-           'maak_mutatie_kamp_bk_teams_nummeren',
-           ]
+__all__ = [
+    'VerwerkMutatiesBond',
+    'maak_deelnemerslijst_bk_indiv',
+    'maak_deelnemerslijst_bk_teams',
+]
 
 # end of file

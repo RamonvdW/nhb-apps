@@ -5,10 +5,10 @@
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
 from django.test import TestCase
-from Competitie.models import CompetitieMutatie
 from Competitie.test_utils.tijdlijn import (zet_competitie_fase_rk_prep, zet_competitie_fase_regio_afsluiten,
                                             zet_competitie_fase_rk_wedstrijden)
 from CompLaagRayon.models import DeelnemerRK
+from CompMutaties.models import MutatieVerzoek
 from TestHelpers.e2ehelpers import E2EHelpers
 from TestHelpers import testdata
 
@@ -118,18 +118,18 @@ class TestCompLaagRayonBko(E2EHelpers, TestCase):
         self.assert404(resp, "Geen vereniging")
 
         # nu echt toevoegen
-        self.assertEqual(0, CompetitieMutatie.objects.count())
+        self.assertEqual(0, MutatieVerzoek.objects.count())
         deelnemer = self.testdata.comp18_deelnemers[2]
         url = self.url_extra_toevoegen % (self.testdata.comp18.pk, deelnemer.pk)
         resp = self.client.post(url, {'snel': 1})
         self.assert_is_redirect_not_plein(resp)
-        self.assertEqual(1, CompetitieMutatie.objects.count())
+        self.assertEqual(1, MutatieVerzoek.objects.count())
 
         # nog een keer toevoegen
         url = self.url_extra_toevoegen % (self.testdata.comp18.pk, deelnemer.pk)
         resp = self.client.post(url)
         self.assert_is_redirect_not_plein(resp)
-        self.assertEqual(1, CompetitieMutatie.objects.count())
+        self.assertEqual(1, MutatieVerzoek.objects.count())
 
         # error handling
         url = self.url_extra_deelnemer % 999999

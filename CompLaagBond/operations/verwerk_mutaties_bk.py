@@ -5,16 +5,16 @@
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
 from django.utils import timezone
-from Competitie.definities import (DEELNAME_JA, DEELNAME_NEE,
-                                   MUTATIE_KAMP_AANMELDEN_BK_INDIV, MUTATIE_KAMP_AFMELDEN_BK_INDIV,
-                                   MUTATIE_KAMP_BK_VERPLAATS_KLASSE_INDIV, MUTATIE_KAMP_BK_TEAMS_NUMMEREN,
-                                   MUTATIE_KAMP_BK_WIJZIG_INDIV_CUT)
-from Competitie.models import CompetitieMutatie
-from CompKampioenschap.operations import (maak_mutatie_update_dirty_wedstrijdformulieren, zet_dirty,
-                                          bepaal_kamp_indiv_deelnemerslijst,
+from Competitie.definities import DEELNAME_JA, DEELNAME_NEE
+from CompKampioenschap.operations import (zet_dirty, bepaal_kamp_indiv_deelnemerslijst,
                                           kamp_deelnemer_afmelden, kamp_deelnemer_opnieuw_aanmelden,
                                           _indiv_verlaag_cut, _indiv_verhoog_cut)
 from CompLaagBond.models import KampBK, TeamBK, CutBK
+from CompMutaties.definities import (MUTATIE_KAMP_AANMELDEN_BK_INDIV, MUTATIE_KAMP_AFMELDEN_BK_INDIV,
+                                     MUTATIE_KAMP_BK_VERPLAATS_KLASSE_INDIV, MUTATIE_KAMP_BK_TEAMS_NUMMEREN,
+                                     MUTATIE_KAMP_BK_WIJZIG_INDIV_CUT)
+from CompMutaties.models import MutatieVerzoek
+from CompMutaties.operations import maak_mutatie_update_dirty_wedstrijdformulieren
 
 
 class VerwerkMutatiesBond:
@@ -38,7 +38,7 @@ class VerwerkMutatiesBond:
 
         maak_mutatie_update_dirty_wedstrijdformulieren(comp)
 
-    def _verwerk_mutatie_bk_teams_opnieuw_nummeren(self, mutatie: CompetitieMutatie):
+    def _verwerk_mutatie_bk_teams_opnieuw_nummeren(self, mutatie: MutatieVerzoek):
         self.stdout.write('[INFO] Verwerk mutatie %s: BK teams opnieuw nummeren' % mutatie.pk)
         deelkamp = mutatie.kamp_bk
         team_klasse = mutatie.team_klasse
@@ -86,7 +86,7 @@ class VerwerkMutatiesBond:
         # zorg dat het google sheet bijgewerkt worden
         self._zet_dirty(deelkamp, team_klasse.pk, is_team=True)
 
-    def _verwerk_mutatie_kamp_aanmelden_bk_indiv(self, mutatie: CompetitieMutatie):
+    def _verwerk_mutatie_kamp_aanmelden_bk_indiv(self, mutatie: MutatieVerzoek):
         self.stdout.write('[INFO] Verwerk mutatie %s: aanmelden BK' % mutatie.pk)
 
         now = timezone.now()
@@ -111,7 +111,7 @@ class VerwerkMutatiesBond:
             # zorg dat het google sheet bijgewerkt worden
             self._zet_dirty(deelnemer.kamp, deelnemer.indiv_klasse.pk, is_team=False)
 
-    def _verwerk_mutatie_kamp_afmelden_bk_indiv(self, mutatie: CompetitieMutatie):
+    def _verwerk_mutatie_kamp_afmelden_bk_indiv(self, mutatie: MutatieVerzoek):
         self.stdout.write('[INFO] Verwerk mutatie %s: afmelden BK' % mutatie.pk)
         deelnemer_bk = mutatie.deelnemer_bk
 
@@ -120,7 +120,7 @@ class VerwerkMutatiesBond:
         # zorg dat het google sheet bijgewerkt worden
         self._zet_dirty(deelnemer_bk.kamp, deelnemer_bk.indiv_klasse.pk, is_team=False)
 
-    def _verwerk_mutatie_kamp_bk_verplaats_deelnemer_naar_andere_klasse(self, mutatie: CompetitieMutatie):
+    def _verwerk_mutatie_kamp_bk_verplaats_deelnemer_naar_andere_klasse(self, mutatie: MutatieVerzoek):
         """ verplaats deelnemer van zijn huidige klasse
             naar de klasse indiv_klasse (CompetitieIndivKlasse)
             en pas daarbij de volgorde en rank aan
@@ -147,7 +147,7 @@ class VerwerkMutatiesBond:
             # stel de deelnemerslijst van de nieuwe klasse opnieuw op
             bepaal_kamp_indiv_deelnemerslijst(deelkamp, indiv_klasse)
 
-    def _verwerk_mutatie_kamp_bk_wijzig_cut(self, mutatie: CompetitieMutatie):
+    def _verwerk_mutatie_kamp_bk_wijzig_cut(self, mutatie: MutatieVerzoek):
         self.stdout.write('[INFO] Verwerk mutatie %s: aangepaste limiet (cut)' % mutatie.pk)
 
         cut_oud = mutatie.cut_oud
@@ -189,7 +189,7 @@ class VerwerkMutatiesBond:
         MUTATIE_KAMP_BK_TEAMS_NUMMEREN: _verwerk_mutatie_bk_teams_opnieuw_nummeren,
     }
 
-    def verwerk(self, mutatie: CompetitieMutatie) -> bool:
+    def verwerk(self, mutatie: MutatieVerzoek) -> bool:
         """ Verwerk een mutatie die via de database tabel ontvangen is """
 
         code = mutatie.mutatie

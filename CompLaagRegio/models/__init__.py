@@ -17,8 +17,7 @@ __all__ = [
     'RegioTeam',
     'RegioRondeTeam',
     'RegioDeelnemer',
-    'RegioPoule'
+    'RegioPoule',
 ]
-
 
 # end of file

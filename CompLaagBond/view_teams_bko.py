@@ -15,8 +15,8 @@ from Account.models import get_account
 from BasisTypen.definities import ORGANISATIE_WA
 from BasisTypen.models import BoogType
 from Competitie.definities import DEELNAME_JA, DEELNAME_NEE, DEELNAME2STR
-from CompLaagBond.operations import maak_mutatie_kamp_bk_teams_nummeren
 from CompLaagBond.models import KampBK, TeamBK
+from CompMutaties.operations import maak_mutatie_kamp_bk_teams_nummeren
 from Functie.definities import Rol
 from Functie.rol import rol_get_huidige_functie, rol_get_beschrijving
 

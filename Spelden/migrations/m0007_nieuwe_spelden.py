@@ -538,8 +538,8 @@ class Migration(migrations.Migration):
 
     # volgorde afdwingen
     dependencies = [
-        ('Account', 'm0032_squashed'),
-        ('BasisTypen', 'm0062_squashed'),
+        ('Account', 'm0034_squashed'),
+        ('BasisTypen', 'm0064_squashed'),
         ('Spelden', 'm0006_squashed'),
         ('Sporter', 'm0033_squashed'),
         ('Wedstrijden', 'm0063_squashed'),

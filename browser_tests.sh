@@ -147,7 +147,6 @@ PID_TAIL=$(jobs -p | tail -1)
 # let op: dit reset NIET de migraties, die blijven gedaan. Statische records aangemaakt door migratie zijn dus weg.
 ./manage.py flush --database=test --noinput &>>"$LOG"
 # maak records aan die de achtergrondtaken nodig hebben
-./manage.py shell --settings="$SETTINGS_AUTOTEST_BROWSER" -v 0 -c 'CompetitieTaken.objects.using("test").create()'
 ./manage.py shell --settings="$SETTINGS_AUTOTEST_BROWSER" -v 0 -c 'Functie.objects.using("test").create(rol="CS", beschrijving="CS")'
 ./manage.py shell --settings="$SETTINGS_AUTOTEST_BROWSER" -v 0 -c 'rayon=Rayon.objects.using("test").create(rayon_nr=5, naam="Rayon 5"); Regio.objects.using("test").create(regio_nr=117, rayon=rayon, rayon_nr=5)'
 ./manage.py shell --settings="$SETTINGS_AUTOTEST_BROWSER" -v 0 -c 'regio=Regio.objects.using("test").get(regio_nr=117); Vereniging.objects.using("test").create(ver_nr=1368, naam="Bondsbureau", regio=regio)'

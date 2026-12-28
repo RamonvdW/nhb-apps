@@ -7,13 +7,14 @@
 from django.test import TestCase
 from BasisTypen.models import BoogType, TeamType
 from Competitie.definities import DEELNAME_NEE, DEELNAME_JA, DEELNAME_ONBEKEND, INSCHRIJF_METHODE_1
-from Competitie.models import Competitie, CompetitieIndivKlasse, CompetitieTeamKlasse, CompetitieMutatie
+from Competitie.models import Competitie, CompetitieIndivKlasse, CompetitieTeamKlasse
 from Competitie.operations import competities_aanmaken
 from Competitie.test_utils.tijdlijn import (evaluatie_datum, zet_competitie_fase_rk_prep,
                                             zet_competitie_fase_regio_afsluiten)
 from CompLaagBond.models import KampBK
 from CompLaagRayon.models import KampRK, DeelnemerRK, TeamRK, CutRK
 from CompLaagRegio.models import RegioComp, RegioDeelnemer
+from CompMutaties.models import MutatieVerzoek
 from Functie.tests.helpers import maak_functie
 from Geo.models import Rayon, Regio, Cluster
 from Locatie.models import WedstrijdLocatie
@@ -212,7 +213,7 @@ class TestCompLaagRayonPlanning(E2EHelpers, TestCase):
                     indiv_klasse=self.klasse_c,
                     limiet=20)
 
-    def competitie_sluit_alle_regiocompetities(self, comp):
+    def competitie_sluit_alle_regiocompetities(self, comp: Competitie):
         # deze functie sluit alle regiocompetities af zodat de competitie in fase G komt
         comp.bepaal_fase()
         self.assertEqual(comp.fase_indiv, 'G')
@@ -907,27 +908,27 @@ class TestCompLaagRayonPlanning(E2EHelpers, TestCase):
         self.assertEqual(resp.status_code, 200)     # 200 = OK
         self.assert_html_ok(resp)
 
-        self.assertEqual(CompetitieMutatie.objects.count(), 0)
+        self.assertEqual(MutatieVerzoek.objects.count(), 0)
 
         with self.assert_max_queries(20):
             self.client.post(url, {'bevestig': '0', 'afmelden': '0', 'snel': 1})
-        self.assertEqual(CompetitieMutatie.objects.count(), 0)
+        self.assertEqual(MutatieVerzoek.objects.count(), 0)
 
         with self.assert_max_queries(20):
             self.client.post(url, {'bevestig': '0', 'afmelden': '1', 'snel': 1})
-        self.assertEqual(CompetitieMutatie.objects.count(), 1)
+        self.assertEqual(MutatieVerzoek.objects.count(), 1)
 
         # bevestigen mag niet, want geen lid bij vereniging
         with self.assert_max_queries(20):
             self.client.post(url, {'bevestig': '1', 'afmelden': '0', 'snel': 1})
-        self.assertEqual(CompetitieMutatie.objects.count(), 1)
+        self.assertEqual(MutatieVerzoek.objects.count(), 1)
 
         # verbouw 'time' en voer een test uit zonder 'snel'
         time.sleep = self._dummy_sleep
         with self.assert_max_queries(20):
             self.client.post(url, {'bevestig': '0', 'afmelden': '1'})
         time.sleep = sleep_oud
-        self.assertEqual(CompetitieMutatie.objects.count(), 2)
+        self.assertEqual(MutatieVerzoek.objects.count(), 2)
 
     def test_wijzig_status_hwl(self):
         # HWL

@@ -14,8 +14,8 @@ from Account.models import get_account
 from Competitie.definities import TEAM_PUNTEN_MODEL_FORMULE1, TEAM_PUNTEN_MODEL_TWEE
 from Competitie.models import Competitie, CompetitieTeamKlasse
 from CompLaagRegio.models import RegioComp, RegioTeam, RegioPoule, RegioDeelnemer
-from CompLaagRegio.operations.maak_mutatie_regio import maak_mutatie_regio_team_ronde
 from CompLaagRegio.operations.bepaal_wedstrijdpunten import bepaal_wedstrijdpunten
+from CompMutaties.operations import maak_mutatie_regio_team_ronde
 from Functie.definities import Rol
 from Functie.rol import rol_get_huidige_functie, rol_get_beschrijving
 from Geo.models import Rayon

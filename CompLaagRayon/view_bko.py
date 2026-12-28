@@ -16,8 +16,8 @@ from Competitie.definities import DEELNAME_JA, DEELNAME_NEE, KAMP_RANK_BLANCO
 from Competitie.models import Competitie
 from Competitie.operations import KlasseBepaler
 from CompLaagRayon.models import KampRK, DeelnemerRK
-from CompLaagRayon.operations import maak_mutatie_extra_rk_deelnemer
 from CompLaagRegio.models import RegioDeelnemer
+from CompMutaties.operations import maak_mutatie_extra_rk_deelnemer
 from Functie.definities import Rol
 from Functie.rol import rol_get_huidige_functie
 from Logboek.operations import schrijf_in_logboek
