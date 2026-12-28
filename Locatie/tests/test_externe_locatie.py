@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-#  Copyright (c) 2020-2025 Ramon van der Winkel.
+#  Copyright (c) 2020-2026 Ramon van der Winkel.
 #  All rights reserved.
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
@@ -10,10 +10,11 @@ from Functie.tests.helpers import maak_functie
 from Geo.models import Rayon, Regio
 from Locatie.definities import BAAN_TYPE_EXTERN
 from Locatie.models import WedstrijdLocatie
+from Secretaris.models import Secretaris
 from Sporter.models import Sporter
 from TestHelpers.e2ehelpers import E2EHelpers
 from TestHelpers import testdata
-from Vereniging.models import Vereniging, Secretaris
+from Vereniging.models import Vereniging
 import datetime
 
 

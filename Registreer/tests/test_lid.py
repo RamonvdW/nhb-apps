@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-#  Copyright (c) 2019-2025 Ramon van der Winkel.
+#  Copyright (c) 2019-2026 Ramon van der Winkel.
 #  All rights reserved.
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
@@ -12,8 +12,9 @@ from Mailer.models import MailQueue
 from TijdelijkeCodes.models import TijdelijkeCode
 from TestHelpers.e2ehelpers import E2EHelpers
 from TestHelpers import testdata
+from Secretaris.models import Secretaris
 from Sporter.models import Sporter
-from Vereniging.models import Vereniging, Secretaris
+from Vereniging.models import Vereniging
 import datetime
 
 

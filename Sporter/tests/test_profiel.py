@@ -22,12 +22,13 @@ from Records.models import IndivRecord
 from Registreer.definities import REGISTRATIE_FASE_COMPLEET
 from Registreer.models import GastRegistratie
 from Score.models import Aanvangsgemiddelde, AanvangsgemiddeldeHist
+from Secretaris.models import Secretaris
 from Spelden.models import Speld, SpeldToegekend
 from Sporter.models import Sporter, SporterBoog
 from Sporter.operations import get_sporterboog
 from TestHelpers.e2ehelpers import E2EHelpers
 from TestHelpers.testdata import TestData
-from Vereniging.models import Vereniging, Secretaris
+from Vereniging.models import Vereniging
 from Wedstrijden.definities import (WEDSTRIJD_INSCHRIJVING_STATUS_DEFINITIEF, WEDSTRIJD_STATUS_GEACCEPTEERD,
                                     WEDSTRIJD_DISCIPLINE_INDOOR)
 from Wedstrijden.models import Wedstrijd, WedstrijdSessie, WedstrijdInschrijving

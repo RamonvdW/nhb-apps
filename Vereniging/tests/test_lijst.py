@@ -14,10 +14,11 @@ from Geo.models import Rayon, Regio, Cluster
 from Locatie.definities import (BAAN_TYPE_BUITEN, BAAN_TYPE_EXTERN, BAAN_TYPE_ONBEKEND,
                                 BAAN_TYPE_BINNEN_BUITEN, BAAN_TYPE_BINNEN_VOLLEDIG_OVERDEKT)
 from Locatie.models import WedstrijdLocatie
+from Secretaris.models import Secretaris
 from Sporter.models import Sporter
 from TestHelpers.e2ehelpers import E2EHelpers
 from TestHelpers import testdata
-from Vereniging.models import Vereniging, Secretaris
+from Vereniging.models import Vereniging
 import datetime
 
 

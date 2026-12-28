@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-#  Copyright (c) 2020-2025 Ramon van der Winkel.
+#  Copyright (c) 2020-2026 Ramon van der Winkel.
 #  All rights reserved.
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
@@ -11,10 +11,11 @@ from Geo.models import Regio, Cluster
 from Locatie.definities import (BAAN_TYPE_ONBEKEND, BAAN_TYPE_BINNEN_VOLLEDIG_OVERDEKT, BAAN_TYPE_BINNEN_BUITEN,
                                 BAAN_TYPE_BUITEN, BAAN_TYPE_EXTERN)
 from Locatie.models import WedstrijdLocatie
+from Secretaris.models import Secretaris
 from Sporter.models import Sporter
 from TestHelpers.e2ehelpers import E2EHelpers
 from TestHelpers import testdata
-from Vereniging.models import Vereniging, Secretaris
+from Vereniging.models import Vereniging
 import datetime
 
 

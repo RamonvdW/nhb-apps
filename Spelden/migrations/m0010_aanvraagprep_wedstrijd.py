@@ -15,7 +15,7 @@ class Migration(migrations.Migration):
     dependencies = [
         ('Bestelling', 'm0014_rename'),
         ('Spelden', 'm0009_aanvraag_fixes'),
-        ('Wedstrijden', 'm0067_kwalificatiescore_uitslag'),
+        ('Wedstrijden', 'm0068_squashed'),
     ]
 
     # migratie functies
