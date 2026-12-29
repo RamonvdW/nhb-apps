@@ -23,7 +23,7 @@ charset-normalizer==3.5.3
     # via
     #   -r requirements.txt
     #   requests
-coverage==7.18.0
+coverage==7.18.1
     # via
     #   -r requirements_dev.in
     #   django-coverage-plugin
