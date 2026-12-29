@@ -114,7 +114,7 @@ oauthlib==4.0.1
     #   requests-oauthlib
 openpyxl==3.1.5
     # via -r requirements.txt
-#opentelemetry-api==1.46.2
+opentelemetry-api==1.46.2
     # via
     #   -r requirements.txt
     #   google-api-core
@@ -210,7 +210,7 @@ typing-extensions==4.16.0
     #   -r requirements.txt
     #   beautifulsoup4
     #   grpcio
-    #   #opentelemetry-api
+    #   opentelemetry-api
     #   selenium
 uritemplate==4.2.0
     # via

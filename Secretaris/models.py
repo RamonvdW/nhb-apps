@@ -27,7 +27,7 @@ class Secretaris(models.Model):
 
     class Meta:
         """ meta data voor de admin interface """
-        verbose_name_plural = verbose_name = "Secretaris Vereniging"
+        verbose_name_plural = verbose_name = "Secretaris"
 
     def __str__(self):
         return "[%s] %s: %s" % (self.vereniging.ver_nr, self.vereniging.naam,

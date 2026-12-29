@@ -66,18 +66,21 @@ class TestFunctieRol(E2EHelpers, TestCase):
         # normale situatie
         self.account_normaal.email_is_bevestigd = True
         self.account_normaal.save(update_fields=['email_is_bevestigd'])
-        added = koppel_account_aan_functie_sec(self.ver1, self.account_normaal)
+        added = koppel_account_aan_functie_sec(self.ver1, self.account_normaal, dryrun=True)
         self.assertTrue(added)
-        self.assertEqual(self.functie_sec.accounts.count(), 1)
+        self.assertEqual(self.functie_sec.accounts.count(), 0)  # komt door dryrun
 
         self.assertEqual(MailQueue.objects.count(), 1)
         mail = MailQueue.objects.first()
         self.assert_email_html_ok(mail, 'email_functie/rollen-gewijzigd.dtl')
         self.assert_consistent_email_html_text(mail)
 
+        # nog een keer, zonder dryrun
+        added = koppel_account_aan_functie_sec(self.ver1, self.account_normaal)
+        self.assertTrue(added)
+        self.assertEqual(self.functie_sec.accounts.count(), 1)
+
         # dubbel koppelen wordt voorkomen
-        added = koppel_account_aan_functie_sec(self.ver1, self.account_normaal, dryrun=True)
-        self.assertFalse(added)
         added = koppel_account_aan_functie_sec(self.ver1, self.account_normaal)
         self.assertFalse(added)
         self.assertEqual(self.functie_sec.accounts.count(), 1)

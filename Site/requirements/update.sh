@@ -23,10 +23,10 @@ do
 done
 
 # remove opentelemetry
-for req in requirements.txt requirements_dev.txt
-do
-    sed -i -- 's/opentelemetry/#opentelemetry/g' "$req"
-done
+#for req in requirements.txt requirements_dev.txt
+#do
+#    sed -i -- 's/opentelemetry/#opentelemetry/g' "$req"
+#done
 
 echo
 echo "Press ENTER to start pip-sync (or ^C to abort)"
