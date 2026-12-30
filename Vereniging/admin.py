@@ -16,7 +16,7 @@ class VerenigingAdmin(admin.ModelAdmin):
     search_fields = ('naam', 'ver_nr')
 
     # filter mogelijkheid
-    list_filter = ('regio__rayon_nr', 'geen_wedstrijden', 'regio',)
+    list_filter = ('is_actief', 'regio__rayon_nr', 'geen_wedstrijden', 'regio',)
 
     list_select_related = True
 

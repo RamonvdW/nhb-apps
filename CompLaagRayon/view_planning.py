@@ -98,9 +98,9 @@ class RayonPlanningView(UserPassesTestMixin, TemplateView):
                     .exclude(team_klasse=None)
                     .select_related('team_klasse')):
             try:
-                team_klasse2count[obj.team_klasse.pk] += 4
+                team_klasse2count[obj.team_klasse.pk] += 3
             except KeyError:
-                team_klasse2count[obj.team_klasse.pk] = 4
+                team_klasse2count[obj.team_klasse.pk] = 3
         # for
 
         for wkl in (CompetitieIndivKlasse

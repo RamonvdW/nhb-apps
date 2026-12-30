@@ -30,9 +30,7 @@ class Secretaris(models.Model):
         verbose_name_plural = verbose_name = "Secretaris"
 
     def __str__(self):
-        return "[%s] %s: %s" % (self.vereniging.ver_nr, self.vereniging.naam,
-                                " + ".join([sporter.lid_nr_en_volledige_naam()
-                                            for sporter in self.sporters.all()]))
+        return "[%s]" % self.vereniging_id
 
 
 # end of file
