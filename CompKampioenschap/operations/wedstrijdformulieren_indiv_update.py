@@ -240,11 +240,8 @@ class UpdateIndivWedstrijdFormulier:
         else:
             self.sheet.hide_sheet('Finales 8')
 
-        # minimaal 4
-        if self._max_naar_finales >= 4:
-            self.sheet.toon_sheet('Finales 4')
-        else:
-            self.sheet.hide_sheet('Finales 4')
+        # bij minder dan 8 is het finales 4 blad nodig
+        self.sheet.toon_sheet('Finales 4')
 
     def _schrijf_update(self, bestand: Bestand, match: CompetitieMatch):
         self._schrijf_kopje(match)
