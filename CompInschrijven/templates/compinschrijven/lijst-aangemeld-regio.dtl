@@ -131,12 +131,12 @@
                     </tr>
 
                     <tr class="sv-table-header">
-                        <td rowspan="{{ obj.aantal_regels }}" class="sv-table-zijrand"></td>
+                        <td rowspan="{{ obj.aantal_regels }}" class="sv-table-zijrand-links"></td>
                         <th>Vereniging</th>
                         <th class="center"><span class="hide-on-small-only">Aanvangsgemiddelde</span><span class="hide-on-med-and-up">AG</span></th>
                         <th>Sporter</th>
                         <th>Notities</th>
-                        <td rowspan="{{ obj.aantal_regels }}" class="sv-table-zijrand"></td>
+                        <td rowspan="{{ obj.aantal_regels }}" class="sv-table-zijrand-rechts"></td>
                     </tr>
 
                 {% endif %}

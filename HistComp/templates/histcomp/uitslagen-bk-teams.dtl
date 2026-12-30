@@ -86,7 +86,7 @@
                     </tr>
 
                     <tr class="sv-table-header">
-                        <td rowspan="{{ team.aantal_in_groep }}" class="sv-table-zijrand"></td>
+                        <td rowspan="{{ team.aantal_in_groep }}" class="sv-table-zijrand-links"></td>
                         <th></th>   <!-- rank -->
                         <th>
                             <span class="hide-on-med-and-up">Ver</span>
@@ -95,7 +95,7 @@
                         <th class="{% if toon_teamlid_scores %}right-align{% else %}center{% endif %}" style="padding-right:10px">BK scores</th>
                         <th>Team</th>
                         <th><!-- titel --></th>
-                        <td rowspan="{{ team.aantal_in_groep }}" class="sv-table-zijrand"></td>
+                        <td rowspan="{{ team.aantal_in_groep }}" class="sv-table-zijrand-rechts"></td>
                     </tr>
                 {% endif %}
 

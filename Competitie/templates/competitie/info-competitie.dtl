@@ -234,11 +234,11 @@ Nieuwe sporters krijgen na 3 scores hun speelsterkte vastgesteld.</p>
                     <div class="col s12 m10 offset-m1 l6 offset-l3">
                         <table class="centered">
                             <tr class="sv-table-header">
-                                <td rowspan="4" class="sv-table-zijrand"></td>
+                                <td rowspan="4" class="sv-table-zijrand-links"></td>
                                 <th style="width:33%">Competitie</th>
                                 <th style="width:33%">Pijlen</th>
                                 <th style="width:33%">Knock-out finales</th>
-                                <td rowspan="4" class="sv-table-zijrand"></td>
+                                <td rowspan="4" class="sv-table-zijrand-rechts"></td>
                             </tr>
 
                             <tr>

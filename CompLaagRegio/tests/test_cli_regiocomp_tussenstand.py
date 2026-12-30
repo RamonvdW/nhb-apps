@@ -262,7 +262,7 @@ class TestCompLaagRegioCliRegiocompTussenstand(E2EHelpers, TestCase):
         Score.objects.all().delete()
 
         with self.assert_max_queries(115):
-            f1, f2 = self.run_management_command('regiocomp_tussenstand', '2', '--quick')
+            f1, f2 = self.run_management_command('regiocomp_tussenstand', '1', '--quick')
         self.assertTrue(f1.getvalue() == '')
         self.assertTrue('Klaar' in f2.getvalue())
 
@@ -272,7 +272,7 @@ class TestCompLaagRegioCliRegiocompTussenstand(E2EHelpers, TestCase):
         self._score_opslaan(self.uitslagen[2], self.sporterboog_100001, 124)
 
         with self.assert_max_queries(176):
-            f1, f2 = self.run_management_command('regiocomp_tussenstand', '2', '--quick')
+            f1, f2 = self.run_management_command('regiocomp_tussenstand', '1', '--quick')
         self.assertTrue('Scores voor 1 deelnemers bijgewerkt' in f2.getvalue())
 
         deelnemer = RegioDeelnemer.objects.get(sporterboog=self.sporterboog_100001)
@@ -289,14 +289,9 @@ class TestCompLaagRegioCliRegiocompTussenstand(E2EHelpers, TestCase):
         #           deelnemer.score6, deelnemer.score7,
         #           deelnemer.laagste_score_nr, deelnemer.totaal, deelnemer.gemiddelde))
 
-        # nog een keer - nu wordt er niets bijgewerkt omdat er geen nieuwe scores zijn
-        with self.assert_max_queries(173):
-            f1, f2 = self.run_management_command('regiocomp_tussenstand', '2', '--quick')
-        self.assertTrue('Scores voor 0 deelnemers bijgewerkt' in f2.getvalue())
-
-        # nog een keer met 'all'
+        # nog een keer
         with self.assert_max_queries(174):
-            f1, f2 = self.run_management_command('regiocomp_tussenstand', '2', '--quick', '--all')
+            f1, f2 = self.run_management_command('regiocomp_tussenstand', '1', '--quick')
         # print("f1: %s" % f1.getvalue())
         # print("f2: %s" % f2.getvalue())
         self.assertTrue('Scores voor 1 deelnemers bijgewerkt' in f2.getvalue())
@@ -446,7 +441,7 @@ class TestCompLaagRegioCliRegiocompTussenstand(E2EHelpers, TestCase):
         sporter.save(update_fields=['bij_vereniging'])
 
         with self.assert_max_queries(174):
-            f1, f2 = self.run_management_command('regiocomp_tussenstand', '2', '--all', '--quick')
+            f1, f2 = self.run_management_command('regiocomp_tussenstand', '2', '--quick')
         self.assertFalse("[INFO] Verwerk overstap" in f2.getvalue())
 
         # maak een tweede vereniging aan

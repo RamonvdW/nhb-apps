@@ -118,7 +118,7 @@
                     </td>
                 </tr>
                 <tr class="sv-table-header">
-                    <td rowspan="{{ aantal_regels_niet_af }}" class="sv-table-zijrand"></td>
+                    <td rowspan="{{ aantal_regels_niet_af }}" class="sv-table-zijrand-links"></td>
                     {% if subset_filter %}
                         <th class="center">Regio</th>
                     {% endif %}
@@ -127,7 +127,7 @@
                     <th class="center">Team sterkte</th>
                     <th>Soort team</th>
                     <th><!-- kolom voor de knoppen --></th>
-                    <td rowspan="{{ aantal_regels_niet_af }}" class="sv-table-zijrand"></td>
+                    <td rowspan="{{ aantal_regels_niet_af }}" class="sv-table-zijrand-rechts"></td>
                 </tr>
             {% endif %}
 
@@ -187,7 +187,7 @@
                 </td>
             </tr>
             <tr class="sv-table-header">
-                <td rowspan="{{ klasse.aantal_regels }}" class="sv-table-zijrand"></td>
+                <td rowspan="{{ klasse.aantal_regels }}" class="sv-table-zijrand-links"></td>
                 {% if subset_filter %}
                     <th class="center">Regio</th>
                 {% endif %}
@@ -196,7 +196,7 @@
                 <th class="center">Team sterkte</th>
                 <th class="center">In poule?</th>
                 <th><!-- kolom voor knoppen --></th>
-                <td rowspan="{{ klasse.aantal_regels }}" class="sv-table-zijrand"></td>
+                <td rowspan="{{ klasse.aantal_regels }}" class="sv-table-zijrand-rechts"></td>
             </tr>
 
             {% for team in teams %}

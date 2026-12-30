@@ -62,7 +62,7 @@ def bestel_mutatieverzoek_inschrijven_wedstrijd(account: Account, inschrijving: 
                                     product_pk=inschrijving.pk,
                                     is_verwerkt=False)
 
-    if is_created:
+    if is_created:                # pragma: no branch
         mutatie.save()
 
         # wacht kort op de achtergrondtaak
@@ -78,7 +78,7 @@ def bestel_mutatieverzoek_handmatig_toevoegen_wedstrijd(inschrijving: WedstrijdI
                                     product_pk=inschrijving.pk,
                                     is_verwerkt=False)
 
-    if is_created:
+    if is_created:                # pragma: no branch
         # wacht kort op de achtergrondtaak
         _bestel_ping_achtergrondtaak(mutatie, snel)
 
@@ -93,7 +93,7 @@ def bestel_mutatieverzoek_inschrijven_evenement(account: Account, inschrijving: 
                                     product_pk=inschrijving.pk,
                                     is_verwerkt=False)
 
-    if is_created:
+    if is_created:                # pragma: no branch
         mutatie.save()
 
         # wacht kort op de achtergrondtaak
@@ -110,7 +110,7 @@ def bestel_mutatieverzoek_inschrijven_opleiding(account: Account, inschrijving: 
                                     product_pk=inschrijving.pk,
                                     is_verwerkt=False)
 
-    if is_created:
+    if is_created:                # pragma: no branch
         mutatie.save()
 
         # wacht kort op de achtergrondtaak
@@ -127,7 +127,7 @@ def bestel_mutatieverzoek_webwinkel_keuze(account: Account, keuze: WebwinkelKeuz
                                     product_pk=keuze.pk,
                                     is_verwerkt=False)
 
-    if is_created:
+    if is_created:                # pragma: no branch
         mutatie.save()
 
         # wacht kort op de achtergrondtaak
@@ -144,7 +144,7 @@ def bestel_mutatieverzoek_aanvraag_spelden(account: Account, product: SpeldBeste
                                     product_pk=product.pk,
                                     is_verwerkt=False)
 
-    if is_created:
+    if is_created:                # pragma: no branch
         mutatie.save()
 
         # wacht kort op de achtergrondtaak
@@ -167,7 +167,7 @@ def bestel_mutatieverzoek_verwijder_regel_uit_mandje(account: Account, regel: Be
                                     account=account,
                                     bestelling_regel=regel,
                                     is_verwerkt=False)
-    if is_created:
+    if is_created:                # pragma: no branch
         mutatie.save()
 
         # wacht kort op de achtergrondtaak
@@ -189,7 +189,7 @@ def bestel_mutatieverzoek_maak_bestellingen(account: Account, snel=False):
                                     account=account,
                                     is_verwerkt=False)
 
-    if is_created:
+    if is_created:                # pragma: no branch
         mutatie.save()
 
         # wacht kort op de achtergrondtaak
@@ -208,7 +208,7 @@ def bestel_mutatieverzoek_afmelden_wedstrijd(inschrijving: WedstrijdInschrijving
                                     product_pk=inschrijving.pk,
                                     is_verwerkt=False)
 
-    if is_created:
+    if is_created:                # pragma: no branch
         mutatie.save()
 
         # wacht kort op de achtergrondtaak
@@ -227,7 +227,7 @@ def bestel_mutatieverzoek_afmelden_evenement(inschrijving: EvenementInschrijving
                                     product_pk=inschrijving.pk,
                                     is_verwerkt=False)
 
-    if is_created:
+    if is_created:                # pragma: no branch
         mutatie.save()
 
         # wacht kort op de achtergrondtaak
@@ -246,7 +246,7 @@ def bestel_mutatieverzoek_afmelden_opleiding(inschrijving: OpleidingInschrijving
                                     product_pk=inschrijving.pk,
                                     is_verwerkt=False)
 
-    if is_created:
+    if is_created:                # pragma: no branch
         mutatie.save()
 
         # wacht kort op de achtergrondtaak
@@ -272,7 +272,7 @@ def bestel_mutatieverzoek_betaling_afgerond(betaalactief: BetaalActief, gelukt: 
                                         bestelling=bestelling,
                                         betaling_is_gelukt=gelukt,
                                         is_verwerkt=False)
-        if is_created:
+        if is_created:                # pragma: no branch
             mutatie.save()
 
             # wacht kort op de achtergrondtaak
@@ -290,7 +290,7 @@ def bestel_mutatieverzoek_annuleer(bestelling: Bestelling, snel=False):
                                     code=BESTELLING_MUTATIE_ANNULEER,
                                     bestelling=bestelling,
                                     is_verwerkt=False)
-    if is_created:
+    if is_created:                # pragma: no branch
         mutatie.save()
 
         # wacht kort op de achtergrondtaak
@@ -312,7 +312,7 @@ def bestel_mutatieverzoek_transport(account: Account, transport, snel=False):
                                     account=account,
                                     is_verwerkt=False,
                                     transport=transport)
-    if is_created:
+    if is_created:                # pragma: no branch
         mutatie.save()
 
         # wacht kort op de achtergrondtaak
@@ -347,7 +347,7 @@ def bestel_overboeking_ontvangen(bestelling: Bestelling, bedrag, snel=False):
                                     bedrag_euro=bedrag,
                                     is_verwerkt=False)
 
-    if is_created:
+    if is_created:                # pragma: no branch
         mutatie.save()
 
         # wacht kort op de achtergrondtaak
@@ -375,7 +375,7 @@ def bestel_mutatieverzoek_wedstrijdinschrijving_aanpassen(inschrijving: Wedstrij
                                     wedstrijdklasse=klasse,
                                     is_verwerkt=False)
 
-    if is_created:
+    if is_created:                # pragma: no branch
         mutatie.save()
 
         # wacht kort op de achtergrondtaak

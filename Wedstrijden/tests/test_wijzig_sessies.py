@@ -335,6 +335,11 @@ class TestWedstrijdenWijzigSessies(E2EHelpers, TestCase):
         self.assert_is_redirect(resp, self.url_wedstrijden_sessies % wedstrijd.pk)
         self.assertEqual(0, WedstrijdSessie.objects.count())
 
+        # coverage model descriptions
+        self.assertTrue(str(sessie) != '')
+        sessie.beschrijving = 'test'
+        self.assertTrue(str(sessie) != '')
+
         self.e2e_assert_other_http_commands_not_supported(url, post=False)
 
     def test_wijzig_sessie_bad(self):

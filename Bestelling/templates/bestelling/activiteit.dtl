@@ -94,6 +94,13 @@
 
                     <p>
                         <label>
+                            <input type="checkbox" class="filled-in" name="spelden"{% if zoekform.spelden.value %} checked{% endif %}>
+                            <span class="black-text">{{ zoekform.spelden.label }}</span>
+                        </label>
+                    </p>
+
+                    <p>
+                        <label>
                             <input type="checkbox" class="filled-in" name="gratis"{% if zoekform.gratis.value %} checked{% endif %}>
                             <span class="black-text">{{ zoekform.gratis.label }}</span>
                         </label>

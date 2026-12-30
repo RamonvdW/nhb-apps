@@ -113,7 +113,7 @@
 
         <table class="sv-kader-tabel">
             <tr class="sv-table-header">
-                <td rowspan="{{ aantal_regels }}" class="sv-table-zijrand"></td>
+                <td rowspan="{{ aantal_regels }}" class="sv-table-zijrand-links"></td>
                 <th>Soort record</th>
                 <th>Materiaal<wbr>klasse</th>
                 <th class="hide-on-small-only">Leeftijds<wbr>categorie</th>
@@ -123,7 +123,7 @@
                 <th>Geslacht</th>
                 <th>Score</th>
                 <th><!-- kolom voor de 'details' knop --></th>
-                <td rowspan="{{ aantal_regels }}" class="sv-table-zijrand"></td>
+                <td rowspan="{{ aantal_regels }}" class="sv-table-zijrand-rechts"></td>
             </tr>
 
             {% for obj in object_list %}

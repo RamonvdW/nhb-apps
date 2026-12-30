@@ -60,7 +60,7 @@ class SpeldenBestelPlugin(BestelPluginBase):
                                SPELD_CATEGORIE_NL_GRAADSPELD_OUTDOOR,
                                SPELD_CATEGORIE_NL_GRAADSPELD_VELD,
                                SPELD_CATEGORIE_NL_GRAADSPELD_SHORT_METRIC,
-                               SPELD_CATEGORIE_NL_GRAADSPELD_ALGEMEEN,
+                               SPELD_CATEGORIE_NL_GRAADSPELD_ALGEMEEN,      # meesterspelden
                                SPELD_CATEGORIE_NL_TUSSENSPELD):
             return Decimal(settings.SPELD_PRIJS_KHSN)
 

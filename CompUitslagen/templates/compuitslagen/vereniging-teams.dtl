@@ -109,11 +109,11 @@
         {% if not geen_teams %}
             <table class="sv-kader-tabel">
                 <tr class="sv-table-header">
-                    <td rowspan="{{ aantal_regels }}" class="sv-table-zijrand"></td>
+                    <td rowspan="{{ aantal_regels }}" class="sv-table-zijrand-links"></td>
                     <th><!-- team --></th>
                     <th class="center-align" colspan="7">Ronde</th>
                     <th colspan="2"><!-- spacing + klasse --></th>
-                    <td rowspan="{{ aantal_regels }}" class="sv-table-zijrand"></td>
+                    <td rowspan="{{ aantal_regels }}" class="sv-table-zijrand-rechts"></td>
                 </tr>
 
                 <tr class="sv-table-header">

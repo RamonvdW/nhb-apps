@@ -115,7 +115,7 @@
                     </tr>
 
                     <tr class="sv-table-header">
-                        <td rowspan="{{ indiv.aantal_in_groep }}" class="sv-table-zijrand"></td>
+                        <td rowspan="{{ indiv.aantal_in_groep }}" class="sv-table-zijrand-links"></td>
 
                         <th class="center">Plaats</th>  <!-- rank -->
                         <th>Sporter</th>
@@ -123,7 +123,7 @@
                         <th></th>   <!-- label: rayonkampioen -->
                         <th colspan="2">RK scores</th>      <!-- 2x kwalificatiescore + totaal; 10/9/8 counts -->
 
-                        <td rowspan="{{ indiv.aantal_in_groep }}" class="sv-table-zijrand"></td>
+                        <td rowspan="{{ indiv.aantal_in_groep }}" class="sv-table-zijrand-rechts"></td>
                     </tr>
                 {% endif %}
 

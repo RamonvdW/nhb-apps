@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-#  Copyright (c) 2019-2025 Ramon van der Winkel.
+#  Copyright (c) 2019-2026 Ramon van der Winkel.
 #  All rights reserved.
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
@@ -307,20 +307,16 @@ class TestHistComp(E2EHelpers, TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assert_template_used(resp, ('histcomp/uitslagen-top.dtl', 'design/site_layout.dtl'))
 
-        # gebruik de model helpers
+        # coverage voor de model helpers
         self.assertTrue(str(self.hist_seizoen) != '')
         self.hist_seizoen.comp_type = 'x'
         self.assertTrue(str(self.hist_seizoen) != '')
-
         self.assertTrue(str(self.hist_regio_indiv) != '')
         self.assertEqual(self.hist_regio_indiv.tel_aantal_scores(), 7)
-
         self.assertTrue(str(self.hist_regio_team) != '')
-
         self.assertTrue(str(self.hist_kamp_indiv) != '')
-
         self.assertTrue(str(self.hist_kamp_team_rk) != '')
-
+        self.assertTrue(str(self.hist_kamp_team_bk) != '')
         self.assertTrue(str(self.hist_kamp_indiv_bk) != '')
 
         # niet openbaar

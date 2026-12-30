@@ -94,7 +94,7 @@
     {% if aantal_deelnemers > 0 %}
         <table class="sv-kader-tabel">
             <tr class="sv-table-header">
-                <td rowspan="{{ aantal_regels }}" class="sv-table-zijrand"></td>
+                <td rowspan="{{ aantal_regels }}" class="sv-table-zijrand-links"></td>
                 <th></th>   <!-- rank -->
                 <th>Sporter</th>
                 <th>Wedstrijd<wbr>klasse</th>
@@ -103,7 +103,7 @@
                     <span class="hide-on-large-only">Gem.</span>
                 </th>
                 <th colspan="7" class="center">Scores</th>
-                <td rowspan="{{ aantal_regels }}" class="sv-table-zijrand"></td>
+                <td rowspan="{{ aantal_regels }}" class="sv-table-zijrand-rechts"></td>
             </tr>
 
             {% comment %}

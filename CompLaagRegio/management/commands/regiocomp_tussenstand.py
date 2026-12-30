@@ -14,7 +14,7 @@ from django.db.utils import DataError, OperationalError, IntegrityError, DEFAULT
 from django.db.models import F, Q
 from django.core.management.base import BaseCommand
 from Competitie.definities import TEAM_PUNTEN_MODEL_FORMULE1, TEAM_PUNTEN_MODEL_TWEE
-from Competitie.models import Competitie, CompetitieIndivKlasse, CompetitieTaken
+from Competitie.models import Competitie, CompetitieIndivKlasse
 from CompLaagRegio.models import RegioComp, RegioRonde, RegioTeam, RegioRondeTeam, RegioDeelnemer
 from CompLaagRegio.operations.bepaal_wedstrijdpunten import bepaal_wedstrijdpunten
 from Score.definities import SCORE_WAARDE_VERWIJDERD
@@ -31,28 +31,9 @@ class Command(BaseCommand):
     def __init__(self, stdout=None, stderr=None, no_color=False, force_color=False):
         super().__init__(stdout, stderr, no_color, force_color)
         self.stop_at = datetime.datetime(2000, 1, 1)
-
-        self.taken = None
-
+        self.hoogste_scorehist = -1
         self.sporterboog2scores = dict()   # [SporterBoog.pk] = [(afstand, Score), ..]
-
         self._onbekend2beter = dict()       # [CompetitieIndivKlasse.pk] = [klasse, ..] met oplopend AG
-
-    def _load_records(self):
-        # herstel test database van een flush actie
-        if CompetitieTaken.objects.count() == 0:
-            CompetitieTaken.objects.create()
-
-        self.taken = CompetitieTaken.objects.first()
-        assert self.taken is not None
-
-        if self.taken.hoogste_scorehist:
-            obj = ScoreHist.objects.filter(pk=self.taken.hoogste_scorehist.pk).first()
-            if obj is None:
-                # bestaat niet meer, dus reset
-                self.stdout.write('[WARNING] CompetitieTaken.hoogste_scorehist bestaat niet meer --> reset naar None.')
-                self.taken.hoogste_scorehist = None
-                self.taken.save(update_fields=['hoogste_scorehist'])
 
     def add_arguments(self, parser):
         parser.add_argument('duration', type=int,
@@ -60,7 +41,6 @@ class Command(BaseCommand):
                             help="Maximum aantal minuten actief blijven")
         parser.add_argument('--stop_exactly', type=int, default=None, choices=range(60),
                             help="Stop op deze minuut")
-        parser.add_argument('--all', action='store_true')                   # alles opnieuw vaststellen
         parser.add_argument('--quick', action='store_true')                 # for testing
         parser.add_argument('--use-test-database', action='store_true')     # for testing
 
@@ -177,20 +157,15 @@ class Command(BaseCommand):
                                 'score__sporterboog')
                 .all())
 
-        try:
-            if self.taken.hoogste_scorehist:
-                self.stdout.write('[INFO] vorige hoogste ScoreHist pk is %s' % self.taken.hoogste_scorehist.pk)
-                qset = qset.filter(pk__gt=self.taken.hoogste_scorehist.pk)
-        except ScoreHist.DoesNotExist:
-            # CompetitieTaken bevat een ScoreHist die niet meer bestaat?!
-            self.stdout.write('[ERROR] CompetitieTaken.hoogste_scorehist bestaat niet meer! count=%s, hoogste.pk=%s, latest.pk=%s' % (qset.count(), self.taken.hoogste_scorehist_id, scorehist_latest.pk))
+        if self.hoogste_scorehist > 0:
+            self.stdout.write('[INFO] vorige hoogste ScoreHist pk is %s' % self.hoogste_scorehist)
+            qset = qset.filter(pk__gt=self.hoogste_scorehist)
 
         # bepaal de sporterboog pk's die we bij moeten werken
         allowed_sporterboog_pks = list(qset.values_list('score__sporterboog__pk', flat=True))
 
-        self.taken.hoogste_scorehist = scorehist_latest
-        self.taken.save()  # update_fields=['hoogste_scorehist'])
-        self.stdout.write('[INFO] nieuwe hoogste ScoreHist pk is %s' % self.taken.hoogste_scorehist.pk)
+        self.hoogste_scorehist = scorehist_latest
+        self.stdout.write('[INFO] nieuwe hoogste ScoreHist pk is %s' % self.hoogste_scorehist)
 
         # een regiocompetitie heeft ingeschreven deelnemer
         # een regiocompetitie bestaat uit rondes (RegioRonde);
@@ -360,6 +335,7 @@ class Command(BaseCommand):
                                                                     pijlen_per_ronde)
 
                     # kijk of verplaatsing uit klasse onbekend van toepassing is
+                    # TODO: vervang door boolean + elke keer opnieuw bepalen, zodat score _correcties_ effect krijgen op de klasse
                     if deelnemer.ag_voor_indiv < 0.001:
                         try:
                             betere_klassen = self._onbekend2beter[deelnemer.indiv_klasse.pk]
@@ -572,16 +548,8 @@ class Command(BaseCommand):
             settings.DATABASES[DEFAULT_DB_ALIAS]["NAME"] = test_database_name
             connection.settings_dict["NAME"] = test_database_name
 
-        # laad nu de records uit de juiste database
-        self._load_records()
-
         self._set_stop_time(**options)
-
-        if options['all']:
-            self.taken.hoogste_scorehist = None
-
         self._verwerk_overstappers()
-
         self._prep_caches()
 
         # vang generieke fouten af

@@ -16,7 +16,8 @@ from Bestelling.definities import (BESTELLING_STATUS_NIEUW, BESTELLING_STATUS_BE
                                    BESTELLING_KORT_BREAK,
                                    BESTELLING_REGEL_CODE2STR,
                                    BESTELLING_REGEL_CODE_WEBWINKEL, BESTELLING_REGEL_CODE_WEDSTRIJD,
-                                   BESTELLING_REGEL_CODE_OPLEIDING, BESTELLING_REGEL_CODE_EVENEMENT)
+                                   BESTELLING_REGEL_CODE_OPLEIDING, BESTELLING_REGEL_CODE_EVENEMENT,
+                                   BESTELLING_REGEL_CODE_SPELD)
 from Bestelling.forms import ZoekBestellingForm
 from Bestelling.models import Bestelling
 from Betaal.definities import TRANSACTIE_TYPE_MOLLIE_PAYMENT
@@ -115,20 +116,24 @@ class BestelActiviteitView(UserPassesTestMixin, TemplateView):
 
         if form.is_bound:
             if not form.cleaned_data['webwinkel']:
-                # vinkje is niet gezet, dus webwinkel producten zijn niet gewenst --> behoud waar deze None is
+                # vinkje is niet gezet, dus webwinkel producten zijn niet gewenst
                 bestellingen = bestellingen.exclude(regels__code=BESTELLING_REGEL_CODE_WEBWINKEL)
 
             if not form.cleaned_data['wedstrijden']:
-                # vinkje is niet gezet, dus wedstrijd bestellingen zijn niet gewenst --> behoud waar deze None is
+                # vinkje is niet gezet, dus wedstrijd bestellingen zijn niet gewenst
                 bestellingen = bestellingen.exclude(regels__code=BESTELLING_REGEL_CODE_WEDSTRIJD)
 
             if not form.cleaned_data['evenementen']:
-                # vinkje is niet gezet, dus evenement bestellingen zijn niet gewenst --> behoud waar deze None is
+                # vinkje is niet gezet, dus evenement bestellingen zijn niet gewenst
                 bestellingen = bestellingen.exclude(regels__code=BESTELLING_REGEL_CODE_EVENEMENT)
 
             if not form.cleaned_data['opleidingen']:
-                # vinkje is niet gezet, dus opleidingen bestellingen zijn niet gewenst --> behoud waar deze None is
+                # vinkje is niet gezet, dus opleidingen bestellingen zijn niet gewenst
                 bestellingen = bestellingen.exclude(regels__code=BESTELLING_REGEL_CODE_OPLEIDING)
+
+            if not form.cleaned_data['spelden']:
+                # vinkje is niet gezet, dus bestellingen van spelden zijn niet gewenst
+                bestellingen = bestellingen.exclude(regels__code=BESTELLING_REGEL_CODE_SPELD)
 
             if not form.cleaned_data['gratis']:
                 # vinkje is niet gezet, dus gratis bestellingen zijn niet gewenst
@@ -150,6 +155,7 @@ class BestelActiviteitView(UserPassesTestMixin, TemplateView):
             aantal_webwinkel = 0
             aantal_evenement = 0
             aantal_opleiding = 0
+            aantal_spelden = 0
             laatste_wedstrijd_beschrijving = ''
             laatste_evenement_beschrijving = ''
             laatste_opleiding_beschrijving = ''
@@ -166,6 +172,9 @@ class BestelActiviteitView(UserPassesTestMixin, TemplateView):
                 elif regel.code == BESTELLING_REGEL_CODE_WEBWINKEL:
                     aantal_webwinkel += 1
 
+                elif regel.code == BESTELLING_REGEL_CODE_SPELD:
+                    aantal_spelden += 1
+
                 elif regel.code == BESTELLING_REGEL_CODE_EVENEMENT:
                     aantal_evenement += 1
                     laatste_evenement_beschrijving = regel.korte_beschrijving_lst[0]
@@ -181,6 +190,8 @@ class BestelActiviteitView(UserPassesTestMixin, TemplateView):
             beschrijvingen = list()
             if aantal_webwinkel:
                 beschrijvingen.append('%sx webwinkel' % aantal_webwinkel)
+            if aantal_spelden:
+                beschrijvingen.append('%sx prestatiespeld' % aantal_spelden)
             if aantal_wedstrijd:
                 beschrijvingen.append('%sx %s' % (aantal_wedstrijd, laatste_wedstrijd_beschrijving))
             if aantal_evenement:
@@ -223,6 +234,7 @@ class BestelActiviteitView(UserPassesTestMixin, TemplateView):
                                                'wedstrijden': True,
                                                'evenementen': True,
                                                'opleidingen': True,
+                                               'spelden': True,
                                                'gratis': True})
         else:
             form = ZoekBestellingForm(self.request.GET)

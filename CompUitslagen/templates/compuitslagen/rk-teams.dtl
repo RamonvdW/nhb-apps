@@ -98,7 +98,7 @@
     <!-- uitleg over tijdstippen -->
     {% if not comp.rk_is_afgelast and not deelkamp.is_klaar_teams and comp.fase_teams >= 'J' and comp.fase_teams <= 'L' %}
         <div class="row sv-bordje-wrapper">
-            <div class="col s12 m10 offset-m1 l8 offset-l2 sv-bordje-blauw">
+            <div class="col s12 m10 offset-m1 l8 offset-l2 xl6 offset-xl3 sv-bordje-blauw">
                 <p>Hieronder genoemde tijdstippen zijn "aanvang wedstrijd".<br>De accommodatie is een uur eerder open. Zorg dat je op tijd bent!</p>
             </div>
         </div>
@@ -134,12 +134,14 @@
                                     <span> ({{ team.match.adres_str }})</span>
                                 {% endif %}
                                 {% if comp.rk_is_afgelast %}</s>{% endif %}
+                            {% else %}
+                                <p class="sv-rood-text">Er is geen wedstrijd voor deze klasse.</p>
                             {% endif %}
                         </td>
                     </tr>
 
                     <tr class="sv-table-header">
-                        <td rowspan="{{ team.aantal_regels }}" class="sv-table-zijrand"></td>
+                        <td rowspan="{{ team.aantal_regels }}" class="sv-table-zijrand-links"></td>
                         <th></th>   <!-- rank -->
                         <th>
                             <span class="hide-on-med-and-up">Ver</span>
@@ -149,7 +151,7 @@
                         <th class="center"><span class="hide-on-small-only">Team sterkte</span></th>
                         <th class="center">RK score</th>
                         <th><!-- toekomstig label / reserve --></th>
-                        <td rowspan="{{ team.aantal_regels }}" class="sv-table-zijrand"></td>
+                        <td rowspan="{{ team.aantal_regels }}" class="sv-table-zijrand-rechts"></td>
                     </tr>
                 {% endif %}
 

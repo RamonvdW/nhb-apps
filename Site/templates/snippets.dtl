@@ -260,7 +260,7 @@
                 {% comment %}
                 <!-- forceer gelijkmatige layout in de Scores kolommen -->
                 <tr class="sv-table-hide-row">
-                    <td class="sv-table-zijrand"></td>
+                    <td class="sv-table-zijrand-links"></td>
                     <td colspan="2"><!-- rank, sporter --></td>
                     <td class="hide-on-small-only"><!-- vereniging --></td>
                     <td><!-- gemiddelde --></td>
@@ -273,7 +273,7 @@
                     <td class="right-align smal hide-on-small-only">888</td>
                     <td class="right-align smal hide-on-small-only">888</td>
                     <td class="right-align hide-on-small-only"><!-- totaal --></td>
-                    <td class="sv-table-zijrand"></td>
+                    <td class="sv-table-zijrand-rechts"></td>
                 </tr>
                 {% endcomment %}
             {% endif %}
@@ -295,7 +295,7 @@
                 {% endif %}
 
                 <tr class="sv-table-header">
-                    <td class="sv-table-zijrand" rowspan="{{ obj.aantal_in_groep }}"></td>
+                    <td class="sv-table-zijrand-links" rowspan="{{ obj.aantal_in_groep }}"></td>
                     <th><!-- rank --></th>
                     <th>Sporter</th>
                     <th class="hide-on-small-only">Vereniging</th>
@@ -303,7 +303,7 @@
                     <th class="right-align hide-on-med-and-up">Scores</th>
                     <th class="center-align hide-on-small-only" colspan="7">Scores</th>
                     <th class="right-align hide-on-small-only">Totaal</th>
-                    <td class="sv-table-zijrand" rowspan="{{ obj.aantal_in_groep }}"></td>
+                    <td class="sv-table-zijrand-rechts" rowspan="{{ obj.aantal_in_groep }}"></td>
                 </tr>
             {% endif %}
 

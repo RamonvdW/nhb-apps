@@ -8,13 +8,10 @@
 
 from django.conf import settings
 from GoogleDrive.storage_base import StorageError
-# from googleapiclient.errors import HttpError as GoogleApiError
 from google.oauth2.service_account import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.http import HttpRequest
-import googleapiclient.errors
 import os.path
-import socket
 import time
 
 # FUTURE: Google Drive API heeft push notification voor wijzigingen
@@ -72,7 +69,7 @@ class StorageGoogleSheet:
                 # self.stdout.write('[DEBUG] {execute} response=%s' % repr(response))
                 return response
 
-            if retries > 0:
+            if retries > 0:     # pragma: no branch
                 self.stdout.write('[DEBUG] {storage_sheets, execute} Retrying in %s seconds' % wait_sec)
 
                 time.sleep(wait_sec)
@@ -103,7 +100,7 @@ class StorageGoogleSheet:
 
             self.stdout.write('[ERROR] {get_sheet_ids} Could not retrieve sheets for file %s' % self._file_id)
 
-            if retries > 0:
+            if retries > 0:         # pragma: no branch
                 self.stdout.write('[DEBUG] {execute} Retrying in %s seconds' % wait_sec)
 
                 time.sleep(wait_sec)

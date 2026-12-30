@@ -65,7 +65,7 @@
 
     <table class="sv-kader-tabel">
         <tr class="sv-table-header">
-            <td rowspan="{{ aantal_regels }}" class="sv-table-zijrand"></td>
+            <td rowspan="{{ aantal_regels }}" class="sv-table-zijrand-links"></td>
             <th><span class="hide-on-small-only">Nummer</span><span class="hide-unless-small">Nr</span></th>
             <th>Vereniging</th>
             <th>Sporter</th>
@@ -75,7 +75,7 @@
                 <th>In team</th>
             {% endif %}
             <th class="hide-on-small-only">Notitie</th>
-            <td rowspan="{{ aantal_regels }}" class="sv-table-zijrand"></td>
+            <td rowspan="{{ aantal_regels }}" class="sv-table-zijrand-rechts"></td>
         </tr>
 
         {% for sporter in sporters %}
