@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-#  Copyright (c) 2023-2026 Ramon van der Winkel.
+#  Copyright (c) 2023-2027 Ramon van der Winkel.
 #  All rights reserved.
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
@@ -225,7 +225,8 @@ class TestCompLaagRayonCliOverig(E2EHelpers, TestCase):
                                              '18', str(self.rayon_nr))
 
         # competitie is verkeerde fase
-        Competitie.objects.update(regiocompetitie_is_afgesloten=False)
+        Competitie.objects.update(regiocompetitie_is_afgesloten=False,      # niet in BK of RK
+                                  klassengrenzen_vastgesteld=False)         # fase A
         _, f2 = self.run_management_command(self.cli_email_rk_indiv_deelnemers,
                                              '18', '4')
         self.assertTrue('[ERROR] Competitie niet gevonden' in f2.getvalue())

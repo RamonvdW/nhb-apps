@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
 
-#  Copyright (c) 2021-2026 Ramon van der Winkel.
+#  Copyright (c) 2021-2027 Ramon van der Winkel.
 #  All rights reserved.
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
 from django.http import HttpResponseRedirect, Http404
 from django.urls import reverse
 from django.utils import timezone
-from django.views.generic import TemplateView
+from django.views.generic import View
 from django.contrib.auth.mixins import UserPassesTestMixin
 from Account.models import get_account
 from CompLaagRegio.models import RegioDeelnemer
@@ -16,7 +16,7 @@ from Functie.rol import rol_get_huidige
 from Sporter.operations import get_sporter
 
 
-class SporterVoorkeurRkView(UserPassesTestMixin, TemplateView):
+class SporterVoorkeurRkView(UserPassesTestMixin, View):
 
     """ Hiermee kan de sporter zijn voorkeur voor het RK instellen. """
 
