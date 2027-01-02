@@ -1,21 +1,26 @@
 # -*- coding: utf-8 -*-
 
-#  Copyright (c) 2020-2026 Ramon van der Winkel.
+#  Copyright (c) 2020-2027 Ramon van der Winkel.
 #  All rights reserved.
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
 from django.conf import settings
 from django.utils import timezone
 from Mailer.models import MailQueue
+from datetime import timedelta
 
 
-def mailer_queue_email(to_address, onderwerp, mail_body, enforce_whitelist=True):
+def mailer_queue_email(to_address: str,
+                       onderwerp: str,
+                       mail_body: str | tuple[str, str, str],
+                       enforce_whitelist: bool=True):
+
     """ Deze functie accepteert het verzoek om een mail te versturen en slaat deze op in de database
         Het feitelijk versturen van de e-mail wordt door een achtergrondtaak gedaan
 
         mail_body kan een string zijn, of een tuple van (text body, html body)
 
-        Returns: True = success
+        Returns: True = success (ook als dupe filter ingegrepen heeft)
                  False = failure because of to_address
     """
 
@@ -28,9 +33,22 @@ def mailer_queue_email(to_address, onderwerp, mail_body, enforce_whitelist=True)
     del mail_body
 
     # e-mailadres is verplicht
-    if to_address:
-        now = timezone.now()    # in utc
+    if not to_address:
+        return False
 
+    now = timezone.now()    # in utc
+    recent = now - timedelta(minutes=5)
+
+    # voorkom versturen van dezelfde mail binnen 5 minuten
+    count = (MailQueue
+             .objects
+             .filter(toegevoegd_op__gt=recent,
+                     mail_to=to_address,
+                     mail_subj=onderwerp,
+                     mail_text=mail_text)
+             .count())
+
+    if count == 0:
         # maak de date: header voor in de mail, in lokale tijdzone
         # formaat: Tue, 01 Jan 2020 20:00:03 +0100
         mail_date = timezone.localtime(now).strftime("%a, %d %b %Y %H:%M:%S %z")
@@ -52,9 +70,8 @@ def mailer_queue_email(to_address, onderwerp, mail_body, enforce_whitelist=True)
                 obj.is_blocked = True
 
         obj.save()
-        return True
 
-    return False
+    return True
 
 
 # end of file

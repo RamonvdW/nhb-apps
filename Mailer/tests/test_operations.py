@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-#  Copyright (c) 2020-2025 Ramon van der Winkel.
+#  Copyright (c) 2020-2027 Ramon van der Winkel.
 #  All rights reserved.
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
@@ -35,6 +35,10 @@ class TestMailerOperations(TestCase):
         # controleer dat een leeg to-adres niet in de queue beland
         self.assertEqual(1, MailQueue.objects.count())
         mailer_queue_email('', 'onderwerp', 'body\ndoei!\n')
+        self.assertEqual(1, MailQueue.objects.count())
+
+        # controleer dat snel achter elkaar dezelfde mail sturen niet kan
+        mailer_queue_email('schutter@test.not', 'onderwerp', 'body\ndoei!\n')
         self.assertEqual(1, MailQueue.objects.count())
 
     def test_obfuscate_email(self):
