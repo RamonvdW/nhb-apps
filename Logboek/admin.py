@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-#  Copyright (c) 2019-2023 Ramon van der Winkel.
+#  Copyright (c) 2019-2027 Ramon van der Winkel.
 #  All rights reserved.
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
@@ -15,18 +15,35 @@ class LogboekRegelForm(ModelForm):
         model = LogboekRegel
         fields = '__all__'
         widgets = {
-            'activiteit': Textarea(attrs={'cols': 100, 'rows': 8}),
+            'activiteit': Textarea(attrs={'cols': 80, 'rows': 5}),
         }
 
 
 class LogboekRegelAdmin(admin.ModelAdmin):
 
-    list_select_related = ('actie_door_account',)
+    readonly_fields = ('toegevoegd_op', 'actie_door_account',)
 
     list_filter = ('gebruikte_functie',)
 
     search_fields = ('activiteit', 'actie_door_account__username')
 
+    # volgorde van de te tonen velden
+    fieldsets = [
+        (
+            None,
+            {
+                'fields': (
+                    'toegevoegd_op',
+                    'actie_door_account',
+                    'gebruikte_functie',
+                    'activiteit',
+                )
+            },
+        ),
+    ]
+
+    # dit formulier toont het Activiteit veld groter en leesbaarder
+    # standaard toonde het een afgekapte one-liner
     form = LogboekRegelForm
 
 
