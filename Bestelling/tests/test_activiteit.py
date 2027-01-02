@@ -1,16 +1,16 @@
 # -*- coding: utf-8 -*-
 
-#  Copyright (c) 2022-2026 Ramon van der Winkel.
+#  Copyright (c) 2022-2027 Ramon van der Winkel.
 #  All rights reserved.
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
 from django.test import TestCase
 from django.conf import settings
 from django.utils import timezone
-from Bestelling.definities import (BESTELLING_STATUS_BETALING_ACTIEF, BESTELLING_REGEL_CODE_WEBWINKEL,
+from Bestelling.definities import (BESTELLING_STATUS_BETALING_ACTIEF, BESTELLING_STATUS_GEANNULEERD,
+                                   BESTELLING_REGEL_CODE_WEBWINKEL, BESTELLING_REGEL_CODE_SPELD,
                                    BESTELLING_REGEL_CODE_WEDSTRIJD, BESTELLING_REGEL_CODE_WEDSTRIJD_KORTING,
-                                   BESTELLING_REGEL_CODE_OPLEIDING, BESTELLING_REGEL_CODE_EVENEMENT,
-                                   BESTELLING_REGEL_CODE_SPELD)
+                                   BESTELLING_REGEL_CODE_OPLEIDING, BESTELLING_REGEL_CODE_EVENEMENT)
 from Bestelling.models import Bestelling, BestellingRegel
 from Betaal.definities import TRANSACTIE_TYPE_MOLLIE_PAYMENT
 from Betaal.models import BetaalInstellingenVereniging, BetaalTransactie
@@ -34,7 +34,7 @@ class TestBestellingActiviteit(E2EHelpers, TestCase):
     def setUp(self):
         """ initialisatie van de test case """
 
-        self.account_admin = account = self.e2e_create_account_admin()
+        self.account_admin = self.e2e_create_account_admin()
         self.account_admin.is_BB = True
         self.account_admin.save(update_fields=['is_BB'])
 
@@ -60,6 +60,7 @@ class TestBestellingActiviteit(E2EHelpers, TestCase):
         self.account_mww = self.e2e_create_account(sporter.lid_nr, sporter.email, sporter.voornaam, accepteer_vhpg=True)
 
         self.functie_mww = Functie.objects.filter(rol='MWW').first()
+        assert self.functie_mww is not None
         self.functie_mww.accounts.add(self.account_mww)
 
         ver_bond = Vereniging(
@@ -183,6 +184,13 @@ class TestBestellingActiviteit(E2EHelpers, TestCase):
         bestelling2.aangemaakt -= datetime.timedelta(days=2*31)
         bestelling2.save(update_fields=['aangemaakt'])
 
+        # maak een geannuleerde bestelling
+        Bestelling.objects.create(
+                        bestel_nr=1237,
+                        account=self.account_admin,
+                        ontvanger=self.instellingen_bond,
+                        status=BESTELLING_STATUS_GEANNULEERD)
+
     def test_anon(self):
         # inlog vereist
         self.client.logout()
@@ -293,9 +301,18 @@ class TestBestellingActiviteit(E2EHelpers, TestCase):
         # controleer dat de MWW ook bij de bestellingen pagina kan
 
         self.e2e_login_and_pass_otp(self.account_mww)
+        assert self.functie_mww is not None
         self.e2e_wissel_naar_functie(self.functie_mww)
 
-        # geen bestellingen, geen zoekterm
+        with self.assert_max_queries(20):
+            resp = self.client.get(self.url_activiteit)
+        self.assertEqual(resp.status_code, 200)     # 200 = OK
+        self.assert_html_ok(resp)
+        self.assert_template_used(resp, ('bestelling/activiteit.dtl', 'design/site_layout.dtl'))
+
+        # corner-case: geen bestellingen aanwezig
+        Bestelling.objects.all().delete()
+
         with self.assert_max_queries(20):
             resp = self.client.get(self.url_activiteit)
         self.assertEqual(resp.status_code, 200)     # 200 = OK

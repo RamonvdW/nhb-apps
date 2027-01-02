@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-#  Copyright (c) 2022-2025 Ramon van der Winkel.
+#  Copyright (c) 2022-2027 Ramon van der Winkel.
 #  All rights reserved.
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
@@ -111,9 +111,28 @@ class TestBestellingOmzet(E2EHelpers, TestCase):
                         log='Een beginnetje\n')
         bestelling.save()
 
-        # nog een bestelling van een verkopende vereniging
+        # nog een bestelling van dezelfde vereniging, in hetzelfde jaar
         bestelling = Bestelling(
                         bestel_nr=1237,
+                        account=self.account_admin,
+                        ontvanger=self.instellingen_ver,
+                        verkoper_naam='Ver naam',
+                        verkoper_adres1='Ver adres 1',
+                        verkoper_adres2='Ver adres 2',
+                        verkoper_kvk='Ver Kvk',
+                        verkoper_email='contact@ver.not',
+                        verkoper_telefoon='0123456799',
+                        verkoper_iban='NL2BANK0123456799',
+                        verkoper_bic='VER2BIC',
+                        verkoper_heeft_mollie=False,
+                        totaal_euro='5.00',
+                        status=BESTELLING_STATUS_AFGEROND,
+                        log='Betaald\n')
+        bestelling.save()
+
+        # nog een bestelling van een verkopende vereniging, in een andere maand
+        bestelling = Bestelling(
+                        bestel_nr=1238,
                         account=self.account_admin,
                         ontvanger=self.instellingen_ver,
                         verkoper_naam='Ver naam',
@@ -129,10 +148,12 @@ class TestBestellingOmzet(E2EHelpers, TestCase):
                         status=BESTELLING_STATUS_BETALING_ACTIEF,
                         log='Een beginnetje\n')
         bestelling.save()
+        bestelling.aangemaakt -= datetime.timedelta(days=35)       # andere maand
+        bestelling.save(update_fields=['aangemaakt'])
 
         # gratis bestelling
         bestelling = Bestelling(
-                        bestel_nr=1238,
+                        bestel_nr=1239,
                         account=self.account_admin,
                         ontvanger=self.instellingen_bond,
                         verkoper_naam='Ver naam',
@@ -151,7 +172,7 @@ class TestBestellingOmzet(E2EHelpers, TestCase):
 
         # bestelling in een ander jaar
         bestelling = Bestelling(
-                        bestel_nr=1239,
+                        bestel_nr=1240,
                         account=self.account_admin,
                         ontvanger=self.instellingen_ver,
                         verkoper_naam='Ver naam',
@@ -178,9 +199,13 @@ class TestBestellingOmzet(E2EHelpers, TestCase):
         resp = self.client.get(self.url_omzet_leden)
         self.assert403(resp)
 
-        # geen is_staff vlag
+    def test_geen_bb(self):
+        # geen BB
         self.account_admin.is_staff = False
         self.account_admin.save(update_fields=['is_staff'])
+
+        self.e2e_login_and_pass_otp(self.account_admin)
+        self.e2e_wisselnaarrol_bb()
 
         resp = self.client.get(self.url_omzet_alles)
         self.assert403(resp)

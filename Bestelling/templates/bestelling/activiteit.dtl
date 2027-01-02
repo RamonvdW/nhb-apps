@@ -1,6 +1,6 @@
 {% extends 'design/site_layout.dtl' %}
 {% comment %}
-                Copyright (c) 2022-2026 Ramon van der Winkel.
+                Copyright (c) 2022-2027 Ramon van der Winkel.
                 All rights reserved.
                 Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 {% endcomment %}
@@ -21,15 +21,22 @@
 
     <!-- blauwe balk met informatie label : info -->
     <div class="row-sv-blauw">
-        <div class="col s12 m10 offset-m1 l8 offset-l2">
+        <div class="col s12 m8 offset-m2 l6 offset-l3 sv-kader">
             <table class="sv-kader-tabel">
                 <tr>
-                    <th>Bestellingen sinds {{ begin_maand }}</th>
-                    <td>{{ aantal_bestellingen }}</td>
+                    <th colspan="2" class="center">Bestellingen sinds {{ begin_maand }}</th>
                 </tr>
                 <tr>
-                    <th>Aantal verkopers actief</th>
-                    <td>{{ aantal_verkopers }}</td>
+                    <td class="right-align" style="min-width:25%">{{ aantal_bestellingen_evenement }}</td>
+                    <td>Deelname wedstrijd, evenement en opleiding</td>
+                </tr>
+                <tr>
+                    <td class="right-align">{{ aantal_bestellingen_webwinkel }}</td>
+                    <td>Webwinkel en prestatiespelden</td>
+                </tr>
+                <tr>
+                    <td class="right-align">{{ aantal_verkopers }}</td>
+                    <td>Verkopers actief</td>
                 </tr>
                 {% if url_omzet %}
                     <tr>
@@ -73,13 +80,6 @@
 
                     <p>
                         <label>
-                            <input type="checkbox" class="filled-in" name="webwinkel"{% if zoekform.webwinkel.value %} checked{% endif %}>
-                            <span class="black-text">{{ zoekform.webwinkel.label }}</span>
-                        </label>
-                    </p>
-
-                    <p>
-                        <label>
                             <input type="checkbox" class="filled-in" name="evenementen"{% if zoekform.evenementen.value %} checked{% endif %}>
                             <span class="black-text">{{ zoekform.evenementen.label }}</span>
                         </label>
@@ -89,6 +89,13 @@
                         <label>
                             <input type="checkbox" class="filled-in" name="opleidingen"{% if zoekform.opleidingen.value %} checked{% endif %}>
                             <span class="black-text">{{ zoekform.opleidingen.label }}</span>
+                        </label>
+                    </p>
+
+                    <p>
+                        <label>
+                            <input type="checkbox" class="filled-in" name="webwinkel"{% if zoekform.webwinkel.value %} checked{% endif %}>
+                            <span class="black-text">{{ zoekform.webwinkel.label }}</span>
                         </label>
                     </p>
 

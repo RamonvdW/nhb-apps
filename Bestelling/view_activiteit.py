@@ -1,10 +1,9 @@
 # -*- coding: utf-8 -*-
 
-#  Copyright (c) 2022-2026 Ramon van der Winkel.
+#  Copyright (c) 2022-2027 Ramon van der Winkel.
 #  All rights reserved.
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
-from django.conf import settings
 from django.utils import timezone
 from django.db.models.query_utils import Q
 from django.contrib.auth.mixins import UserPassesTestMixin
@@ -14,7 +13,6 @@ from Account.models import get_account
 from Bestelling.definities import (BESTELLING_STATUS_NIEUW, BESTELLING_STATUS_BETALING_ACTIEF,
                                    BESTELLING_STATUS_GEANNULEERD, BESTELLING_STATUS_MISLUKT, BESTELLING_STATUS2STR,
                                    BESTELLING_KORT_BREAK,
-                                   BESTELLING_REGEL_CODE2STR,
                                    BESTELLING_REGEL_CODE_WEBWINKEL, BESTELLING_REGEL_CODE_WEDSTRIJD,
                                    BESTELLING_REGEL_CODE_OPLEIDING, BESTELLING_REGEL_CODE_EVENEMENT,
                                    BESTELLING_REGEL_CODE_SPELD)
@@ -27,7 +25,6 @@ from Functie.rol import rol_get_huidige
 import datetime
 
 TEMPLATE_BESTEL_ACTIVITEIT = 'bestelling/activiteit.dtl'
-TEMPLATE_BESTEL_OMZET = 'bestelling/omzet.dtl'
 
 
 class BestelActiviteitView(UserPassesTestMixin, TemplateView):
@@ -52,7 +49,7 @@ class BestelActiviteitView(UserPassesTestMixin, TemplateView):
         return self.rol_nu in (Rol.ROL_BB, Rol.ROL_MWW, Rol.ROL_MO, Rol.ROL_MWZ)
 
     @staticmethod
-    def _selecteer_bestellingen(context, form, zoekterm):
+    def _selecteer_bestellingen(context, form, zoekterm: str):
         if len(zoekterm) >= 2:  # minimaal twee cijfers/tekens van de naam/nummer
             try:
                 # strip "MH-"
@@ -252,6 +249,7 @@ class BestelActiviteitView(UserPassesTestMixin, TemplateView):
         context['zoekterm'] = zoekterm
 
         # bepaal het aantal bestellingen sinds het begin van de maand
+        # toon de voorgaande maand, totdat er een bestelling is in de nieuwe maand
         bestelling = Bestelling.objects.order_by('-aangemaakt').first()
         if bestelling:
             now = bestelling.aangemaakt
@@ -263,7 +261,29 @@ class BestelActiviteitView(UserPassesTestMixin, TemplateView):
 
         bestellingen = self._selecteer_bestellingen(context, form, zoekterm)
         qset = bestellingen.filter(aangemaakt__gte=begin_maand)
-        context['aantal_bestellingen'] = qset.count()
+
+        count_evenement = 0
+        count_webwinkel = 0
+        for bestelling in qset:
+            heeft_evenement = False
+            heeft_webwinkel = False
+
+            for code in bestelling.regels.values_list('code', flat=True):
+                heeft_webwinkel |= code in (BESTELLING_REGEL_CODE_WEBWINKEL,
+                                            BESTELLING_REGEL_CODE_SPELD)
+
+                heeft_evenement |= code in (BESTELLING_REGEL_CODE_WEDSTRIJD,
+                                            BESTELLING_REGEL_CODE_EVENEMENT,
+                                            BESTELLING_REGEL_CODE_OPLEIDING)
+            # for
+
+            if heeft_evenement:
+                count_evenement += 1
+            if heeft_webwinkel:
+                count_webwinkel += 1
+        # for
+        context['aantal_bestellingen_webwinkel'] = count_webwinkel
+        context['aantal_bestellingen_evenement'] = count_evenement
 
         pks = qset.values_list('pk', flat=True)
         verkopers = Bestelling.objects.filter(pk__in=pks).order_by('ontvanger').distinct('ontvanger')
@@ -291,150 +311,6 @@ class BestelActiviteitView(UserPassesTestMixin, TemplateView):
             )
 
         return context
-
-
-class BestelOmzetView(UserPassesTestMixin, TemplateView):
-
-    """ Django class-based view voor overzicht omzet over de afgelopen maanden """
-
-    # class variables shared by all instances
-    template_name = TEMPLATE_BESTEL_OMZET
-    raise_exception = True      # genereer PermissionDenied als test_func False terug geeft
-    permission_denied_message = 'Geen toegang'
-    exclude_ver_nr = ()
-    limited = False
-
-    def test_func(self):
-        """ called by the UserPassesTestMixin to verify the user has permissions to use this view """
-        rol_nu = rol_get_huidige(self.request)
-        if rol_nu == Rol.ROL_BB:
-            account = get_account(self.request)
-            return account.is_staff
-        return False
-
-    def get_context_data(self, **kwargs):
-        """ called by the template system to get the context data for the template """
-        context = super().get_context_data(**kwargs)
-
-        bestellingen = (Bestelling
-                        .objects
-                        .prefetch_related('regels')
-                        .select_related('ontvanger__vereniging'))
-
-        if len(self.exclude_ver_nr):
-            bestellingen = bestellingen.exclude(ontvanger__vereniging__in=self.exclude_ver_nr)
-
-        aantal = dict()         # [jaar] = integer     (aantal verkopen)
-        omzet = dict()          # [jaar] = Decimal
-        vers = dict()           # [jaar] = [ver_nr, ..]
-        jaar_aantal = dict()    # [jaar] = integer (aantal verkopen)
-        jaar_omzet = dict()     # [jaar] = Decimal
-        jaar_vers = dict()      # [jaar] = [ver_nr, ..]
-        jaar_code = dict()      # [(jaar, code)] = integer
-        jaar_maanden = dict()   # [jaar] = [maand nr, ..]
-
-        for bestelling in bestellingen:
-            tup = (bestelling.aangemaakt.year, bestelling.aangemaakt.month)
-            ver_nr = bestelling.ontvanger.vereniging.ver_nr
-
-            if bestelling.totaal_euro > 0:
-                try:
-                    aantal[tup] += 1
-                    omzet[tup] += bestelling.totaal_euro
-                    if ver_nr not in vers[tup]:
-                        vers[tup].append(ver_nr)
-                except KeyError:
-                    aantal[tup] = 1
-                    omzet[tup] = bestelling.totaal_euro
-                    vers[tup] = [ver_nr]
-
-                jaar = bestelling.aangemaakt.year
-                try:
-                    jaar_aantal[jaar] += 1
-                    jaar_omzet[jaar] += bestelling.totaal_euro
-                    if ver_nr not in jaar_vers[jaar]:
-                        jaar_vers[jaar].append(ver_nr)
-                except KeyError:
-                    jaar_aantal[jaar] = 1
-                    jaar_omzet[jaar] = bestelling.totaal_euro
-                    jaar_vers[jaar] = [ver_nr]
-
-                for regel in bestelling.regels.all():
-                    tup = (jaar, regel.code)
-                    try:
-                        jaar_code[tup] += 1
-                    except KeyError:
-                        jaar_code[tup] = 1
-                # for
-
-                maand = bestelling.aangemaakt.month
-                try:
-                    if maand not in jaar_maanden[jaar]:
-                        jaar_maanden[jaar].append(maand)
-                except KeyError:
-                    jaar_maanden[jaar] = [maand]
-        # for
-
-        lijst = [(datetime.date(tup[0], tup[1], 1), aantal[tup], omzet[tup], len(vers[tup])) for tup in aantal.keys()]
-        lijst.sort(reverse=True)        # nieuwste bovenaan
-        context['lijst'] = lijst
-
-        codes = list(set([code for _, code in jaar_code.keys()]))
-        codes.sort()
-        context['codes'] = [BESTELLING_REGEL_CODE2STR[code]
-                            for code in codes]
-
-        per_jaar = list()
-        jaren = set(list(jaar_aantal.keys()) + list(jaar_omzet.keys()))
-        for jaar in jaren:
-            aantallen = list()
-            for code in codes:
-                try:
-                    code_aantal = jaar_code[(jaar, code)]
-                except KeyError:
-                    code_aantal = '-'
-                aantallen.append(code_aantal)
-            # for
-            tup = (jaar, len(jaar_maanden[jaar]), jaar_aantal[jaar], jaar_omzet[jaar], len(jaar_vers[jaar]), aantallen)
-            per_jaar.append(tup)
-        # for
-        per_jaar.sort(reverse=True)        # nieuwste bovenaan
-        context['per_jaar'] = per_jaar
-
-        context['totaal_aantal'] = sum(aantal.values())
-        context['totaal_omzet'] = sum(omzet.values())
-
-        uniek_vers = list()
-        for ver_nrs in vers.values():
-            for ver_nr in ver_nrs:
-                if ver_nr not in uniek_vers:
-                    uniek_vers.append(ver_nr)
-            # for
-        # for
-        context['totaal_vers'] = len(uniek_vers)
-
-        context['limited'] = self.limited
-        if self.limited:
-            context['url_limited'] = reverse('Bestelling:omzet')
-        else:
-            context['url_limited'] = reverse('Bestelling:omzet-leden')
-
-        context['kruimels'] = (
-            (reverse('Bestelling:activiteit'), 'Bestellingen en Betalingen'),
-            (None, 'Omzet')
-        )
-
-        return context
-
-
-class BestelOmzetAllesView(BestelOmzetView):
-    exclude_ver_nr = ()
-    limited = False
-
-
-class BestelOmzetLedenView(BestelOmzetView):
-    exclude_ver_nr = (settings.WEBWINKEL_VERKOPER_VER_NR,)
-    limited = True
 
 
 # end of file

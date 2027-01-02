@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
 
-#  Copyright (c) 2022-2025 Ramon van der Winkel.
+#  Copyright (c) 2022-2027 Ramon van der Winkel.
 #  All rights reserved.
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
 from django.urls import path
 from Bestelling import (view_mandje, view_bestelling, view_activiteit, view_overboeking,
-                        view_kies_transport, view_afleveradres, view_afrekenen)
+                        view_kies_transport, view_afleveradres, view_afrekenen, view_omzet)
 
 app_name = 'Bestelling'
 
@@ -73,11 +73,11 @@ urlpatterns = [
          name='activiteit'),
 
     path('omzet/alles/',
-         view_activiteit.BestelOmzetAllesView.as_view(),
+         view_omzet.BestelOmzetAllesView.as_view(),
          name='omzet'),
 
     path('omzet/exclusief-bondsbureau/',
-         view_activiteit.BestelOmzetLedenView.as_view(),
+         view_omzet.BestelOmzetLedenView.as_view(),
          name='omzet-leden'),
 ]
 
