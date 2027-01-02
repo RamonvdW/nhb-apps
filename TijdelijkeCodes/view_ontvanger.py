@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-#  Copyright (c) 2019-2026 Ramon van der Winkel.
+#  Copyright (c) 2019-2027 Ramon van der Winkel.
 #  All rights reserved.
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
@@ -78,9 +78,11 @@ class OntvangerView(View):
             for obj in codes:
                 # kijk of deze tijdelijke url al verlopen is
                 if obj.geldig_tot > now:
-                    # dispatch naar de juiste applicatie waar deze bij hoort
-                    # de callbacks staan in de dispatcher
-                    url_or_response = do_dispatch(request, obj)
+                    # voorkom meerdere keer afhandelen van dezelfde code (voorbeeld: bevestig e-mail)
+                    if not url_or_response:
+                        # dispatch naar de juiste applicatie waar deze bij hoort
+                        # de callbacks staan in de dispatcher
+                        url_or_response = do_dispatch(request, obj)
 
                 # verwijder de gebruikte tijdelijke url
                 try:

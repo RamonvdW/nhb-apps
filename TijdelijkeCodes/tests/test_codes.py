@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-#  Copyright (c) 2019-2026 Ramon van der Winkel.
+#  Copyright (c) 2019-2027 Ramon van der Winkel.
 #  All rights reserved.
 #  Licensed under BSD-3-Clause-Clear. See LICENSE file for details.
 
@@ -325,5 +325,35 @@ class TestTijdelijkeCodes(E2EHelpers, TestCase):
         # _my_receiver_func stuurt door naar de feedback-bedankt pagina
         self.assert_template_used(resp, ('feedback/bedankt.dtl', 'design/site_layout.dtl'))
 
+    def test_dupes(self):
+        # controleer dat de dispatch maar 1x gedaan wordt als er meerdere records zijn voor dezelfde code
+        set_tijdelijke_codes_receiver(RECEIVER_BEVESTIG_EMAIL_FUNCTIE, self._my_receiver_func_1_arg)
+
+        functie = Functie.objects.filter(rol='BKO').first()
+        assert functie is not None
+
+        self.assertEqual(TijdelijkeCode.objects.count(), 0)
+
+        url = maak_tijdelijke_code_bevestig_email_functie(functie)
+        self.assertTrue(self.url_code_prefix in url)
+        self.assertEqual(TijdelijkeCode.objects.count(), 1)
+
+        # nog een keer, zodat er twee TijdelijkeCode records zijn
+        _ = maak_tijdelijke_code_bevestig_email_functie(functie)
+        self.assertEqual(TijdelijkeCode.objects.count(), 2)
+
+        self.callback_count = 0
+
+        resp = self.client.get(url)
+        self.assertEqual(resp.status_code, 200)
+        urls = self.extract_all_urls(resp, skip_menu=True, skip_smileys=True)
+        self.assertEqual(1, len(urls))
+        url = urls[0]
+        self.assertTrue(self.url_code_prefix in url)
+        self.assertEqual(self.callback_count, 0)
+
+        with self.assert_max_queries(20):
+            self.client.post(url)
+        self.assertEqual(self.callback_count, 1)
 
 # end of file
